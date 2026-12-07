@@ -17,6 +17,10 @@ code is the first commit (`c54559b`). From v0.17 on, every build is a commit, so
 
 ## Builds in the repo
 
+### v0.34: A saunter, not a loop (Dec 7)
+- Head bob in turn-based mode: each step forward or back, the view sways out to one side and dips, then comes back to centre. The next step sways to the other side. The weapon in your hand follows the same path.
+- *Why:* playtest feedback: the old bob felt like going in circles. The camera only dipped, while the weapon mixed a vertical wave with a slower sideways one and traced a loop.
+
 ### v0.33: Notifications clear the camera cutout; weapon box attacks (Dec 7)
 - The fading notifications are 30% smaller. On phones they, the compass, floor/gold info, minimap and button rows now keep clear of the camera cutout and rounded corners (the screen's safe areas), with a little extra margin.
 - In landscape, the arrow pad and action buttons are a little smaller (50 px, still easy to tap) so the bars and hotbar fit between them at the bottom, and the minimap sits higher so it no longer covers the top of the action buttons.

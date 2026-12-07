@@ -263,7 +263,7 @@ body.imm #lockhint.on{display:block;position:absolute;left:50%;top:58%;transform
 <div class="ov" id="mapov"><div class="box panel"><h2>MAP</h2><canvas id="bigmap"></canvas><p class="dim">Tap to close</p></div></div>
 
 <script>
-const VERSION='0.33'; // bump with each CHANGELOG.md entry
+const VERSION='0.34'; // bump with each CHANGELOG.md entry
 "use strict";
 const $=id=>document.getElementById(id);
 const MW=33,MH=33;
@@ -1452,7 +1452,7 @@ function frame(now){
       if(SET.mini&&(now/250|0)!==(G._mt||0)){G._mt=now/250|0;drawMap($('mini'),15,true)}
       const lh=$('lockhint'),want=!TB()&&!isTouch()&&playing()&&!locked();if(lh.classList.contains('on')!==want)lh.classList.toggle('on',want)}
     if(!G)return requestAnimationFrame(frame);
-    cam.x=G.P.px-.5;cam.y=G.P.py-.5;cam.a=G.P.a;
+    {const sw=SET.mode!=='rt'?TBS.sway:0;cam.x=G.P.px-.5+Math.cos(G.P.a)*sw;cam.y=G.P.py-.5+Math.sin(G.P.a)*sw;cam.a=G.P.a}
     // monsters walk smoothly between tiles at the pace of the world clock
     const gs=dt*1000/(RT.tick*.8),tbm=SET.mode!=='rt',ez=1-Math.exp(-dt*9);
     // turn-based: monsters ease out (fast start, soft stop), at least a tile per TBSTEP
@@ -2297,8 +2297,10 @@ function rtUpdate(dt,now){
 // camera is within TBNEXT of its target, so holding forward walks fluidly instead of stopping at every tile.
 const TBW=10,TBWA=12,TBNEXT=.12,TBNEXTA=.15,TBATK=260; // spring rates (1/s) for moving and turning; ready distance (tiles, radians); pause after an attack or spell (ms)
 const TBSTEP=330; // ms a monster takes to glide one tile
-const TBBOB=.012; // head bob height, as a share of the view height (one dip per tile, forward or back)
-const TBS={g:null,q:null,lock:0,moving:false,hk:null,ht:0,vx:0,vy:0,va:0,bobY:0};
+// Head bob, forward or back: each tile the view sways out to one side and dips, then returns to centre; the next tile
+// sways to the other side (a saunter, not a loop). The weapon follows the same path.
+const TBBOB=.012,TBSWAY=.035; // dip (share of view height), sideways sway (tiles)
+const TBS={g:null,q:null,lock:0,moving:false,hk:null,ht:0,vx:0,vy:0,va:0,bobY:0,sway:0};
 // Exact step of a critically damped spring: error e (value minus target) and velocity v after dt seconds.
 function tbSpring(e,v,w,dt){const f=v+w*e,x=Math.exp(-w*dt);return[(e+f*dt)*x,(v-w*f*dt)*x]}
 const TBHOLD=300; // ms a key or stick must be held before it starts repeating (so one slow press is one step)
@@ -2327,7 +2329,7 @@ function tbUpdate(dt,now){
   {let e=P.a-P.ta,v=TBS.va;
    if(Math.abs(e)<.004&&Math.abs(v)<.1){P.a=P.ta;TBS.va=0}
    else{[e,v]=tbSpring(e,v,TBWA,dt);P.a=P.ta+e;TBS.va=v;moving=true;if(Math.abs(e)>TBNEXTA)ready=false}}
-  {const d=Math.hypot(P.px-ox,P.py-oy);if(d<.5)P.bob=(P.bob||0)+d*Math.PI;TBS.bobY=Math.abs(Math.sin(P.bob||0))*TBBOB}
+  {const d=Math.hypot(P.px-ox,P.py-oy);if(d<.5)P.bob=(P.bob||0)+d*Math.PI;TBS.bobY=Math.abs(Math.sin(P.bob||0))*TBBOB;TBS.sway=Math.sin(P.bob||0)*TBSWAY}
   P._tx=P.x;P._ty=P.y;TBS.moving=!ready;
   if(ready&&now>=TBS.lock&&!G.dead){
     const h=tbHeld();let a=TBS.q;TBS.q=null;
@@ -2440,7 +2442,7 @@ function weaponCanvas(t){let c=WPC.get(t);if(!c){c=document.createElement('canva
 function drawWeapon(now){
   if(!G||G.camp||!H||!H.weapon)return false;
   const c=weaponCanvas(gearIconTex(H.weapon).tex),sz=Math.round(Math.min(VW,VH)*.5),k=(now-swingT)/300,P=G.P;
-  const bob=Math.sin(P.bob||0)*sz*.035,bx=Math.cos((P.bob||0)*.5)*sz*.03,ranged=!!wprop(H.weapon).range;
+  const tbm=SET.mode!=='rt',bob=tbm?Math.abs(Math.sin(P.bob||0))*sz*.04:Math.sin(P.bob||0)*sz*.035,bx=tbm?Math.sin(P.bob||0)*sz*.045:Math.cos((P.bob||0)*.5)*sz*.03,ranged=!!wprop(H.weapon).range;
   let ang=-.25,ox=0,oy=0;
   if(k<1){const sw=Math.sin(Math.min(1,k*1.4)*Math.PI);if(ranged){oy=sw*sz*.12;ox=sw*sz*.05}else{ang=-.25-sw*1.25;ox=-sw*sz*.42;oy=-sw*sz*.06}}
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(VW*.84+ox+bx,VH+sz*.34+oy+Math.abs(bob));ctx.rotate(ang);

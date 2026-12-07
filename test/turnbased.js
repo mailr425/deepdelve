@@ -38,7 +38,11 @@ let fails=0;const ok=(c,msg)=>{console.log((c?'PASS ':'FAIL ')+msg);if(!c)fails+
    ok((await pg.evaluate('document.querySelectorAll("#dpad button").length'))===4,'the arrow pad has 4 buttons (turn, forward, turn, back)');
    {const s0=await pg.evaluate('!!G.P.sneak');await pg.keyboard.press('2');await pg.waitForTimeout(200);const s1=await pg.evaluate('[!!G.P.sneak,!!document.querySelector("#hotbar .hs.on")]');ok(s1[0]!==s0&&s1[1]===s1[0],'hotbar key 2 toggles sneak and lights its slot');await pg.keyboard.press('2');await pg.waitForTimeout(200)}
    for(let i=0;i<4;i++){if(await pg.evaluate('!solid(cell(G.P.x+DX[G.P.dir],G.P.y+DY[G.P.dir]))&&!monAt(G.P.x+DX[G.P.dir],G.P.y+DY[G.P.dir])'))break;await pg.keyboard.press('ArrowLeft');await pg.waitForTimeout(800)}
-   await pg.keyboard.press('w');let mx=0;for(let i=0;i<12;i++){await pg.waitForTimeout(30);mx=Math.max(mx,await pg.evaluate('TBS.bobY'))}
+   const sw=[];await pg.keyboard.press('w');let mx=0;for(let i=0;i<12;i++){await pg.waitForTimeout(30);mx=Math.max(mx,await pg.evaluate('TBS.bobY'));sw.push(await pg.evaluate('TBS.sway'))}
+   await pg.waitForTimeout(900);for(let i=0;i<4;i++){if(await pg.evaluate('!solid(cell(G.P.x+DX[G.P.dir],G.P.y+DY[G.P.dir]))&&!monAt(G.P.x+DX[G.P.dir],G.P.y+DY[G.P.dir])'))break;await pg.keyboard.press('ArrowLeft');await pg.waitForTimeout(800)}
+   await pg.keyboard.press('w');for(let i=0;i<12;i++){await pg.waitForTimeout(30);sw.push(await pg.evaluate('TBS.sway'))}
+   const a1=sw.slice(0,12),a2=sw.slice(12),side=x=>x.reduce((m,v)=>Math.abs(v)>Math.abs(m)?v:m,0);
+   ok(side(a1)*side(a2)<0&&Math.abs(side(a1))>.01,'consecutive steps sway to opposite sides ('+side(a1).toFixed(3)+', '+side(a2).toFixed(3)+')')
    await pg.waitForTimeout(900);const rest=await pg.evaluate('TBS.bobY');ok(mx>.006&&rest<.001,'a step bobs the view and settles ('+mx.toFixed(4)+' -> '+rest.toFixed(4)+')')}
   // the world does not move while you stand still
   s=await pg.evaluate('G.turn');await pg.waitForTimeout(1500);t=await pg.evaluate('G.turn');

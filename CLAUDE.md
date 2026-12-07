@@ -76,7 +76,8 @@ Facing codes are 0=N, 1=E, 2=S, 3=W, with `DX=[0,1,0,-1]` and `DY=[-1,0,1,0]`.
 - No strafing in turn mode (A/D and LB/RB turn). `tbUpdate` (called from `rtUpdate`) moves `P.px/P.py` to the tile centre and
   `P.a` to `P.ta` with a critically damped spring (`tbSpring`, rates `TBW`/`TBWA`); the next action may start once the
   camera is within `TBNEXT`/`TBNEXTA` of its target, so held walking flows. Head bob: `P.bob` advances π per tile walked,
-  `TBS.bobY` shifts the horizon in `render`. Monsters ease to their tile (`TBSTEP`). `TBS` holds the input queue and lock;
+  `TBS.bobY` shifts the horizon in `render` and `TBS.sway` moves the camera sideways
+  (`TBBOB`, `TBSWAY`); `drawWeapon` follows the same path. Monsters ease to their tile (`TBSTEP`). `TBS` holds the input queue and lock;
   `TBHOLD` is how long a key must be held before it repeats. `ACT.fwd/back/sl/sr/tl/tr/atk/use/pot/cast` are wrapped so a press during a glide is queued.
 - `meleeTarget()` returns the foe in the tile you face. No pointer lock; the view takes swipes and taps.
 - Touch: `#dpad` (inverted T: forward on top; turn left, back, turn right below) replaces `#stick` when `body.tb` is set.
