@@ -28,6 +28,9 @@ built as a family learn-gamedev-with-AI project. The whole game is one file, `in
   `migrateHero` / `ensureSkills` so old saves keep loading.
 - Commit after each working change, with a clear message, and add an entry to `CHANGELOG.md` in the same
   commit with the next version (v0.N; bump `VERSION` in `index.html`; v1.0 only when the user says so) (what changed and why). Add anything that went wrong or surprised us to its Lessons learned section.
+- Publishing: GitHub Pages serves `main` at https://mailr425.github.io/deepdelve/. The user gave a standing OK (2026-12-07)
+  to push each working, tested build straight to `main` without asking (this repo only). After every push, give them
+  that link and the version shown on the title screen.
 
 ## Map of index.html
 
