@@ -17,6 +17,16 @@ code is the first commit (`c54559b`). From v0.17 on, every build is a commit, so
 
 ## Builds in the repo
 
+### v0.29: Turn-based play is back (Dec 7)
+- The default is now turn-based, Grimrock-style: you step one tile and turn 90 degrees at a time with a short glide. Every step, attack, spell, potion, door or WAIT is one turn, and then each monster takes its turn: it steps one tile toward you, or attacks if it's next to you. Turning is free. Nothing moves while you stand still.
+- Phones: an arrow pad (turn left, forward, turn right / step left, back, step right) replaces the stick. Swipe the view left or right to turn, up or down to step; tap it to strike the foe in front of you. Holding an arrow keeps walking.
+- PC: W/S or UP/DOWN step, A/D step sideways, LEFT/RIGHT turn. The mouse is not captured; click the view to strike, right-click to cast. Controllers: d-pad or left stick to step and turn, LB/RB to step sideways.
+- A press made during a glide is queued, so quick taps are never lost.
+- Melee hits only the foe in the tile you face. Bows, thrown weapons and bolt spells still fly straight ahead.
+- Real time is still there: Options → Controls → Combat switches between TURN-BASED and REAL-TIME, even mid-floor.
+- Balance is unchanged for now. A simple bot (`node test/turnbased.js`, which never shops, sneaks or retreats) died on floors 2, 2 and 5.
+- *Why:* the game is meant mainly for phones, and real-time combat with a stick plus drag-to-look was hard to handle on a touch screen. We want to try turn-based play before redesigning the mobile UI.
+
 ### v0.28: Skills & perks tab (Nov 16, `9f49b66`)
 - Inventory and Skills & Perks are now two tabs in one window. The tab shows unspent perk points, and skills are laid out in five columns on wide screens.
 - Pressing I or K opens that tab, and pressing it again closes the window. HERO, the bedroll and the weapon box open the skills tab.
@@ -125,6 +135,7 @@ code is the first commit (`c54559b`). From v0.17 on, every build is a commit, so
 
 ### Process
 - **A playtest bot pays for itself.** It caught the late-game ease in v15 and the floor-1 death spike after the real-time switch, both before a human hit them.
+- **Keep the old mode behind a switch when trying a big mechanic change.** v0.29 put turn-based play back as a setting instead of replacing real time, so both can be compared on the same build and the gear, inventory and look-info work from v0.19-v0.28 carried over untouched.
 - **Big rewrites rot the tests.** `test/curve.py` (balance simulator) and `test/camp.py` still assume turn-based play and the old camp layout. When the mechanics change, update or retire the tests in the same change.
 - **Porting by auto-translation doesn't work.** The first Godot port lost most of the game. If we port, we move the rules and data (tables in JSON via `tools/export_from_html.py`) and rebuild the presentation natively. We don't translate the renderer line by line.
 - **History belongs in the repo.** v0.1-v0.16 lived only in a claude.ai doc. This file exists so the story travels with the code.

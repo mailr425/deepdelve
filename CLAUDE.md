@@ -64,7 +64,19 @@ The script is split by `// ===== SECTION =====` headers. Search for the header t
 
 Facing codes are 0=N, 1=E, 2=S, 3=W, with `DX=[0,1,0,-1]` and `DY=[-1,0,1,0]`.
 
-## Real-time model
+## Turn-based mode (the default since v0.29)
+
+- `SET.mode` is `'turn'` (default) or `'rt'`; `TB()` tells which. Options → Controls → Combat toggles it, even mid-floor.
+- `endTurn()` runs one `worldTick()` in turn mode; every action that takes time already calls it (step via `tryMove`,
+  `attack`, `cast`, `quaff`, `useAction`). Turning is free. In turn mode `monstersAct` also moves monsters one tile or
+  attacks when adjacent (no wind-ups), and `monUpdate` (free movement) is not run; monsters have no `m.px/m.py`.
+- `tbUpdate` (called from `rtUpdate`) glides `P.px/P.py` to the tile centre and `P.a` to `P.ta`; `TBS` holds the
+  input queue and lock. `ACT.fwd/back/sl/sr/tl/tr/atk/use/pot/cast` are wrapped so a press during a glide is queued.
+- `meleeTarget()` returns the foe in the tile you face. No pointer lock; the view takes swipes and taps.
+- Touch: `#dpad` (six `data-a` buttons) replaces `#stick` when `body.tb` is set.
+- Check: `node test/turnbased.js 90` (real key presses, queueing, swipes, then a bot plays from floor 1).
+
+## Real-time model (`SET.mode='rt'`)
 
 - The hero moves freely: `P.px/P.py` (tile units, tile centre = x+.5) and `P.a` (view angle, 0 = north,
   `fx=sin(a)`, `fy=-cos(a)`). `P.x/P.y` is the tile under the hero and `P.dir` the nearest facing, so all
