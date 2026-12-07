@@ -9,7 +9,7 @@ Double-click **`play.bat`**. The game opens fullscreen through Microsoft Edge (F
 or address bar. You can also just open `index.html` in any browser.
 
 Keyboard (turn-based, the default): W/S or UP/DOWN step forward and back, A/D or LEFT/RIGHT turn, SPACE or a click on the view attacks,
-E uses doors, people and stairs. On a phone: the arrow pad, or swipe the view. Options → Controls → Combat switches to real time.
+E uses doors, people and stairs. On a phone: swipe the view (swipe and hold to keep walking). Options → Controls → Combat switches to real time.
 
 Saves stay in the browser on each device. Your iPhone saves don't carry over to the PC, and saves
 from `play.bat` are separate from saves on the hosted version below.

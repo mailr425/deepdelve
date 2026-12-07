@@ -17,6 +17,14 @@ code is the first commit (`c54559b`). From v0.17 on, every build is a commit, so
 
 ## Builds in the repo
 
+### v0.35: Swipe to move, smooth walking (Dec 7)
+- The on-screen arrow pad is gone by default; the whole view takes swipes. A swipe acts as soon as your finger has moved far enough (about 30 px), not when you lift it.
+- Swipe up and hold to keep walking forward, swipe down and hold to keep walking back; lift your finger to stop. A left or right swipe turns once, even if you hold it.
+- Walking several tiles is now one smooth glide: you speed up once, cruise at a steady pace (about 2.7 tiles a second) and slow down only at the last tile. Before, every tile sped up and slowed down on its own, which made a start-stop rhythm.
+- The arrow pad is still there as an option (Options → Controls → Arrow pad).
+- The head bob settles back to its rest pose whenever you stop.
+- *Why:* playtest feedback: the movement buttons took up room, and walking across several tiles felt rhythmic.
+
 ### v0.34: A saunter, not a loop (Dec 7)
 - Head bob in turn-based mode: each step forward or back, the view sways out to one side and dips, then comes back to centre. The next step sways to the other side. The weapon in your hand follows the same path.
 - *Why:* playtest feedback: the old bob felt like going in circles. The camera only dipped, while the weapon mixed a vertical wave with a slower sideways one and traced a loop.

@@ -36,6 +36,7 @@ let fails=0;const ok=(c,msg)=>{console.log((c?'PASS ':'FAIL ')+msg);if(!c)fails+
   {const d0=await pg.evaluate('G.P.dir'),x0=await pg.evaluate('G.P.x+","+G.P.y');await pg.keyboard.press('a');await pg.waitForTimeout(900);
    const d1=await pg.evaluate('G.P.dir'),x1=await pg.evaluate('G.P.x+","+G.P.y');ok(d1===(d0+3)%4&&x0===x1,'A turns left (no strafing)');
    ok((await pg.evaluate('document.querySelectorAll("#dpad button").length'))===4,'the arrow pad has 4 buttons (turn, forward, turn, back)');
+   ok(await pg.evaluate('getComputedStyle($("dpad")).display==="none"&&(SET.pad=1,applyVideo(),getComputedStyle($("dpad")).display!=="none")&&(SET.pad=0,applyVideo(),true)'),'the arrow pad is off by default and the option turns it on');
    {const s0=await pg.evaluate('!!G.P.sneak');await pg.keyboard.press('2');await pg.waitForTimeout(200);const s1=await pg.evaluate('[!!G.P.sneak,!!document.querySelector("#hotbar .hs.on")]');ok(s1[0]!==s0&&s1[1]===s1[0],'hotbar key 2 toggles sneak and lights its slot');await pg.keyboard.press('2');await pg.waitForTimeout(200)}
    for(let i=0;i<4;i++){if(await pg.evaluate('!solid(cell(G.P.x+DX[G.P.dir],G.P.y+DY[G.P.dir]))&&!monAt(G.P.x+DX[G.P.dir],G.P.y+DY[G.P.dir])'))break;await pg.keyboard.press('ArrowLeft');await pg.waitForTimeout(800)}
    const sw=[];await pg.keyboard.press('w');let mx=0;for(let i=0;i<12;i++){await pg.waitForTimeout(30);mx=Math.max(mx,await pg.evaluate('TBS.bobY'));sw.push(await pg.evaluate('TBS.sway'))}
@@ -61,6 +62,25 @@ let fails=0;const ok=(c,msg)=>{console.log((c?'PASS ':'FAIL ')+msg);if(!c)fails+
   await pg.waitForTimeout(400);s=await pg.evaluate('G.P.dir');
   await pg.mouse.move(500,300);await pg.mouse.down();await pg.mouse.move(420,300,{steps:4});await pg.mouse.move(340,302,{steps:4});await pg.mouse.up();await pg.waitForTimeout(900);
   t=await pg.evaluate('G.P.dir');ok(t===(s+3)%4,'swiping left turns left');
+  // swipe up and hold: keeps walking at a steady speed until the finger lifts; holding after a turn swipe turns only once
+  await pg.evaluate(`(()=>{G.mons=[];const P=G.P;let best=0,bd=0;for(let d=0;d<4;d++){let k=0;while(k<20&&!solid(cell(P.x+DX[d]*(k+1),P.y+DY[d]*(k+1))))k++;if(k>best){best=k;bd=d}}
+    P.dir=bd;P.turns=bd;P.a=P.ta=bd*Math.PI/2;window._run=best})()`);await pg.waitForTimeout(300);
+  {const run=await pg.evaluate('_run'),t0=await pg.evaluate('G.turn');
+   await pg.mouse.move(400,400);await pg.mouse.down();await pg.mouse.move(400,330,{steps:5});
+   const sp=[];let lp=await pg.evaluate('[G.P.px,G.P.py,performance.now()]');
+   for(let i=0;i<14;i++){await pg.waitForTimeout(80);const q=await pg.evaluate('[G.P.px,G.P.py,performance.now()]');sp.push(Math.hypot(q[0]-lp[0],q[1]-lp[1])/((q[2]-lp[2])/1000));lp=q}
+   await pg.mouse.up();await pg.waitForTimeout(900);const t1=await pg.evaluate('G.turn'),mid=sp.slice(4,12);
+   ok(run<3||t1-t0>=3,'swipe up and hold keeps walking ('+(t1-t0)+' steps in a run of '+run+')');
+   // steadiness is checked on a fixed 60 fps clock inside the page, so a busy machine can't skew it
+   const sim=await pg.evaluate(`(()=>{const P=G.P;let now=1e7;let best=0,bd=0;for(let d=0;d<4;d++){let k=0;while(k<20&&!solid(cell(P.x+DX[d]*(k+1),P.y+DY[d]*(k+1))))k++;if(k>best){best=k;bd=d}}
+     P.dir=bd;P.turns=bd;P.a=P.ta=bd*Math.PI/2;window._run=best;const sp=[];KEYS.add('w');TBS.hk=null;
+     for(let i=0;i<150;i++){const x=P.px,y=P.py;tbUpdate(1/60,now);now+=1000/60;sp.push(Math.hypot(P.px-x,P.py-y)*60)}
+     KEYS.delete('w');for(let i=0;i<90;i++){tbUpdate(1/60,now);now+=1000/60}return sp})()`);
+   const run2=await pg.evaluate('_run'),cruise=sim.slice(30,Math.min(sim.length,30+Math.floor((Math.min(run2,8)-2)/2.7*60)));
+   if(run2<4)console.log('SKIP steady-speed check: no straight run of 4+ tiles here');else ok(Math.min(...cruise)>.9*Math.max(...cruise)&&Math.max(...cruise)>2,'walking several tiles holds a steady speed ('+Math.min(...cruise).toFixed(2)+'-'+Math.max(...cruise).toFixed(2)+' tiles/s over '+cruise.length+' frames)');
+   const t2=await pg.evaluate('G.turn');await pg.waitForTimeout(600);ok(await pg.evaluate('G.turn')===t2,'lifting the finger stops walking');}
+  {const d0=await pg.evaluate('G.P.dir');await pg.mouse.move(500,300);await pg.mouse.down();await pg.mouse.move(400,300,{steps:5});await pg.waitForTimeout(1300);await pg.mouse.up();await pg.waitForTimeout(600);
+   ok(await pg.evaluate('G.P.dir')===(d0+3)%4,'swipe left and hold turns only once')}
   // monsters chase on the grid: wake one far away and check it closes in by one tile per step
   // the bot run
   await pg.evaluate('hideAll();startRun(1)');await pg.waitForTimeout(300);

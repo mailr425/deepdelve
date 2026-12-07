@@ -73,14 +73,16 @@ Facing codes are 0=N, 1=E, 2=S, 3=W, with `DX=[0,1,0,-1]` and `DY=[-1,0,1,0]`.
 - `endTurn()` runs one `worldTick()` in turn mode; every action that takes time already calls it (step via `tryMove`,
   `attack`, `cast`, `quaff`, `useAction`). Turning is free. In turn mode `monstersAct` also moves monsters one tile or
   attacks when adjacent (no wind-ups), and `monUpdate` (free movement) is not run; monsters have no `m.px/m.py`.
-- No strafing in turn mode (A/D and LB/RB turn). `tbUpdate` (called from `rtUpdate`) moves `P.px/P.py` to the tile centre and
-  `P.a` to `P.ta` with a critically damped spring (`tbSpring`, rates `TBW`/`TBWA`); the next action may start once the
-  camera is within `TBNEXT`/`TBNEXTA` of its target, so held walking flows. Head bob: `P.bob` advances π per tile walked,
+- No strafing in turn mode (A/D and LB/RB turn). `tbUpdate` (called from `rtUpdate`) moves `P.px/P.py` to the tile centre
+  (speed controller, below) and `P.a` to `P.ta` with a critically damped spring (`tbSpring`, rate `TBWA`). Head bob: `P.bob` advances π per tile walked,
   `TBS.bobY` shifts the horizon in `render` and `TBS.sway` moves the camera sideways
   (`TBBOB`, `TBSWAY`); `drawWeapon` follows the same path. Monsters ease to their tile (`TBSTEP`). `TBS` holds the input queue and lock;
   `TBHOLD` is how long a key must be held before it repeats. `ACT.fwd/back/sl/sr/tl/tr/atk/use/pot/cast` are wrapped so a press during a glide is queued.
 - `meleeTarget()` returns the foe in the tile you face. No pointer lock; the view takes swipes and taps.
-- Touch: `#dpad` (inverted T: forward on top; turn left, back, turn right below) replaces `#stick` when `body.tb` is set.
+- Touch: swipes on the view act as soon as the finger travels `SWIPE` px (in `pointermove`); a vertical swipe held down
+  sets `IN.sw` so `tbHeld` keeps walking; turn swipes don't repeat. The optional `#dpad` (inverted T, `SET.pad`, off by
+  default; `body.pad`) replaces `#stick` when on. Walking uses a speed controller (`TBV`, `TBACC`, `TBDEC`): a step the same
+  way may start `TBNEXT` tiles early (`canGo` in `tbUpdate`), so several tiles are one glide; other actions wait for `TBREST`.
 - Check: `node test/turnbased.js 90` (real key presses, queueing, swipes, then a bot plays from floor 1).
 
 ## Real-time model (`SET.mode='rt'`)
