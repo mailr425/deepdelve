@@ -20,6 +20,7 @@ code is the first commit (`c54559b`). From v0.17 on, every build is a commit, so
 ### v0.30: Landscape HUD at the bottom (Dec 7)
 - On phones and tablets in landscape, the health and mana bars, XP strip, weapon box, hotbar and spell box now sit at the bottom centre, between the arrow pad and the action buttons. They shrink a little if the gap is tight. On very small phones (iPhone SE size), where they wouldn't fit at a readable size, they sit just above the buttons instead.
 - Portrait and PC layouts are unchanged.
+- Fix: in turn-based mode, a key, d-pad or stick press held a little longer than one glide (about 0.2 s) took two steps. Now the first press acts at once and holding only repeats after 0.3 s, like the on-screen arrows.
 - *Why:* playtest feedback: in landscape they sat in the middle of the screen, over the view.
 
 ### v0.29: Turn-based play is back (Dec 7)
@@ -141,6 +142,7 @@ code is the first commit (`c54559b`). From v0.17 on, every build is a commit, so
 ### Process
 - **A playtest bot pays for itself.** It caught the late-game ease in v15 and the floor-1 death spike after the real-time switch, both before a human hit them.
 - **Keep the old mode behind a switch when trying a big mechanic change.** v0.29 put turn-based play back as a setting instead of replacing real time, so both can be compared on the same build and the gear, inventory and look-info work from v0.19-v0.28 carried over untouched.
+- **Flaky tests can be real bugs.** The turn-based test failed 2 runs in 5, and only when the machine was busy: a late key-up made one W press take two steps. Running the test a dozen times in parallel made it show up every time, and that's how we found it.
 - **Big rewrites rot the tests.** `test/curve.py` (balance simulator) and `test/camp.py` still assume turn-based play and the old camp layout. When the mechanics change, update or retire the tests in the same change.
 - **Porting by auto-translation doesn't work.** The first Godot port lost most of the game. If we port, we move the rules and data (tables in JSON via `tools/export_from_html.py`) and rebuild the presentation natively. We don't translate the renderer line by line.
 - **History belongs in the repo.** v0.1-v0.16 lived only in a claude.ai doc. This file exists so the story travels with the code.

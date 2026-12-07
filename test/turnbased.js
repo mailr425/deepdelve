@@ -25,7 +25,13 @@ let fails=0;const ok=(c,msg)=>{console.log((c?'PASS ':'FAIL ')+msg);if(!c)fails+
   s=await pg.evaluate('({x:G.P.x,y:G.P.y,turn:G.turn,dir:G.P.dir})');
   await pg.keyboard.press('w');await pg.waitForTimeout(450);
   t=await pg.evaluate('({x:G.P.x,y:G.P.y,turn:G.turn,px:G.P.px,py:G.P.py})');
-  ok(Math.abs(t.x-s.x)+Math.abs(t.y-s.y)===1&&t.turn===s.turn+1&&Math.abs(t.px-t.x-.5)<1e-6&&Math.abs(t.py-t.y-.5)<1e-6,'W steps exactly one tile, passes one turn, ends centred');
+  ok(Math.abs(t.x-s.x)+Math.abs(t.y-s.y)===1&&t.turn===s.turn+1&&Math.abs(t.px-t.x-.5)<1e-6&&Math.abs(t.py-t.y-.5)<1e-6,'W steps exactly one tile, passes one turn, ends centred'+(fails?'':' ')+JSON.stringify({s,t}));
+  // a slow press (key down ~250 ms) is still one step; holding keeps walking
+  {const free=async()=>{for(let i=0;i<4;i++){const n=await pg.evaluate('(()=>{const P=G.P;let k=0;for(let i=1;i<=4;i++){const x=P.x+DX[P.dir]*i,y=P.y+DY[P.dir]*i;if(solid(cell(x,y))||monAt(x,y))break;k=i}return k})()');if(n>=3)return true;await pg.keyboard.press('ArrowLeft');await pg.waitForTimeout(300)}return false};
+   if(await free()){const a=await pg.evaluate('G.turn');await pg.keyboard.down('w');await pg.waitForTimeout(250);await pg.keyboard.up('w');await pg.waitForTimeout(500);
+     const b=await pg.evaluate('G.turn');ok(b===a+1,'a slow 250 ms press is exactly one step ('+(b-a)+')')}
+   if(await free()){const a=await pg.evaluate('G.turn');await pg.keyboard.down('w');await pg.waitForTimeout(900);await pg.keyboard.up('w');await pg.waitForTimeout(500);
+     const b=await pg.evaluate('G.turn');ok(b>=a+2,'holding W keeps walking ('+(b-a)+' steps)')}}
   // the world does not move while you stand still
   s=await pg.evaluate('G.turn');await pg.waitForTimeout(1500);t=await pg.evaluate('G.turn');
   ok(s===t,'standing still passes no turns');

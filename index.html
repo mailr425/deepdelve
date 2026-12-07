@@ -2213,7 +2213,8 @@ document.addEventListener('keydown',e=>{
     if(open.length){open.forEach(o=>o.classList.remove('show'));return}
     openMenu('main');return}
   const k=e.key.toLowerCase();if(MOVEKEYS.includes(k)||k===' '){KEYS.add(k);if(playing())e.preventDefault();
-    if(TB()&&!e.repeat&&playing()&&k!==' '){audio();ACT[{w:'fwd',arrowup:'fwd',s:'back',arrowdown:'back',a:'sl',d:'sr',arrowleft:'tl',arrowright:'tr'}[k]]()}
+    if(TB()&&!e.repeat&&playing()){const a={w:'fwd',arrowup:'fwd',s:'back',arrowdown:'back',a:'sl',d:'sr',arrowleft:'tl',arrowright:'tr',' ':'atk'}[k];
+      audio();TBS.hk=a;TBS.ht=performance.now();ACT[a]();return} // acts (or queues) now; held keys repeat after TBHOLD
     if(k!==' '||e.repeat)return}
   if((k==='i'||k==='k')&&!e.repeat&&$('bagov').classList.contains('show')){const want=k==='i'?'inv':'skills';if(invTab===want)$('bagov').classList.remove('show');else{invTab=want;openBag()}return}
   if(k==='m'&&!e.repeat&&$('mapov').classList.contains('show')){$('mapov').classList.remove('show');return}
@@ -2283,14 +2284,15 @@ function rtUpdate(dt,now){
 // action that takes time (step, attack, spell, potion, door, wait) ends a turn: the monsters then take theirs.
 // Turning is free. A press made while the glide is still running is queued, so quick taps are never lost.
 const TBSTEP=190,TBTURN=160,TBATK=260; // ms: step glide, quarter-turn glide, pause after an attack or spell
-const TBS={g:null,q:null,lock:0,moving:false};
+const TBS={g:null,q:null,lock:0,moving:false,hk:null,ht:0};
+const TBHOLD=300; // ms a key or stick must be held before it starts repeating (so one slow press is one step)
 const tbBusy=()=>TBS.moving||performance.now()<TBS.lock;
 function tbSync(){const P=G.P;P.px=P.x+.5;P.py=P.y+.5;P.a=P.dir*Math.PI/2;P.ta=P.a;P.pitch=0;P._tx=P.x;P._ty=P.y;
   for(const m of G.mons){m.wind=0;delete m.px;delete m.py;m.vx=m.x;m.vy=m.y}}
 function tbHeld(){const K=k=>KEYS.has(k);
   if(K('w')||K('arrowup')||IN.gy<-.5)return'fwd';if(K('s')||K('arrowdown')||IN.gy>.5)return'back';
   if(K('arrowleft')||IN.gt<-.5)return'tl';if(K('arrowright')||IN.gt>.5)return'tr';
-  if(K('a')||IN.gx<-.5)return'sl';if(K('d')||IN.gx>.5)return'sr';return null}
+  if(K('a')||IN.gx<-.5)return'sl';if(K('d')||IN.gx>.5)return'sr';if(K(' '))return'atk';return null}
 function tbAct(a){const P=G.P;
   if(a==='tl'||a==='tr'){const d=a==='tl'?-1:1;P.dir=(P.dir+d+4)%4;P.turns=P.dir;P.ta=(P.ta??P.a)+d*Math.PI/2;TBS.moving=true;hud();dirty=true;return}
   const rel={fwd:0,sr:1,back:2,sl:3}[a],d=(P.dir+rel)%4;
@@ -2306,8 +2308,10 @@ function tbUpdate(dt,now){
   const da=P.ta-P.a;if(Math.abs(da)>.001){P.a+=Math.sign(da)*Math.min(Math.abs(da),dt*1000/TBTURN*Math.PI/2);moving=true}else P.a=P.ta;
   P._tx=P.x;P._ty=P.y;TBS.moving=moving;
   if(!moving&&now>=TBS.lock&&!G.dead){
-    const a=TBS.q||tbHeld();TBS.q=null;
-    if(a){if(ACT[a])ACT[a]()}else if(KEYS.has(' ')||mouseAtk)ACT.atk()}
+    const h=tbHeld();let a=TBS.q;TBS.q=null;
+    if(!h)TBS.hk=null;
+    else if(!a){if(h!==TBS.hk){TBS.hk=h;TBS.ht=now;a=h}else if(now-TBS.ht>=TBHOLD)a=h}
+    if(a&&ACT[a])ACT[a]()}
   return moving}
 function bumpInto(cx,cy,now){const P=G.P;
   if(cx!==P.x+DX[P.dir]||cy!==P.y+DY[P.dir])return;
