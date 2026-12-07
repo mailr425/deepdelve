@@ -48,7 +48,7 @@ img,canvas{image-rendering:pixelated;image-rendering:crisp-edges}
 .stick::before{content:'';position:absolute;left:50%;top:50%;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;background:rgba(0,0,0,.35);border:3px solid #5a4630;box-shadow:inset 0 0 0 3px rgba(0,0,0,.4)}
 #knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:#6a5238;border:3px solid #a8865a;box-shadow:0 3px 0 #2a1e14;pointer-events:none}
 .dpad{display:none;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,58px);gap:5px;flex:none;touch-action:none}
-.dpad [data-a=back]{grid-column:2}.dpad button{padding:0;min-height:0;display:flex;align-items:center;justify-content:center}.dpad svg{width:30px;height:30px;fill:#e8dcc0;pointer-events:none}
+.dpad [data-a=fwd]{grid-area:1/2}.dpad [data-a=tl]{grid-area:2/1}.dpad [data-a=back]{grid-area:2/2}.dpad [data-a=tr]{grid-area:2/3}.dpad button{padding:0;min-height:0;display:flex;align-items:center;justify-content:center}.dpad svg{width:30px;height:30px;fill:#e8dcc0;pointer-events:none}
 body.tb .stick{display:none}body.tb .dpad{display:grid}
 .acts{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,58px);gap:5px;flex:1;max-width:186px}
 button.cst{background:#2c2050;box-shadow:inset 2px 2px 0 #6a50a8,inset -2px -2px 0 #140c28}
@@ -157,7 +157,7 @@ body.imm #log div.old{opacity:0}
 body.imm #controls{position:absolute;left:0;right:0;bottom:0;background:none;box-shadow:none;border:none;pointer-events:none;justify-content:space-between;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
 body.imm #controls>*{pointer-events:auto}
 body.imm .acts button{opacity:.88}
-body.imm:not(.touch) #controls,body.imm:not(.touch) #sneakbtn{display:none}
+body.imm:not(.touch) #controls,body.imm #sneakbtn{display:none!important}
 body.imm #sneakbtn{left:auto;right:12px;bottom:158px}
 body.imm.touch #sneakbtn{bottom:auto;top:96px;zoom:1}
 body.imm.touch #log{top:44px;width:calc(100vw - 100px);font-size:20px}
@@ -175,6 +175,7 @@ body.imm.touch.landscape #ihud{bottom:calc(8px + env(safe-area-inset-bottom));tr
 #hotbar{display:flex;gap:calc(2px*var(--u,1));pointer-events:auto}
 #hotbar .hs,.hand .hb{width:calc(44px*var(--u,1));height:calc(44px*var(--u,1));min-height:0;background:rgba(18,12,8,.74);border:calc(2px*var(--u,1)) solid #000;box-shadow:inset 2px 2px 0 rgba(255,255,255,.1),inset -2px -2px 0 rgba(0,0,0,.4);position:relative;padding:0}
 #hotbar .hs.sel{border-color:#ffd36a;box-shadow:0 0 0 2px #ffd36a}
+#hotbar .hs.on{background:rgba(26,42,72,.9);border-color:#4a6aa8;box-shadow:0 0 0 2px #9cc4f0}
 #hotbar .hs img,.hand img{width:calc(32px*var(--u,1));height:calc(32px*var(--u,1));image-rendering:pixelated}
 #hotbar .hs .n,.hand .n{position:absolute;right:calc(2px*var(--u,1));bottom:calc(1px*var(--u,1));color:#fff;font-size:calc(10px*var(--u,1));text-shadow:1px 1px 0 #000}
 #hotbar .hs .k{position:absolute;left:calc(3px*var(--u,1));top:calc(2px*var(--u,1));color:#a89878;font-size:calc(10px*var(--u,1));text-shadow:1px 1px 0 #000}
@@ -256,7 +257,7 @@ body.imm #lockhint.on{display:block;position:absolute;left:50%;top:58%;transform
 <div class="ov" id="mapov"><div class="box panel"><h2>MAP</h2><canvas id="bigmap"></canvas><p class="dim">Tap to close</p></div></div>
 
 <script>
-const VERSION='0.31'; // bump with each CHANGELOG.md entry
+const VERSION='0.32'; // bump with each CHANGELOG.md entry
 "use strict";
 const $=id=>document.getElementById(id);
 const MW=33,MH=33;
@@ -1475,7 +1476,7 @@ function hud(){
   updateMusic();
 }
 // Immersive HUD: bars, level, XP, gold/floor and the hotbar (rebuilt only when its contents change).
-function hotbarSlots(){const sl=[{k:'pot'}];if(!G||!G.camp)for(const S of SPELLS)if(sk(S.s)>=S.req)sl.push({k:'sp',S});return sl.slice(0,9)}
+function hotbarSlots(){const sl=[{k:'pot'}];if(!G||!G.camp)sl.push({k:'sn'});if(!G||!G.camp)for(const S of SPELLS)if(sk(S.s)>=S.req)sl.push({k:'sp',S});return sl.slice(0,9)}
 let hbSig='';
 function immHud(){
   const P=G.P,mh=maxHP(),mm=maxMP();
@@ -1483,7 +1484,7 @@ function immHud(){
   $('imp').firstChild.style.width=(100*clamp(P.mp/mm,0,1))+'%';$('imp').lastChild.textContent=`${P.mp}/${mm}`;
   $('ilv').textContent=H.lvl;$('ixp').firstChild.style.width=(100*H.xp/xpNext(H.lvl))+'%';
   $('tinfo').innerHTML=`${G.camp?'CAMP':'FLOOR '+G.depth}<br><b>${G.camp?H.bank:P.gold} G</b>${H.pp?`<br><span class="good">PERK POINT${H.pp>1?'S':''}: ${H.pp}</span>`:''}${P.sneak?'<br><span class="info">SNEAKING</span>':''}`;
-  const sl=hotbarSlots(),sig=JSON.stringify([gearIcon(H.weapon),H.weapon.ammo,H.potions,H.ready,P.mp,sl.map(x=>x.S?x.S.id:x.k)]);
+  const sl=hotbarSlots(),sig=JSON.stringify([gearIcon(H.weapon),H.weapon.ammo,H.potions,H.ready,P.mp,!!P.sneak,sl.map(x=>x.S?x.S.id:x.k)]);
   if(sig===hbSig)return;hbSig=sig;
   const rs=SPELLS.find(x=>x.id===H.ready&&sk(x.s)>=x.req),wa=H.weapon.maxAmmo?(H.weapon.ammo??H.weapon.maxAmmo):'';
   $('iwpn').innerHTML=`<button class="hb" data-cmd="hand" data-h="w"><img src="${gearIcon(H.weapon)}"><span class="n">${wa}</span></button><div class="cap">${gname(H.weapon)}</div>`;
@@ -1491,10 +1492,12 @@ function immHud(){
     :`<button class="hb" data-cmd="hand" data-h="s"></button><div class="cap dim">NO SPELL</div>`;
   $('hotbar').innerHTML=sl.map((x,i)=>{let img,n='',cls='';
     if(x.k==='pot'){img=ICON.pot.u;n=H.potions}
+    else if(x.k==='sn'){img=ICON.eye.u;if(P.sneak)cls='on'}
     else{img=ICON['sp_'+x.S.s].u;n=spellCost(x.S);if(H.ready===x.S.id)cls='sel';if(P.mp<spellCost(x.S))cls+=' dim'}
     return`<button class="hs ${cls}" data-cmd="hb" data-i="${i}"><span class="k">${i+1}</span><img src="${img}"><span class="n">${n}</span></button>`}).join('');fitHud()}
 function hotbarUse(i){const x=hotbarSlots()[i];if(!x||!G||!playing())return;audio();
   if(x.k==='pot')ACT.pot();
+  else if(x.k==='sn')ACT.sneak();
   else if(x.k==='sp'){if(H.ready===x.S.id)ACT.cast();else{H.ready=x.S.id;log(`${x.S.n} readied. Right-click or R to cast.`,'info');hud()}}}
 // Compass strip (Skyrim-style): cardinal points scroll with your view; stairs and an awake guardian are marked.
 let cmpA=null;
@@ -2473,7 +2476,7 @@ function openMenu(tab){
   }else if(tab==='controls'){
     h=`<h2>CONTROLS</h2>`+optRow('Combat','Turn-based: you step tile by tile and monsters act only when you do. Real-time: free movement on a clock.',cyc('mode',SET.mode==='rt'?'REAL-TIME':'TURN-BASED'))+optRow('Look sensitivity','Mouse, touch drag and controller look speed.',slider('look',25,300))+optRow('Invert up/down look','',cyc('invy',SET.invy?'ON':'OFF'))+`<div class="keys">
       <b>W A S D</b><span>Move and strafe</span><b>MOUSE</b><span>Look around (the cursor only appears in menus)</span><b>ARROWS</b><span>Move and turn</span>
-      <b>LEFT CLICK / SPACE</b><span>Attack (hold to keep swinging)</span><b>RIGHT CLICK / R</b><span>Cast readied spell</span><b>1-9 / WHEEL</b><span>Hotbar: 1 drinks a potion, 2+ ready a spell (press again to cast)</span><b>E</b><span>Use: open doors, talk, craft, take stairs (also F, ENTER)</span>
+      <b>LEFT CLICK / SPACE</b><span>Attack (hold to keep swinging)</span><b>RIGHT CLICK / R</b><span>Cast readied spell</span><b>1-9 / WHEEL</b><span>Hotbar: 1 drinks a potion, 2 sneaks, 3+ ready a spell (press again to cast)</span><b>E</b><span>Use: open doors, talk, craft, take stairs (also F, ENTER)</span>
       <b>R</b><span>Cast readied spell</span><b>X</b><span>Sneak</span><b>C</b><span>Pick up</span><b>H</b><span>Drink potion</span>
       <b>I</b><span>Inventory (press again to close)</span><b>K</b><span>Skills &amp; perks (press again to close)</span><b>M</b><span>Map (press again to close)</span><b>TAB</b><span>Corner minimap on/off</span><b>L</b><span>Log</span><b>ESC / P</b><span>This menu</span></div>
       <p class="dim" style="font-size:18px;text-align:left">${TB()?'Turn-based: W/S and UP/DOWN step forward and back; A/D, LEFT/RIGHT and LB/RB turn. Turning is free; every step, attack, spell or potion lets the monsters act once. WAIT (E with nothing in front) passes a turn. Touch: the arrow pad turns and steps forward or back, or swipe the view (left/right turns, up/down steps); tap the view to strike the foe in front.':'Touch: the stick moves you; drag the view to look around; tap the view or press ATTACK to strike; the USE button opens doors, talks and takes stairs.'}</p>`;

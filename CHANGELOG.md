@@ -17,6 +17,11 @@ code is the first commit (`c54559b`). From v0.17 on, every build is a commit, so
 
 ## Builds in the repo
 
+### v0.32: Inverted-T arrow pad, sneak on the hotbar (Dec 7)
+- The arrow pad is now an inverted T: forward on top; turn left, back and turn right below.
+- Sneak is a hotbar slot (key 2), next to the potion, and lights up blue while you're sneaking. Spells moved to keys 3 and up. X still toggles sneak. The separate floating SNEAK button is gone from the modern HUD; the classic layout keeps it.
+- *Why:* playtest feedback: turns belong beside back, like a keyboard's arrow keys, and sneak should be used like a skill or spell.
+
 ### v0.31: Fluid steps and head bob, no strafing (Dec 7)
 - Turn-based movement eases in and out instead of snapping. Holding forward starts the next step just before the current one ends, so walking flows. Steps take about a third of a second; turns are a little quicker.
 - The view dips once per tile when you walk forward or back (head bob). Turning doesn't bob.

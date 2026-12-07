@@ -76,7 +76,7 @@ Facing codes are 0=N, 1=E, 2=S, 3=W, with `DX=[0,1,0,-1]` and `DY=[-1,0,1,0]`.
   `TBS.bobY` shifts the horizon in `render`. Monsters ease to their tile (`TBSTEP`). `TBS` holds the input queue and lock;
   `TBHOLD` is how long a key must be held before it repeats. `ACT.fwd/back/sl/sr/tl/tr/atk/use/pot/cast` are wrapped so a press during a glide is queued.
 - `meleeTarget()` returns the foe in the tile you face. No pointer lock; the view takes swipes and taps.
-- Touch: `#dpad` (six `data-a` buttons) replaces `#stick` when `body.tb` is set.
+- Touch: `#dpad` (inverted T: forward on top; turn left, back, turn right below) replaces `#stick` when `body.tb` is set.
 - Check: `node test/turnbased.js 90` (real key presses, queueing, swipes, then a bot plays from floor 1).
 
 ## Real-time model (`SET.mode='rt'`)
@@ -103,7 +103,7 @@ Facing codes are 0=N, 1=E, 2=S, 3=W, with `DX=[0,1,0,-1]` and `DY=[-1,0,1,0]`.
   view). A prompt like `[E] OPEN` shows in the view when something is usable (`useMode`).
 - HUD: `body.imm` (default, `SET.hud`) is the modern full-screen layout: compass strip (`drawCompass`), crosshair,
   fading notifications (the `#log` restyled), bars + XP, weapon box (left) and readied-spell box (right) around the
-  hotbar (`immHud`, `hotbarSlots`, `hotbarUse`; keys 1-9: 1 = potion, 2+ = spells;
+  hotbar (`immHud`, `hotbarSlots`, `hotbarUse`; keys 1-9: 1 = potion, 2 = sneak (`k:'sn'`, lit while sneaking; the floating `#sneakbtn` is classic-HUD only), 3+ = spells;
   mouse wheel cycles spells, right-click casts). `body.touch` (coarse pointer) shows the stick and action buttons
   over the view; on PCs the cursor only exists in menus (`tryLock` re-captures the mouse after any click/key while
   playing). `SET.hud='classic'` restores the original panel layout.

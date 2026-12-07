@@ -36,6 +36,7 @@ let fails=0;const ok=(c,msg)=>{console.log((c?'PASS ':'FAIL ')+msg);if(!c)fails+
   {const d0=await pg.evaluate('G.P.dir'),x0=await pg.evaluate('G.P.x+","+G.P.y');await pg.keyboard.press('a');await pg.waitForTimeout(900);
    const d1=await pg.evaluate('G.P.dir'),x1=await pg.evaluate('G.P.x+","+G.P.y');ok(d1===(d0+3)%4&&x0===x1,'A turns left (no strafing)');
    ok((await pg.evaluate('document.querySelectorAll("#dpad button").length'))===4,'the arrow pad has 4 buttons (turn, forward, turn, back)');
+   {const s0=await pg.evaluate('!!G.P.sneak');await pg.keyboard.press('2');await pg.waitForTimeout(200);const s1=await pg.evaluate('[!!G.P.sneak,!!document.querySelector("#hotbar .hs.on")]');ok(s1[0]!==s0&&s1[1]===s1[0],'hotbar key 2 toggles sneak and lights its slot');await pg.keyboard.press('2');await pg.waitForTimeout(200)}
    for(let i=0;i<4;i++){if(await pg.evaluate('!solid(cell(G.P.x+DX[G.P.dir],G.P.y+DY[G.P.dir]))&&!monAt(G.P.x+DX[G.P.dir],G.P.y+DY[G.P.dir])'))break;await pg.keyboard.press('ArrowLeft');await pg.waitForTimeout(800)}
    await pg.keyboard.press('w');let mx=0;for(let i=0;i<12;i++){await pg.waitForTimeout(30);mx=Math.max(mx,await pg.evaluate('TBS.bobY'))}
    await pg.waitForTimeout(900);const rest=await pg.evaluate('TBS.bobY');ok(mx>.006&&rest<.001,'a step bobs the view and settles ('+mx.toFixed(4)+' -> '+rest.toFixed(4)+')')}
