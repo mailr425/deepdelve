@@ -50,7 +50,9 @@ let fails=0;const ok=(c,msg)=>{console.log((c?'PASS ':'FAIL ')+msg);if(!c)fails+
   const r=await pg.evaluate(`(()=>{const P=G.P;let d=-1;for(let k=0;k<4;k++)if(!solid(cell(P.x+DX[k],P.y+DY[k]))){d=k;break}
     const m=G.mons.find(m=>!m.boss);G.mons=[m];m.x=P.x+DX[d];m.y=P.y+DY[d];m.vx=m.x;m.vy=m.y;m.awake=true;m.sleep=0;m.hp=999;m.maxhp=999;
     P.dir=d;P.a=P.ta=d*Math.PI/2;P.hp=999;const t0=G.turn,h0=P.hp;ACT.atk();return{t0,t1:G.turn,hit:m.hp<999,hurt:P.hp<h0,atk:!!m.atkT}})()`);
-  ok(r.t1===r.t0+1,'ATTACK passes one turn');ok(r.atk,'the adjacent monster takes its turn (attacks back)');
+  ok(r.t1===r.t0+1,'ATTACK passes one turn');
+  await pg.waitForTimeout(500);{const t0=await pg.evaluate('G.turn');await pg.evaluate("document.querySelector('#iwpn .hb').click()");await pg.waitForTimeout(300);
+   const t=await pg.evaluate("[G.turn,!!document.querySelector('.ov.show')]");ok(t[0]===t0+1&&!t[1],'tapping the weapon box attacks (no hero screen)')}ok(r.atk,'the adjacent monster takes its turn (attacks back)');
   // swipe on the view: left swipe turns left
   await pg.waitForTimeout(400);s=await pg.evaluate('G.P.dir');
   await pg.mouse.move(500,300);await pg.mouse.down();await pg.mouse.move(420,300,{steps:4});await pg.mouse.move(340,302,{steps:4});await pg.mouse.up();await pg.waitForTimeout(900);

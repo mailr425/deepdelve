@@ -17,6 +17,12 @@ code is the first commit (`c54559b`). From v0.17 on, every build is a commit, so
 
 ## Builds in the repo
 
+### v0.33: Notifications clear the camera cutout; weapon box attacks (Dec 7)
+- The fading notifications are 30% smaller. On phones they, the compass, floor/gold info, minimap and button rows now keep clear of the camera cutout and rounded corners (the screen's safe areas), with a little extra margin.
+- In landscape, the arrow pad and action buttons are a little smaller (50 px, still easy to tap) so the bars and hotbar fit between them at the bottom, and the minimap sits higher so it no longer covers the top of the action buttons.
+- Tapping the weapon box (your weapon's icon next to the hotbar) now attacks, the same way the spell box casts. It used to open the hero screen; HERO still does that.
+- *Why:* playtest feedback: in landscape the camera cutout hid the first words of each notification, and tapping the sword at the bottom centre opened the hero screen instead of attacking.
+
 ### v0.32: Inverted-T arrow pad, sneak on the hotbar (Dec 7)
 - The arrow pad is now an inverted T: forward on top; turn left, back and turn right below.
 - Sneak is a hotbar slot (key 2), next to the potion, and lights up blue while you're sneaking. Spells moved to keys 3 and up. X still toggles sneak. The separate floating SNEAK button is gone from the modern HUD; the classic layout keeps it.
@@ -156,6 +162,7 @@ code is the first commit (`c54559b`). From v0.17 on, every build is a commit, so
 - **A playtest bot pays for itself.** It caught the late-game ease in v15 and the floor-1 death spike after the real-time switch, both before a human hit them.
 - **Keep the old mode behind a switch when trying a big mechanic change.** v0.29 put turn-based play back as a setting instead of replacing real time, so both can be compared on the same build and the gear, inventory and look-info work from v0.19-v0.28 carried over untouched.
 - **Check that an animation actually animates, not just where it ends.** v0.29's test checked that a step *ended* centred on the next tile, which a snap passes too. A frame-by-frame trace of one step found the snap. The turn-based test now also checks the head bob in the middle of a step.
+- **Emulators don't have camera cutouts.** Playwright's phone emulation reports zero safe-area insets, so screenshots never showed the notch hiding text. On real phones, anything laid over the full-screen view needs `env(safe-area-inset-*)` margins.
 - **Flaky tests can be real bugs.** The turn-based test failed 2 runs in 5, and only when the machine was busy: a late key-up made one W press take two steps. Running the test a dozen times in parallel made it show up every time, and that's how we found it.
 - **Big rewrites rot the tests.** `test/curve.py` (balance simulator) and `test/camp.py` still assume turn-based play and the old camp layout. When the mechanics change, update or retire the tests in the same change.
 - **Porting by auto-translation doesn't work.** The first Godot port lost most of the game. If we port, we move the rules and data (tables in JSON via `tools/export_from_html.py`) and rebuild the presentation natively. We don't translate the renderer line by line.
