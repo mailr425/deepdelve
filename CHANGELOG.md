@@ -17,6 +17,14 @@ code is the first commit (`c54559b`). From v0.17 on, every build is a commit, so
 
 ## Builds in the repo
 
+### v0.31: Fluid steps and head bob, no strafing (Dec 7)
+- Turn-based movement eases in and out instead of snapping. Holding forward starts the next step just before the current one ends, so walking flows. Steps take about a third of a second; turns are a little quicker.
+- The view dips once per tile when you walk forward or back (head bob). Turning doesn't bob.
+- No more strafing in turn-based mode. The arrow pad is turn left, forward, turn right on top, with back below. A/D and a controller's LB/RB now turn.
+- Monsters ease into their new tile too, at a matching pace.
+- Fix: in v0.29-v0.30, a leftover line from real-time movement snapped the camera to the new tile at the start of every step, so steps never glided; only turns did.
+- *Why:* playtest feedback: movement felt too snappy, and strafing isn't needed.
+
 ### v0.30: Landscape HUD at the bottom (Dec 7)
 - On phones and tablets in landscape, the health and mana bars, XP strip, weapon box, hotbar and spell box now sit at the bottom centre, between the arrow pad and the action buttons. They shrink a little if the gap is tight. On very small phones (iPhone SE size), where they wouldn't fit at a readable size, they sit just above the buttons instead.
 - Portrait and PC layouts are unchanged.
@@ -142,6 +150,7 @@ code is the first commit (`c54559b`). From v0.17 on, every build is a commit, so
 ### Process
 - **A playtest bot pays for itself.** It caught the late-game ease in v15 and the floor-1 death spike after the real-time switch, both before a human hit them.
 - **Keep the old mode behind a switch when trying a big mechanic change.** v0.29 put turn-based play back as a setting instead of replacing real time, so both can be compared on the same build and the gear, inventory and look-info work from v0.19-v0.28 carried over untouched.
+- **Check that an animation actually animates, not just where it ends.** v0.29's test checked that a step *ended* centred on the next tile, which a snap passes too. A frame-by-frame trace of one step found the snap. The turn-based test now also checks the head bob in the middle of a step.
 - **Flaky tests can be real bugs.** The turn-based test failed 2 runs in 5, and only when the machine was busy: a late key-up made one W press take two steps. Running the test a dozen times in parallel made it show up every time, and that's how we found it.
 - **Big rewrites rot the tests.** `test/curve.py` (balance simulator) and `test/camp.py` still assume turn-based play and the old camp layout. When the mechanics change, update or retire the tests in the same change.
 - **Porting by auto-translation doesn't work.** The first Godot port lost most of the game. If we port, we move the rules and data (tables in JSON via `tools/export_from_html.py`) and rebuild the presentation natively. We don't translate the renderer line by line.

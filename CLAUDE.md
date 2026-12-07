@@ -70,8 +70,11 @@ Facing codes are 0=N, 1=E, 2=S, 3=W, with `DX=[0,1,0,-1]` and `DY=[-1,0,1,0]`.
 - `endTurn()` runs one `worldTick()` in turn mode; every action that takes time already calls it (step via `tryMove`,
   `attack`, `cast`, `quaff`, `useAction`). Turning is free. In turn mode `monstersAct` also moves monsters one tile or
   attacks when adjacent (no wind-ups), and `monUpdate` (free movement) is not run; monsters have no `m.px/m.py`.
-- `tbUpdate` (called from `rtUpdate`) glides `P.px/P.py` to the tile centre and `P.a` to `P.ta`; `TBS` holds the
-  input queue and lock. `ACT.fwd/back/sl/sr/tl/tr/atk/use/pot/cast` are wrapped so a press during a glide is queued.
+- No strafing in turn mode (A/D and LB/RB turn). `tbUpdate` (called from `rtUpdate`) moves `P.px/P.py` to the tile centre and
+  `P.a` to `P.ta` with a critically damped spring (`tbSpring`, rates `TBW`/`TBWA`); the next action may start once the
+  camera is within `TBNEXT`/`TBNEXTA` of its target, so held walking flows. Head bob: `P.bob` advances π per tile walked,
+  `TBS.bobY` shifts the horizon in `render`. Monsters ease to their tile (`TBSTEP`). `TBS` holds the input queue and lock;
+  `TBHOLD` is how long a key must be held before it repeats. `ACT.fwd/back/sl/sr/tl/tr/atk/use/pot/cast` are wrapped so a press during a glide is queued.
 - `meleeTarget()` returns the foe in the tile you face. No pointer lock; the view takes swipes and taps.
 - Touch: `#dpad` (six `data-a` buttons) replaces `#stick` when `body.tb` is set.
 - Check: `node test/turnbased.js 90` (real key presses, queueing, swipes, then a bot plays from floor 1).

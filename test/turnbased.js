@@ -17,26 +17,33 @@ let fails=0;const ok=(c,msg)=>{console.log((c?'PASS ':'FAIL ')+msg);if(!c)fails+
   ok(await pg.evaluate('TB()'),'turn-based is the default');
   // a quarter turn with a real key: free (no turn passes), glides to the exact angle
   let s=await pg.evaluate('({dir:G.P.dir,turn:G.turn})');
-  await pg.keyboard.press('ArrowRight');await pg.waitForTimeout(400);
+  await pg.keyboard.press('ArrowRight');await pg.waitForTimeout(900);
   let t=await pg.evaluate('({dir:G.P.dir,turn:G.turn,a:G.P.a,ta:G.P.ta})');
   ok(t.dir===(s.dir+1)%4&&t.turn===s.turn&&Math.abs(t.a-t.ta)<1e-6,'ArrowRight turns 90 degrees and costs no turn');
   // find a free tile ahead (turn until one is open), then a real W press steps one tile and passes one turn
   for(let i=0;i<4;i++){const open=await pg.evaluate('!solid(cell(G.P.x+DX[G.P.dir],G.P.y+DY[G.P.dir]))&&!monAt(G.P.x+DX[G.P.dir],G.P.y+DY[G.P.dir])');if(open)break;await pg.keyboard.press('ArrowLeft');await pg.waitForTimeout(300)}
   s=await pg.evaluate('({x:G.P.x,y:G.P.y,turn:G.turn,dir:G.P.dir})');
-  await pg.keyboard.press('w');await pg.waitForTimeout(450);
+  await pg.keyboard.press('w');await pg.waitForTimeout(1000);
   t=await pg.evaluate('({x:G.P.x,y:G.P.y,turn:G.turn,px:G.P.px,py:G.P.py})');
   ok(Math.abs(t.x-s.x)+Math.abs(t.y-s.y)===1&&t.turn===s.turn+1&&Math.abs(t.px-t.x-.5)<1e-6&&Math.abs(t.py-t.y-.5)<1e-6,'W steps exactly one tile, passes one turn, ends centred'+(fails?'':' ')+JSON.stringify({s,t}));
   // a slow press (key down ~250 ms) is still one step; holding keeps walking
-  {const free=async()=>{for(let i=0;i<4;i++){const n=await pg.evaluate('(()=>{const P=G.P;let k=0;for(let i=1;i<=4;i++){const x=P.x+DX[P.dir]*i,y=P.y+DY[P.dir]*i;if(solid(cell(x,y))||monAt(x,y))break;k=i}return k})()');if(n>=3)return true;await pg.keyboard.press('ArrowLeft');await pg.waitForTimeout(300)}return false};
-   if(await free()){const a=await pg.evaluate('G.turn');await pg.keyboard.down('w');await pg.waitForTimeout(250);await pg.keyboard.up('w');await pg.waitForTimeout(500);
+  {const free=async()=>{for(let i=0;i<4;i++){const n=await pg.evaluate('(()=>{const P=G.P;let k=0;for(let i=1;i<=4;i++){const x=P.x+DX[P.dir]*i,y=P.y+DY[P.dir]*i;if(solid(cell(x,y))||monAt(x,y))break;k=i}return k})()');if(n>=3)return true;await pg.keyboard.press('ArrowLeft');await pg.waitForTimeout(800)}return false};
+   if(await free()){const a=await pg.evaluate('G.turn');await pg.keyboard.down('w');await pg.waitForTimeout(250);await pg.keyboard.up('w');await pg.waitForTimeout(900);
      const b=await pg.evaluate('G.turn');ok(b===a+1,'a slow 250 ms press is exactly one step ('+(b-a)+')')}
    if(await free()){const a=await pg.evaluate('G.turn');await pg.keyboard.down('w');await pg.waitForTimeout(900);await pg.keyboard.up('w');await pg.waitForTimeout(500);
      const b=await pg.evaluate('G.turn');ok(b>=a+2,'holding W keeps walking ('+(b-a)+' steps)')}}
+  // no strafing: A turns left; walking bobs the view, turning doesn't, and the bob settles to zero
+  {const d0=await pg.evaluate('G.P.dir'),x0=await pg.evaluate('G.P.x+","+G.P.y');await pg.keyboard.press('a');await pg.waitForTimeout(900);
+   const d1=await pg.evaluate('G.P.dir'),x1=await pg.evaluate('G.P.x+","+G.P.y');ok(d1===(d0+3)%4&&x0===x1,'A turns left (no strafing)');
+   ok((await pg.evaluate('document.querySelectorAll("#dpad button").length'))===4,'the arrow pad has 4 buttons (turn, forward, turn, back)');
+   for(let i=0;i<4;i++){if(await pg.evaluate('!solid(cell(G.P.x+DX[G.P.dir],G.P.y+DY[G.P.dir]))&&!monAt(G.P.x+DX[G.P.dir],G.P.y+DY[G.P.dir])'))break;await pg.keyboard.press('ArrowLeft');await pg.waitForTimeout(800)}
+   await pg.keyboard.press('w');let mx=0;for(let i=0;i<12;i++){await pg.waitForTimeout(30);mx=Math.max(mx,await pg.evaluate('TBS.bobY'))}
+   await pg.waitForTimeout(900);const rest=await pg.evaluate('TBS.bobY');ok(mx>.006&&rest<.001,'a step bobs the view and settles ('+mx.toFixed(4)+' -> '+rest.toFixed(4)+')')}
   // the world does not move while you stand still
   s=await pg.evaluate('G.turn');await pg.waitForTimeout(1500);t=await pg.evaluate('G.turn');
   ok(s===t,'standing still passes no turns');
   // two quick taps during one glide both happen (the second is queued)
-  s=await pg.evaluate('G.P.dir');await pg.keyboard.press('ArrowRight');await pg.waitForTimeout(30);await pg.keyboard.press('ArrowRight');await pg.waitForTimeout(600);
+  s=await pg.evaluate('G.P.dir');await pg.keyboard.press('ArrowRight');await pg.waitForTimeout(30);await pg.keyboard.press('ArrowRight');await pg.waitForTimeout(1300);
   t=await pg.evaluate('G.P.dir');ok(t===(s+2)%4,'a tap during a glide is queued, not lost');
   // a monster in front: attack passes a turn and the monster answers
   const r=await pg.evaluate(`(()=>{const P=G.P;let d=-1;for(let k=0;k<4;k++)if(!solid(cell(P.x+DX[k],P.y+DY[k]))){d=k;break}
@@ -45,7 +52,7 @@ let fails=0;const ok=(c,msg)=>{console.log((c?'PASS ':'FAIL ')+msg);if(!c)fails+
   ok(r.t1===r.t0+1,'ATTACK passes one turn');ok(r.atk,'the adjacent monster takes its turn (attacks back)');
   // swipe on the view: left swipe turns left
   await pg.waitForTimeout(400);s=await pg.evaluate('G.P.dir');
-  await pg.mouse.move(500,300);await pg.mouse.down();await pg.mouse.move(420,300,{steps:4});await pg.mouse.move(340,302,{steps:4});await pg.mouse.up();await pg.waitForTimeout(400);
+  await pg.mouse.move(500,300);await pg.mouse.down();await pg.mouse.move(420,300,{steps:4});await pg.mouse.move(340,302,{steps:4});await pg.mouse.up();await pg.waitForTimeout(900);
   t=await pg.evaluate('G.P.dir');ok(t===(s+3)%4,'swiping left turns left');
   // monsters chase on the grid: wake one far away and check it closes in by one tile per step
   // the bot run

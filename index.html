@@ -48,7 +48,7 @@ img,canvas{image-rendering:pixelated;image-rendering:crisp-edges}
 .stick::before{content:'';position:absolute;left:50%;top:50%;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;background:rgba(0,0,0,.35);border:3px solid #5a4630;box-shadow:inset 0 0 0 3px rgba(0,0,0,.4)}
 #knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:#6a5238;border:3px solid #a8865a;box-shadow:0 3px 0 #2a1e14;pointer-events:none}
 .dpad{display:none;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,58px);gap:5px;flex:none;touch-action:none}
-.dpad button{padding:0;min-height:0;display:flex;align-items:center;justify-content:center}.dpad svg{width:30px;height:30px;fill:#e8dcc0;pointer-events:none}
+.dpad [data-a=back]{grid-column:2}.dpad button{padding:0;min-height:0;display:flex;align-items:center;justify-content:center}.dpad svg{width:30px;height:30px;fill:#e8dcc0;pointer-events:none}
 body.tb .stick{display:none}body.tb .dpad{display:grid}
 .acts{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,58px);gap:5px;flex:1;max-width:186px}
 button.cst{background:#2c2050;box-shadow:inset 2px 2px 0 #6a50a8,inset -2px -2px 0 #140c28}
@@ -222,7 +222,7 @@ body.imm #lockhint.on{display:block;position:absolute;left:50%;top:58%;transform
     <div id="log" class="panel"></div>
     <div id="controls" class="panel">
       <div class="stick" id="stick"><div id="knob"></div></div>
-      <div class="dpad" id="dpad"><button data-a="tl" aria-label="Turn left"><svg viewBox="0 0 24 24"><path d="M9 4 3 9l6 5v-3h5a4 4 0 0 1 4 4v5h3v-5a7 7 0 0 0-7-7H9z"/></svg></button><button data-a="fwd" aria-label="Forward"><svg viewBox="0 0 24 24"><path d="M12 3 3 13h6v8h6v-8h6z"/></svg></button><button data-a="tr" aria-label="Turn right"><svg viewBox="0 0 24 24"><path d="M15 4l6 5-6 5v-3h-5a4 4 0 0 0-4 4v5H3v-5a7 7 0 0 1 7-7h5z"/></svg></button><button data-a="sl" aria-label="Step left"><svg viewBox="0 0 24 24"><path d="M3 12 13 3v6h8v6h-8v6z"/></svg></button><button data-a="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M12 21 3 11h6V3h6v8h6z"/></svg></button><button data-a="sr" aria-label="Step right"><svg viewBox="0 0 24 24"><path d="M21 12 11 3v6H3v6h8v6z"/></svg></button></div>
+      <div class="dpad" id="dpad"><button data-a="tl" aria-label="Turn left"><svg viewBox="0 0 24 24"><path d="M9 4 3 9l6 5v-3h5a4 4 0 0 1 4 4v5h3v-5a7 7 0 0 0-7-7H9z"/></svg></button><button data-a="fwd" aria-label="Forward"><svg viewBox="0 0 24 24"><path d="M12 3 3 13h6v8h6v-8h6z"/></svg></button><button data-a="tr" aria-label="Turn right"><svg viewBox="0 0 24 24"><path d="M15 4l6 5-6 5v-3h-5a4 4 0 0 0-4 4v5H3v-5a7 7 0 0 1 7-7h5z"/></svg></button><button data-a="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M12 21 3 11h6V3h6v8h6z"/></svg></button></div>
       <div class="acts">
         <button data-a="atk" class="atk"><img data-i="atk">ATTACK<span class="badge" id="atkc"></span></button>
         <button data-a="cast" class="cst"><img id="castico" data-i="cast"><span id="castlbl">CAST</span><span class="badge info" id="castc"></span></button>
@@ -256,7 +256,7 @@ body.imm #lockhint.on{display:block;position:absolute;left:50%;top:58%;transform
 <div class="ov" id="mapov"><div class="box panel"><h2>MAP</h2><canvas id="bigmap"></canvas><p class="dim">Tap to close</p></div></div>
 
 <script>
-const VERSION='0.30'; // bump with each CHANGELOG.md entry
+const VERSION='0.31'; // bump with each CHANGELOG.md entry
 "use strict";
 const $=id=>document.getElementById(id);
 const MW=33,MH=33;
@@ -1318,7 +1318,7 @@ const SKY_EL=1.5;let SKYU=new Int32Array(0);
 function shp(col,L,x,y){const q=(L*NL+BAY[((y&3)<<2)|(x&3)])|0;if(q<=0)return BLACK;if(q>=NL)return col;const m=LEVM[q];
   return((255<<24)|((((col>>>16)&255)*m>>8)<<16)|((((col>>>8)&255)*m>>8)<<8)|((col&255)*m>>8))>>>0}
 function render(now){
-  const P=G.P,F=Math.min(VW,VH*1.1)*RW/VW*(.5/Math.tan((SET.fov||.74)*Math.PI/3.6)),half=RW/2,HZ=RH/2+(P.pitch||0)*F;LF=G.camp?.07+Math.sin(now/170)*.004:.155;
+  const P=G.P,F=Math.min(VW,VH*1.1)*RW/VW*(.5/Math.tan((SET.fov||.74)*Math.PI/3.6)),half=RW/2,HZ=RH/2+(P.pitch||0)*F-(SET.mode!=='rt'?TBS.bobY*RH:0);LF=G.camp?.07+Math.sin(now/170)*.004:.155;
   const fx=Math.sin(cam.a),fy=-Math.cos(cam.a),rx=Math.cos(cam.a),ry=Math.sin(cam.a);
   let bx=0,by=0;
   if(FX.bump){const k=(now-FX.bump.t)/220;if(k<1){const a=Math.sin(k*Math.PI)*.07;bx=DX[FX.bump.d]*a;by=DY[FX.bump.d]*a}else FX.bump=null}
@@ -1447,8 +1447,9 @@ function frame(now){
     if(!G)return requestAnimationFrame(frame);
     cam.x=G.P.px-.5;cam.y=G.P.py-.5;cam.a=G.P.a;
     // monsters walk smoothly between tiles at the pace of the world clock
-    const gs=dt*1000/(RT.tick*.8);
-    const glide=(o,key,tgt)=>{const df=tgt-o[key];if(Math.abs(df)<.002)o[key]=tgt;else{o[key]+=Math.sign(df)*Math.min(Math.abs(df),Math.abs(df)>1.5?Math.abs(df):gs);moving=true}};
+    const gs=dt*1000/(RT.tick*.8),tbm=SET.mode!=='rt',ez=1-Math.exp(-dt*9);
+    // turn-based: monsters ease out (fast start, soft stop), at least a tile per TBSTEP
+    const glide=(o,key,tgt)=>{const df=tgt-o[key],ad=Math.abs(df);if(ad<.002)o[key]=tgt;else{o[key]+=Math.sign(df)*Math.min(ad,ad>1.5?ad:tbm?Math.max(ad*ez,dt*1000/TBSTEP*.6):gs);moving=true}};
     for(const m of G.mons)if(m.px==null){glide(m,'vx',m.x);glide(m,'vy',m.y)}
     const af=Math.floor(now/480);if(af!==animF){animF=af;if(G.mons.some(m=>Math.abs(m.x-P.x)+Math.abs(m.y-P.y)<9))dirty=true}
     const busy=G.mons.some(m=>m.wind||(m.awake&&Math.abs(m.x-P.x)+Math.abs(m.y-P.y)<14)||(m.sleep&&Math.abs(m.x-P.x)+Math.abs(m.y-P.y)<8&&((now/600|0)!==(last/600|0)))||(m.hitT&&now-m.hitT<200)||(m.atkT&&now-m.atkT<340)||(MONS[m.t].float&&Math.abs(m.x-P.x)+Math.abs(m.y-P.y)<9));
@@ -2213,7 +2214,7 @@ document.addEventListener('keydown',e=>{
     if(open.length){open.forEach(o=>o.classList.remove('show'));return}
     openMenu('main');return}
   const k=e.key.toLowerCase();if(MOVEKEYS.includes(k)||k===' '){KEYS.add(k);if(playing())e.preventDefault();
-    if(TB()&&!e.repeat&&playing()){const a={w:'fwd',arrowup:'fwd',s:'back',arrowdown:'back',a:'sl',d:'sr',arrowleft:'tl',arrowright:'tr',' ':'atk'}[k];
+    if(TB()&&!e.repeat&&playing()){const a={w:'fwd',arrowup:'fwd',s:'back',arrowdown:'back',a:'tl',d:'tr',arrowleft:'tl',arrowright:'tr',' ':'atk'}[k];
       audio();TBS.hk=a;TBS.ht=performance.now();ACT[a]();return} // acts (or queues) now; held keys repeat after TBHOLD
     if(k!==' '||e.repeat)return}
   if((k==='i'||k==='k')&&!e.repeat&&$('bagov').classList.contains('show')){const want=k==='i'?'inv':'skills';if(invTab===want)$('bagov').classList.remove('show');else{invTab=want;openBag()}return}
@@ -2250,7 +2251,7 @@ function hitAt(px,py,ox,oy){const r=RT.rad;
   for(const m of G.mons){if(m.px==null)continue;const dn=Math.hypot(px-m.px,py-m.py);if(dn<MON.gap&&dn<Math.hypot(ox-m.px,oy-m.py))return[m.x,m.y]}
   return null}
 function rtUpdate(dt,now){
-  const P=G.P;if(P.px==null||P.x!==P._tx||P.y!==P._ty)syncPos(P.px==null);
+  const P=G.P;if(P.px==null||(!TB()&&(P.x!==P._tx||P.y!==P._ty)))syncPos(P.px==null); // turn mode: tbUpdate glides (or snaps after a teleport)
   const ov=!playing();if(wasOv&&!ov)needRelease=true;wasOv=ov;
   if(ov){IN.look=IN.pitch=0;return false}
   if(TB())return tbUpdate(dt,now);
@@ -2283,16 +2284,22 @@ function rtUpdate(dt,now){
 // ---- Turn-based play: the hero steps one tile and turns 90 degrees at a time (with a short glide), and every
 // action that takes time (step, attack, spell, potion, door, wait) ends a turn: the monsters then take theirs.
 // Turning is free. A press made while the glide is still running is queued, so quick taps are never lost.
-const TBSTEP=190,TBTURN=160,TBATK=260; // ms: step glide, quarter-turn glide, pause after an attack or spell
-const TBS={g:null,q:null,lock:0,moving:false,hk:null,ht:0};
+// The glide is a critically damped spring (smooth ease in and out, no overshoot). The next step may start when the
+// camera is within TBNEXT of its target, so holding forward walks fluidly instead of stopping at every tile.
+const TBW=10,TBWA=12,TBNEXT=.12,TBNEXTA=.15,TBATK=260; // spring rates (1/s) for moving and turning; ready distance (tiles, radians); pause after an attack or spell (ms)
+const TBSTEP=330; // ms a monster takes to glide one tile
+const TBBOB=.012; // head bob height, as a share of the view height (one dip per tile, forward or back)
+const TBS={g:null,q:null,lock:0,moving:false,hk:null,ht:0,vx:0,vy:0,va:0,bobY:0};
+// Exact step of a critically damped spring: error e (value minus target) and velocity v after dt seconds.
+function tbSpring(e,v,w,dt){const f=v+w*e,x=Math.exp(-w*dt);return[(e+f*dt)*x,(v-w*f*dt)*x]}
 const TBHOLD=300; // ms a key or stick must be held before it starts repeating (so one slow press is one step)
 const tbBusy=()=>TBS.moving||performance.now()<TBS.lock;
-function tbSync(){const P=G.P;P.px=P.x+.5;P.py=P.y+.5;P.a=P.dir*Math.PI/2;P.ta=P.a;P.pitch=0;P._tx=P.x;P._ty=P.y;
+function tbSync(){const P=G.P;TBS.vx=TBS.vy=TBS.va=0;P.bob=0;P.px=P.x+.5;P.py=P.y+.5;P.a=P.dir*Math.PI/2;P.ta=P.a;P.pitch=0;P._tx=P.x;P._ty=P.y;
   for(const m of G.mons){m.wind=0;delete m.px;delete m.py;m.vx=m.x;m.vy=m.y}}
 function tbHeld(){const K=k=>KEYS.has(k);
   if(K('w')||K('arrowup')||IN.gy<-.5)return'fwd';if(K('s')||K('arrowdown')||IN.gy>.5)return'back';
-  if(K('arrowleft')||IN.gt<-.5)return'tl';if(K('arrowright')||IN.gt>.5)return'tr';
-  if(K('a')||IN.gx<-.5)return'sl';if(K('d')||IN.gx>.5)return'sr';if(K(' '))return'atk';return null}
+  if(K('arrowleft')||K('a')||IN.gt<-.5||IN.gx<-.5)return'tl';if(K('arrowright')||K('d')||IN.gt>.5||IN.gx>.5)return'tr';
+  if(K(' '))return'atk';return null}
 function tbAct(a){const P=G.P;
   if(a==='tl'||a==='tr'){const d=a==='tl'?-1:1;P.dir=(P.dir+d+4)%4;P.turns=P.dir;P.ta=(P.ta??P.a)+d*Math.PI/2;TBS.moving=true;hud();dirty=true;return}
   const rel={fwd:0,sr:1,back:2,sl:3}[a],d=(P.dir+rel)%4;
@@ -2302,12 +2309,18 @@ function tbAttack(){if(!G)return;if(G.camp){attack();return}swingT=performance.n
 function tbUpdate(dt,now){
   const P=G.P;if(TBS.g!==G){TBS.g=G;TBS.q=null;tbSync()}
   IN.look=IN.pitch=0;if(P.pitch)P.pitch=0;if(P.ta==null)P.ta=P.a;
-  let moving=false;const tx=P.x+.5,ty=P.y+.5,dx=tx-P.px,dy=ty-P.py,l=Math.hypot(dx,dy);
-  if(l>1.6){P.px=tx;P.py=ty}  // teleported (blink, stairs): snap
-  else if(l>.001){const s=Math.min(l,dt*1000/TBSTEP);P.px+=dx/l*s;P.py+=dy/l*s;P.bob=(P.bob||0)+dt*9;moving=true}
-  const da=P.ta-P.a;if(Math.abs(da)>.001){P.a+=Math.sign(da)*Math.min(Math.abs(da),dt*1000/TBTURN*Math.PI/2);moving=true}else P.a=P.ta;
-  P._tx=P.x;P._ty=P.y;TBS.moving=moving;
-  if(!moving&&now>=TBS.lock&&!G.dead){
+  let moving=false,ready=true;const tx=P.x+.5,ty=P.y+.5;
+  if(Math.hypot(tx-P.px,ty-P.py)>2.2){P.px=tx;P.py=ty;TBS.vx=TBS.vy=0}  // teleported (blink, stairs): snap
+  const ox=P.px,oy=P.py;
+  for(const[k,vk,t]of[['px','vx',tx],['py','vy',ty]]){let e=P[k]-t,v=TBS[vk];
+    if(Math.abs(e)<.006&&Math.abs(v)<.15){P[k]=t;TBS[vk]=0;continue}
+    [e,v]=tbSpring(e,v,TBW,dt);P[k]=t+e;TBS[vk]=v;moving=true;if(Math.abs(e)>TBNEXT)ready=false}
+  {let e=P.a-P.ta,v=TBS.va;
+   if(Math.abs(e)<.004&&Math.abs(v)<.1){P.a=P.ta;TBS.va=0}
+   else{[e,v]=tbSpring(e,v,TBWA,dt);P.a=P.ta+e;TBS.va=v;moving=true;if(Math.abs(e)>TBNEXTA)ready=false}}
+  {const d=Math.hypot(P.px-ox,P.py-oy);if(d<.5)P.bob=(P.bob||0)+d*Math.PI;TBS.bobY=Math.abs(Math.sin(P.bob||0))*TBBOB}
+  P._tx=P.x;P._ty=P.y;TBS.moving=!ready;
+  if(ready&&now>=TBS.lock&&!G.dead){
     const h=tbHeld();let a=TBS.q;TBS.q=null;
     if(!h)TBS.hk=null;
     else if(!a){if(h!==TBS.hk){TBS.hk=h;TBS.ht=now;a=h}else if(now-TBS.ht>=TBHOLD)a=h}
@@ -2463,7 +2476,7 @@ function openMenu(tab){
       <b>LEFT CLICK / SPACE</b><span>Attack (hold to keep swinging)</span><b>RIGHT CLICK / R</b><span>Cast readied spell</span><b>1-9 / WHEEL</b><span>Hotbar: 1 drinks a potion, 2+ ready a spell (press again to cast)</span><b>E</b><span>Use: open doors, talk, craft, take stairs (also F, ENTER)</span>
       <b>R</b><span>Cast readied spell</span><b>X</b><span>Sneak</span><b>C</b><span>Pick up</span><b>H</b><span>Drink potion</span>
       <b>I</b><span>Inventory (press again to close)</span><b>K</b><span>Skills &amp; perks (press again to close)</span><b>M</b><span>Map (press again to close)</span><b>TAB</b><span>Corner minimap on/off</span><b>L</b><span>Log</span><b>ESC / P</b><span>This menu</span></div>
-      <p class="dim" style="font-size:18px;text-align:left">${TB()?'Turn-based: W/S and UP/DOWN step, A/D step sideways, LEFT/RIGHT turn. Turning is free; every step, attack, spell or potion lets the monsters act once. WAIT (E with nothing in front) passes a turn. Touch: the arrow pad moves and turns, or swipe the view (left/right turns, up/down steps); tap the view to strike the foe in front.':'Touch: the stick moves you; drag the view to look around; tap the view or press ATTACK to strike; the USE button opens doors, talks and takes stairs.'}</p>`;
+      <p class="dim" style="font-size:18px;text-align:left">${TB()?'Turn-based: W/S and UP/DOWN step forward and back; A/D, LEFT/RIGHT and LB/RB turn. Turning is free; every step, attack, spell or potion lets the monsters act once. WAIT (E with nothing in front) passes a turn. Touch: the arrow pad turns and steps forward or back, or swipe the view (left/right turns, up/down steps); tap the view to strike the foe in front.':'Touch: the stick moves you; drag the view to look around; tap the view or press ATTACK to strike; the USE button opens doors, talks and takes stairs.'}</p>`;
   }
   else if(tab==='saves')h=savesHTML();
   if(tab==='controls')h+=`<h3>CONTROLLER</h3><div class="keys">
