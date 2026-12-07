@@ -164,6 +164,7 @@ body.imm.touch #log{top:44px;width:calc(100vw - 100px);font-size:20px}
 body.imm.touch #tinfo{top:44px}
 body.imm #ihud{display:flex;position:absolute;left:0;right:0;bottom:calc(12px*var(--u,1));flex-direction:column;align-items:center;gap:calc(4px*var(--u,1));pointer-events:none;font-family:var(--px);font-size:calc(10px*var(--u,1));text-shadow:1px 1px 0 #000}
 body.imm.touch #ihud{bottom:150px}
+body.imm.touch.landscape #ihud{bottom:calc(8px + env(safe-area-inset-bottom));transform:scale(var(--hz,1));transform-origin:50% 100%}
 #ibars{display:flex;align-items:center;gap:calc(6px*var(--u,1))}
 #ibars .bar{width:calc(150px*var(--u,1));height:calc(14px*var(--u,1));margin:0;border-width:calc(2px*var(--u,1))}
 #ibars .bar span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(10px*var(--u,1));color:#fff}
@@ -255,7 +256,7 @@ body.imm #lockhint.on{display:block;position:absolute;left:50%;top:58%;transform
 <div class="ov" id="mapov"><div class="box panel"><h2>MAP</h2><canvas id="bigmap"></canvas><p class="dim">Tap to close</p></div></div>
 
 <script>
-const VERSION='0.29'; // bump with each CHANGELOG.md entry
+const VERSION='0.30'; // bump with each CHANGELOG.md entry
 "use strict";
 const $=id=>document.getElementById(id);
 const MW=33,MH=33;
@@ -1099,9 +1100,10 @@ function applyVideo(){
   document.body.classList.toggle('mini',!!SET.mini);
   document.body.classList.toggle('touch',matchMedia('(pointer:coarse)').matches);
   document.body.classList.toggle('tb',SET.mode!=='rt');
+  document.body.classList.toggle('landscape',innerWidth>innerHeight*1.05);
   if(typeof hbSig!=='undefined'){hbSig='';cmpA=null}if(G)hud();
   document.documentElement.style.setProperty('--ui',uiScale());document.documentElement.style.setProperty('--u',uiScale());
-  resize();
+  resize();fitHud();
 }
 let BUS=null;
 function applyAudio(){if(!BUS)return;BUS.m.gain.value=SET.master*SET.master;BUS.mus.gain.value=SET.music*SET.music;BUS.sfx.gain.value=SET.sfx*SET.sfx}
@@ -1283,6 +1285,16 @@ function resize(){
   buf=new Uint32Array(img.data.buffer);zbuf=new Float32Array(RW);dirty=true;if(G)hud();
 }
 window.addEventListener('resize',()=>applyVideo());
+// Phone/tablet landscape: bars and hotbar sit at the bottom centre, between the move pad and the action buttons;
+// shrink them if that gap is too narrow.
+function fitHud(){const ih=$('ihud'),B=document.body;if(!ih)return;
+  if(!(B.classList.contains('landscape')&&B.classList.contains('touch')&&B.classList.contains('imm'))){ih.style.removeProperty('--hz');ih.style.bottom='';return}
+  const mv=[$('dpad'),$('stick')].find(e=>e.offsetWidth),acts=document.querySelector('#controls .acts');if(!mv||!acts)return;
+  const L=mv.getBoundingClientRect().right,R=acts.getBoundingClientRect().left,c=innerWidth/2,half=Math.min(c-L,R-c)-10;
+  const need=Math.max($('irow').offsetWidth,$('ibars').offsetWidth,1);
+  const k=Math.min(1,2*half/need);  // too narrow to fit at a readable size (small phones): sit just above the buttons instead
+  if(k<.75){ih.style.setProperty('--hz','1');ih.style.bottom=Math.round(innerHeight-$('controls').getBoundingClientRect().top+6)+'px'}
+  else{ih.style.setProperty('--hz',k.toFixed(3));ih.style.bottom=''}}
 let LF=.155;function light(d){const v=1.2-d*LF/SET.bright;return v<=0?0:Math.pow(Math.min(1,v),1.4)}
 function hash3(a,b,c){let h=Math.imul(a,374761393)+Math.imul(b,668265263)+Math.imul(c+G.depth*7,2246822519);h=Math.imul(h^(h>>>13),1274126177);return(h^(h>>>16))>>>0}
 const BLACK=0xff000000>>>0;
@@ -1479,7 +1491,7 @@ function immHud(){
   $('hotbar').innerHTML=sl.map((x,i)=>{let img,n='',cls='';
     if(x.k==='pot'){img=ICON.pot.u;n=H.potions}
     else{img=ICON['sp_'+x.S.s].u;n=spellCost(x.S);if(H.ready===x.S.id)cls='sel';if(P.mp<spellCost(x.S))cls+=' dim'}
-    return`<button class="hs ${cls}" data-cmd="hb" data-i="${i}"><span class="k">${i+1}</span><img src="${img}"><span class="n">${n}</span></button>`}).join('')}
+    return`<button class="hs ${cls}" data-cmd="hb" data-i="${i}"><span class="k">${i+1}</span><img src="${img}"><span class="n">${n}</span></button>`}).join('');fitHud()}
 function hotbarUse(i){const x=hotbarSlots()[i];if(!x||!G||!playing())return;audio();
   if(x.k==='pot')ACT.pot();
   else if(x.k==='sp'){if(H.ready===x.S.id)ACT.cast();else{H.ready=x.S.id;log(`${x.S.n} readied. Right-click or R to cast.`,'info');hud()}}}

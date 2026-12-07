@@ -17,6 +17,11 @@ code is the first commit (`c54559b`). From v0.17 on, every build is a commit, so
 
 ## Builds in the repo
 
+### v0.30: Landscape HUD at the bottom (Dec 7)
+- On phones and tablets in landscape, the health and mana bars, XP strip, weapon box, hotbar and spell box now sit at the bottom centre, between the arrow pad and the action buttons. They shrink a little if the gap is tight. On very small phones (iPhone SE size), where they wouldn't fit at a readable size, they sit just above the buttons instead.
+- Portrait and PC layouts are unchanged.
+- *Why:* playtest feedback: in landscape they sat in the middle of the screen, over the view.
+
 ### v0.29: Turn-based play is back (Dec 7)
 - The default is now turn-based, Grimrock-style: you step one tile and turn 90 degrees at a time with a short glide. Every step, attack, spell, potion, door or WAIT is one turn, and then each monster takes its turn: it steps one tile toward you, or attacks if it's next to you. Turning is free. Nothing moves while you stand still.
 - Phones: an arrow pad (turn left, forward, turn right / step left, back, step right) replaces the stick. Swipe the view left or right to turn, up or down to step; tap it to strike the foe in front of you. Holding an arrow keeps walking.
