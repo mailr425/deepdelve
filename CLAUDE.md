@@ -77,7 +77,7 @@ Facing codes are 0=N, 1=E, 2=S, 3=W, with `DX=[0,1,0,-1]` and `DY=[-1,0,1,0]`.
   `weaponCD()`, a spell = 1.1 ticks, anything that calls `endTurn()` = .7 ticks). Turning is free.
 - `WT` is the world clock (ms). Monster timers (`m.wind`, `m.cd`, `m.wT`, `m.atkT`) and the render's lunge/glow use
   it, never `performance.now()`. `monUpdate(dtw, WT)` and `G.clock` → `worldTick()` advance only by `dtw`.
-- Strafing in flow: A/D turn, but the left touch stick and the pad's left stick strafe (`SET.lstick='strafe'`, default since v0.41; 'turn' makes them turn). The right touch stick `#rstick` (above the buttons; `IN.rx/IN.ry`, `padStick()`) turns and looks like the pad's right stick.
+- Strafing in flow: A/D turn, but the left touch stick and the pad's left stick strafe (`SET.lstick='strafe'`, default since v0.41; 'turn' makes them turn). The right touch stick `#rstick` (above the buttons; `RST`) turns and looks exactly like dragging the view (same per-pixel rates); held past its rim it keeps turning (`IN.rx`). Check: `node test/rstick.js`.
 - Vertical look: free by default (`P.pitch=P.lr`, clamped to ±`PITCH_MAX`). `SET.lspring` (Options → Controls → Look spring, off by default since v0.39) turns on the graduated spring (v0.37): Input adds to the raw tilt `P.lr`; the view uses `P.pitch=PITCH_MAX*tanh(lr/PITCH_MAX)`
   (the horizon `HZ` moves by `P.pitch*F`). Once released (finger up, mouse still for `LOOKREST` ms, right stick centred)
   `spring()` (critically damped, rate `LOOKW`) eases it back to 0. The right stick sets a target tilt instead.

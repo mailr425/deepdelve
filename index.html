@@ -331,7 +331,7 @@ body.imm #lockhint.on{display:block;position:absolute;left:50%;top:58%;transform
 <div class="ov" id="mapov"><div class="box panel"><h2>MAP</h2><canvas id="bigmap"></canvas><p class="dim">Tap the map to close</p></div></div>
 
 <script>
-const VERSION='0.42'; // bump with each CHANGELOG.md entry
+const VERSION='0.43'; // bump with each CHANGELOG.md entry
 "use strict";
 const $=id=>document.getElementById(id);
 const MW=33,MH=33;
@@ -2330,7 +2330,19 @@ function padStick(st,kn,xk,yk){let pid=null,cx=0,cy=0;const R=46;
   st.addEventListener('pointermove',e=>{if(e.pointerId===pid)set(e.clientX,e.clientY)});
   const end=e=>{if(e.pointerId!==pid)return;pid=null;IN[xk]=IN[yk]=0;kn.style.transform=''};
   st.addEventListener('pointerup',end);st.addEventListener('pointercancel',end);st.addEventListener('contextmenu',e=>e.preventDefault())}
-padStick($('stick'),$('knob'),'sx','sy');padStick($('rstick'),$('rknob'),'rx','ry');
+padStick($('stick'),$('knob'),'sx','sy');
+// Right stick: works like dragging the view (the same turn and look per pixel the finger moves), and keeps turning
+// while the finger is held out past the rim (IN.rx, -1..1), so you can spin round without lifting your thumb.
+const RST={on:false};
+(()=>{const st=$('rstick'),kn=$('rknob');let pid=null,cx=0,cy=0,lx=0,ly=0;const R=46;
+  const knob=(x,y)=>{let dx=x-cx,dy=y-cy;const l=Math.hypot(dx,dy);if(l>R){dx*=R/l;dy*=R/l}kn.style.transform=`translate(${dx}px,${dy}px)`;
+    const ex=Math.abs(x-cx)/R;IN.rx=ex>.9?Math.sign(x-cx)*Math.min(1,(ex-.9)/.6):0};
+  st.addEventListener('pointerdown',e=>{e.preventDefault();audio();pid=e.pointerId;const r=st.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2;
+    lx=e.clientX;ly=e.clientY;RST.on=true;try{st.setPointerCapture(pid)}catch(err){}knob(lx,ly)});
+  st.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;
+    if(playing()){IN.look+=dx*.0065*(SET.look||1);IN.pitch-=dy*.0045*(SET.look||1)}knob(lx,ly)});
+  const end=e=>{if(e.pointerId!==pid)return;pid=null;RST.on=false;IN.rx=IN.ry=0;kn.style.transform=''};
+  st.addEventListener('pointerup',end);st.addEventListener('pointercancel',end);st.addEventListener('contextmenu',e=>e.preventDefault())})();
 document.addEventListener('gesturestart',e=>e.preventDefault());
 document.addEventListener('dblclick',e=>e.preventDefault());
 document.addEventListener('touchmove',e=>{if(!e.target.closest('.box')&&!e.target.closest('#log'))e.preventDefault()},{passive:false});
@@ -2391,14 +2403,14 @@ function rtUpdate(dt,now){
   if(ov){IN.look=IN.pitch=0;return false}
   const fl=FLOW(),K=k=>KEYS.has(k)?1:0,dz=v=>Math.sign(v)*Math.max(0,Math.abs(v)-.3)/.7;
   // flow: A/D turn; the left stick (touch or pad) strafes unless Options → Controls → Left stick is set to TURN.
-  // The right touch stick (IN.rx/IN.ry) turns and looks, like a controller's right stick.
+  // The right touch stick turns and looks like dragging the view (see RST); held past its rim it keeps turning (IN.rx).
   const stTurn=fl&&SET.lstick==='turn',gp=IN.gp-dz(IN.ry);
-  const tl=K('arrowright')-K('arrowleft')+IN.gt+dz(IN.rx)*(SET.look||1)+(fl?K('d')-K('a'):0)+(stTurn?dz(IN.sx)+IN.gx:0);
+  const tl=K('arrowright')-K('arrowleft')+IN.gt+IN.rx*(SET.look||1)+(fl?K('d')-K('a'):0)+(stTurn?dz(IN.sx)+IN.gx:0);
   const turn=IN.look+tl*RT.turn*dt;IN.look=0;
   P.a+=turn;
   {let lr=P.lr||0;const pd=IN.pitch;IN.pitch=0;
    if(pd){lr+=pd;LOOK.v=0;LOOK.t=now}
-   const held=(drag&&!drag.mouse)||now-LOOK.t<LOOKREST,tgt=gp*PITCH_MAX*1.6;
+   const held=(drag&&!drag.mouse)||RST.on||now-LOOK.t<LOOKREST,tgt=gp*PITCH_MAX*1.6;
    if(!SET.lspring){lr=clamp(lr+gp*1.4*dt,-PITCH_MAX,PITCH_MAX);LOOK.v=0}
    else if(gp){[lr,LOOK.v]=spring(lr-tgt,LOOK.v,LOOKW*1.4,dt);lr+=tgt}
    else if(!held&&Math.abs(lr)+Math.abs(LOOK.v)>1e-4){[lr,LOOK.v]=spring(lr,LOOK.v,LOOKW,dt)}

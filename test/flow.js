@@ -30,10 +30,10 @@ let fails=0;const ok=(c,msg)=>{console.log((c?'PASS ':'FAIL ')+msg);if(!c)fails+
   {const st=await pg.evaluate(`(()=>{const P=G.P;G.mons=[];const a0=P.a,x0=P.px,y0=P.py,w0=WT;IN.sx=1;let now=2e7;for(let i=0;i<20;i++){now+=1000/60;rtUpdate(1/60,now)}IN.sx=0;
      const side=(P.px-x0)*Math.cos(P.a)+(P.py-y0)*Math.sin(P.a),r={def:SET.lstick,da:P.a-a0,side,dw:WT-w0};
      SET.lstick='turn';const a1=P.a;IN.sx=1;for(let i=0;i<20;i++){now+=1000/60;rtUpdate(1/60,now)}IN.sx=0;r.turned=P.a-a1;SET.lstick='strafe';
-     const a2=P.a,p2=P.pitch;IN.rx=1;IN.ry=-1;for(let i=0;i<20;i++){now+=1000/60;rtUpdate(1/60,now)}IN.rx=IN.ry=0;r.rturn=P.a-a2;r.rpitch=P.pitch-p2;P.lr=0;return r})()`);
+     const a2=P.a;IN.rx=1;for(let i=0;i<20;i++){now+=1000/60;rtUpdate(1/60,now)}IN.rx=0;r.rturn=P.a-a2;P.lr=0;return r})()`);
    ok(st.def==='strafe'&&st.da===0&&(st.side>.05||st.side===0&&st.dw===0),'the left stick strafes by default ('+st.side.toFixed(3)+' tiles sideways, '+st.dw.toFixed(0)+' ms)');
    ok(st.turned>.1,'with Left stick set to TURN it turns');
-   ok(st.rturn>.1&&st.rpitch>.05,'the right stick turns and looks up');}
+   ok(st.rturn>.1,'holding the right stick past its rim keeps turning');}
   // walking passes time at the real rate; sneaking walks at half speed, so twice the time per tile (fixed 60 fps inside the page)
   const walk=await pg.evaluate(`(()=>{const P=G.P;G.mons=[];let best=0,bd=0;for(let d=0;d<4;d++){let k=0;while(k<20&&!solid(cell(P.x+DX[d]*(k+1),P.y+DY[d]*(k+1))))k++;if(k>best){best=k;bd=d}}
     const run=(sn)=>{syncPos(true);P.dir=bd;P.a=bd*Math.PI/2;P.sneak=sn;const x=P.px,y=P.py,w=WT;KEYS.add('w');let now=1e7;

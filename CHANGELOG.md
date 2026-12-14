@@ -17,6 +17,13 @@ code is the first commit (`c54559b`). From v0.17 on, every build is a commit, so
 
 ## Builds in the repo
 
+### v0.43: Right stick as quick as dragging (Dec 14)
+- **The right stick now works like dragging the view.** Moving your thumb on it turns and looks by exactly the same amount per pixel as dragging on the screen, so a quick flick is a quick turn. Push your thumb out past the stick's rim and hold it there to keep turning without lifting your thumb.
+- Before, the stick set a turn *speed* (up to 2.6 rad/s, after a dead zone). That felt slow and mushy next to dragging, where the view follows the finger directly.
+- Turn sensitivity in Options applies to both. The look spring waits while your thumb is on the stick.
+- New check: `node test/rstick.js` drags the stick and the view the same distance with real touch events and compares the results.
+- *Why:* the user's feedback that the right stick should be as sensitive as dragging the screen.
+
 ### v0.42: Fewer perk points, room to tap outside on phones (Dec 14)
 - **One perk point every 3 levels** (levels 3, 6, 9 and so on) instead of every level. Perks unlock when a skill reaches 25, 50, 75 or 100, and that comes much more slowly than levels: by weapon skill 25 (about 100 kills) a hero was around level 6, sitting on 5 points with only one perk to spend them on. The Hero page shows the level of your next point. Points already banked in old saves are kept. The rate is `BAL.ppEvery`.
 - **Tap outside to close now really works on phones.** Most camp windows (forge, loom, tanner, alchemist, trainer, fletcher, lectern and visiting merchants) filled the whole phone screen, leaving only a 10 px edge, so there was nowhere to tap. On phones and tablets every window and menu page now leaves a clear margin all round (40 px above and below and 24 px at the sides in portrait; wider sides in landscape).
