@@ -144,9 +144,10 @@ body.imm #side{display:block;position:fixed;inset:0;width:auto;pointer-events:no
 body.imm.touch #controls{zoom:var(--ui,1)}
 body.imm #hud,body.imm #logjump,body.imm #compass{display:none!important}
 body.imm:not(.mini) #mapwrap{display:none}
-body.imm #mapwrap{top:calc(64px*var(--u,1));right:14px;zoom:1}
+body.imm #mapwrap{top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));zoom:1}
+#mloc{display:none}
+body.imm #mloc{display:block;position:absolute;left:2px;right:2px;bottom:2px;padding:2px 0 1px;background:rgba(0,0,0,.6);font-size:calc(10px*var(--u,1));color:var(--gold);pointer-events:none}
 body.imm #mini{width:calc(116px*var(--u,1));height:calc(116px*var(--u,1));opacity:.9;margin:0}
-body.imm.touch #mapwrap{top:calc(150px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right))}
 body.imm #log{position:absolute;left:calc(14px + env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top));width:min(48vw,calc(440px*var(--u,1)));min-height:0;max-height:none;padding:0;background:none;box-shadow:none;border:none;overflow:hidden;pointer-events:none;font-size:calc(12.6px*var(--u,1));line-height:1.05em;text-shadow:2px 2px 0 #000,-1px -1px 0 #000}
 body.imm #log div{display:none;opacity:.92;transition:opacity 1.2s}
 body.imm #log div:nth-last-of-type(-n+6){display:block}
@@ -160,11 +161,14 @@ body.imm.touch #sneakbtn{bottom:auto;top:96px;zoom:1}
 /* phones: notifications 30% smaller and kept clear of the camera cutout and rounded corners (safe areas), plus a margin */
 body.imm.touch #log{top:calc(44px + env(safe-area-inset-top));left:calc(24px + env(safe-area-inset-left));width:calc(100vw - 140px - env(safe-area-inset-left) - env(safe-area-inset-right));font-size:14px}
 body.imm.touch #tinfo{top:calc(44px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right))}
+body.imm.mini #tinfo{top:calc(136px*var(--u,1) + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right))}
 body.imm.touch #cmpwrap{top:calc(10px + env(safe-area-inset-top))}
+body.imm.mini.touch:not(.landscape) #cmpwrap{right:calc(132px*var(--u,1) + env(safe-area-inset-right));left:env(safe-area-inset-left)}
+body.imm.mini.touch:not(.landscape) #cmp{width:min(calc(300px*var(--u,1)),calc(100% - 24px))}
+body.imm.mini.touch:not(.landscape) #log{width:calc(100vw - 132px*var(--u,1) - 36px - env(safe-area-inset-left) - env(safe-area-inset-right))}
 body.imm.touch #controls{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px + env(safe-area-inset-right))}
 body.imm #ihud{display:flex;position:absolute;left:0;right:0;bottom:calc(12px*var(--u,1));flex-direction:column;align-items:center;gap:calc(4px*var(--u,1));pointer-events:none;font-family:var(--px);font-size:calc(10px*var(--u,1));text-shadow:1px 1px 0 #000}
 body.imm.touch #ihud{bottom:calc(166px + env(safe-area-inset-bottom));transform:scale(var(--hz,1));transform-origin:50% 100%}
-body.imm.touch.landscape #mapwrap{top:calc(92px + env(safe-area-inset-top))}
 /* phones and tablets: a fixed stick bottom-left and two round buttons bottom-right, like a handheld console */
 body:not(.imm) .acts [data-a=sec]{display:none}
 body.imm.touch .stick{width:150px;height:140px}
@@ -208,7 +212,8 @@ body.touch #hint .hc,body:not(.touch) #hint .hl,body:not(.touch) #hint .hr{displ
 body.landscape #hint .hl{top:34%}body.landscape #hint .hr{top:34%;right:calc(160px + env(safe-area-inset-right))}
 body.imm.touch.landscape .stick{width:140px;height:130px}body.imm.touch.landscape .acts{height:130px}
 body.imm.touch.landscape #ihud{bottom:calc(8px + env(safe-area-inset-bottom));transform:scale(var(--hz,1));transform-origin:50% 100%}
-#ibars{display:flex;align-items:center;gap:calc(6px*var(--u,1))}
+#ibars{display:flex;align-items:center;gap:calc(6px*var(--u,1));position:relative}
+#ipp{position:absolute;right:0;bottom:calc(100% + 4px*var(--u,1));width:calc(150px*var(--u,1));text-align:center;font-size:calc(10px*var(--u,1));color:#b8f080;text-shadow:1px 1px 0 #000}
 #ibars .bar{width:calc(150px*var(--u,1));height:calc(14px*var(--u,1));margin:0;border-width:calc(2px*var(--u,1))}
 #ibars .bar span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(10px*var(--u,1));color:#fff}
 #imp>i{background:#3a6ad8;box-shadow:inset 0 2px 0 #7aa0f0,inset 0 -2px 0 #1c3a88}
@@ -254,7 +259,7 @@ body.imm #lockhint.on{display:block;position:absolute;left:50%;top:58%;transform
       <div class="bar" id="xpbar"><i id="xpfill"></i></div>
       <div class="row"><span id="floor">FLOOR 1</span><span><b id="gold">0</b>G</span></div>
     </div>
-    <div id="mapwrap"><canvas id="mini"></canvas><span id="compass">N</span></div>
+    <div id="mapwrap"><canvas id="mini"></canvas><span id="compass">N</span><span id="mloc"></span></div>
     <button id="sneakbtn" data-a="sneak"><img data-i="eye"><span>SNEAK</span></button>
     <div id="bossbar"><div id="bossname">BOSS</div><div class="bar"><i id="bossfill"></i></div></div>
     <div id="xhair"></div>
@@ -262,7 +267,7 @@ body.imm #lockhint.on{display:block;position:absolute;left:50%;top:58%;transform
     <div id="tinfo"></div>
     <div id="lockhint">CLICK TO PLAY</div>
     <div id="hint"><div class="hl">STICK: WALK<br>PUSH SIDEWAYS TO TURN</div><div class="hr">DRAG HERE TO TURN<br>TAP TO STRIKE</div><div class="hc">W/S WALK · A/D OR MOUSE TURN · CLICK STRIKE<br>TIME ONLY MOVES WHEN YOU DO</div></div>
-    <div id="ihud"><div id="ibars"><div class="bar" id="ihp"><i></i><span></span></div><span id="ilv">1</span><div class="bar" id="imp"><i></i><span></span></div></div><div id="ixp"><i></i></div><div id="irow"><div class="hand" id="iwpn"></div><div id="hotbar"></div><div class="hand" id="ispell"></div></div></div>
+    <div id="ihud"><div id="ibars"><div class="bar" id="ihp"><i></i><span></span></div><span id="ilv">1</span><div class="bar" id="imp"><i></i><span></span></div><span id="ipp"></span></div><div id="ixp"><i></i></div><div id="irow"><div class="hand" id="iwpn"></div><div id="hotbar"></div><div class="hand" id="ispell"></div></div></div>
   </div>
   <div id="side" class="panel">
     <div id="log" class="panel"></div>
@@ -302,7 +307,7 @@ body.imm #lockhint.on{display:block;position:absolute;left:50%;top:58%;transform
 <div class="ov" id="mapov"><div class="box panel"><h2>MAP</h2><canvas id="bigmap"></canvas><p class="dim">Tap the map to close</p></div></div>
 
 <script>
-const VERSION='0.39'; // bump with each CHANGELOG.md entry
+const VERSION='0.40'; // bump with each CHANGELOG.md entry
 "use strict";
 const $=id=>document.getElementById(id);
 const MW=33,MH=33;
@@ -1135,7 +1140,7 @@ delete SET.pad;delete SET.invy;
 function saveSet(){try{localStorage.setItem(SET_KEY,JSON.stringify(SET))}catch(e){}}
 let UIU=1; // --u cached (reading it with getComputedStyle every frame forced a style pass)
 const uiScale=()=>SET.ui||(()=>{const k=Math.min(innerWidth/400,innerHeight/600);return k>=2?2:k>=1.5?1.5:1})();
-function applyVideo(){
+function applyVideo(){CMPW=0;
   const wide=SET.layout==='wide'||(SET.layout==='auto'&&innerWidth>innerHeight*1.15);
   document.body.classList.toggle('wide',wide);
   document.body.classList.toggle('imm',SET.hud!=='classic');
@@ -1322,7 +1327,7 @@ function snapCam(){const P=G.P;syncPos(true);cam.x=P.px-.5;cam.y=P.py-.5;cam.a=P
 // The screen canvas is capped at 2x pixel density: a 3x phone would push 2.25 times the pixels for no visible gain
 // (the 3D view is low-res pixel art). Auto resolution (DYN, SET.dyn) lowers the 3D resolution when frames run long.
 const DYN={k:1,n:0,acc:0,down:0};
-function resize(){
+function resize(){CMPW=0;
   const r=$('view').getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
   VW=Math.max(1,r.width);VH=Math.max(1,r.height);cv.width=Math.round(VW*dpr);cv.height=Math.round(VH*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
   // Render size follows the real screen: the preset sets pixels across the view's shorter side,
@@ -1546,7 +1551,9 @@ function immHud(){
   $('ihp').firstChild.style.width=(100*clamp(P.hp/mh,0,1))+'%';$('ihp').lastChild.textContent=`${P.hp}/${mh}`;
   $('imp').firstChild.style.width=(100*clamp(P.mp/mm,0,1))+'%';$('imp').lastChild.textContent=`${P.mp}/${mm}`;
   $('ilv').textContent=H.lvl;$('ixp').firstChild.style.width=(100*H.xp/xpNext(H.lvl))+'%';
-  $('tinfo').innerHTML=`${G.camp?'CAMP':'FLOOR '+G.depth}<br><b>${G.camp?H.bank:P.gold} G</b>${H.pp?`<br><span class="good">PERK POINT${H.pp>1?'S':''}: ${H.pp}</span>`:''}${P.sneak?'<br><span class="info">SNEAKING</span>':''}`;
+  const loc=G.camp?'CAMP':'FLOOR '+G.depth,mini=document.body.classList.contains('mini');$('mloc').textContent=loc;
+  $('ipp').textContent=H.pp?`PERK POINT${H.pp>1?'S':''}: ${H.pp}`:'';
+  $('tinfo').innerHTML=[mini?'':loc,P.sneak?'<span class="info">SNEAKING</span>':''].filter(Boolean).join('<br>');
   const sl=hotbarSlots(),sig=JSON.stringify([gearIcon(H.weapon),H.weapon.ammo,H.potions,H.ready,P.mp,!!P.sneak,H.pp,sl.map(x=>x.S?x.S.id:x.k)]);
   if(sig===hbSig)return;hbSig=sig;
   const rs=SPELLS.find(x=>x.id===H.ready&&sk(x.s)>=x.req),wa=H.weapon.maxAmmo?(H.weapon.ammo??H.weapon.maxAmmo):'';
@@ -1566,7 +1573,8 @@ function hotbarUse(i){const x=hotbarSlots()[i];if(!x||!G||!playing())return;audi
   else if(x.k==='sp'){if(H.ready===x.S.id)ACT.cast();else{H.ready=x.S.id;log(`${x.S.n} readied. Right-click or R to cast.`,'info');hud()}}}
 // Compass strip (Skyrim-style): cardinal points scroll with your view; stairs and an awake guardian are marked.
 let cmpA=null;
-function drawCompass(){const c=$('cmp');if(!c||!G)return;const P=G.P,key=P.a.toFixed(3)+G.sealed+G.mons.length;if(key===cmpA)return;cmpA=key;
+let CMPW=0; // compass canvas width in UI units, measured once per layout change
+function drawCompass(){const c=$('cmp');if(!c||!G)return;if(!CMPW)CMPW=Math.max(60,Math.round(c.clientWidth/(UIU||1))||300);const cw=CMPW;if(c.width!==cw)c.width=cw;const P=G.P,key=P.a.toFixed(3)+G.sealed+G.mons.length+cw;if(key===cmpA)return;cmpA=key;
   const g=c.getContext('2d'),W=c.width,H2=c.height,span=Math.PI*.9;g.clearRect(0,0,W,H2);
   g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,4,W,H2-8);g.fillStyle='#5a4630';g.fillRect(0,4,W,2);g.fillRect(0,H2-6,W,2);
   const pos=a=>{let d=((a-P.a)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI;return Math.abs(d)>span/2?null:W/2+d/(span/2)*(W/2)};

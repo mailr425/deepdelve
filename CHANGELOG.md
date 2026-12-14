@@ -17,6 +17,13 @@ code is the first commit (`c54559b`). From v0.17 on, every build is a commit, so
 
 ## Builds in the repo
 
+### v0.40: Tidier top-right HUD (Dec 14)
+- **The minimap sits in the very top-right corner**, and the floor name (FLOOR 3, CAMP) is shown inside it along the bottom edge. With the minimap off (TAB), the floor name shows in the corner instead. On portrait phones the compass strip and the notifications now sit to the left of the map, so they don't overlap it.
+- **Gold is gone from the HUD.** It still shows on the Pack/Hero page stats, when you pick it up, and in the shops.
+- **Perk points show just above the mana bar** when you have some to spend.
+- The compass strip's canvas now matches its on-screen width, so it stays crisp when narrowed.
+- *Why:* the user's HUD feedback: gold isn't needed on screen, perk points belong with the bars, and the floor name and map belong together in the corner.
+
 ### v0.39: Look spring is an option, crosshair steps aside (Dec 14)
 - **Look spring is now an option, off by default.** Drag up or down to look, and the view stays where you leave it, up to the same limit as before. Turn the spring on in Options → Controls → Look spring: tilting then resists more the further you go, and the view eases back to level when you let go. With the spring off, the controller's right stick moves the view up and down at a steady rate instead of springing.
 - **The crosshair hides while a USE card is showing** (door, stairs, merchant, station), so it no longer sits on top of the card in the middle of the screen.

@@ -111,7 +111,7 @@ Facing codes are 0=N, 1=E, 2=S, 3=W, with `DX=[0,1,0,-1]` and `DY=[-1,0,1,0]`.
 - Aiming: melee hits the foe nearest the crosshair within reach (`meleeTarget`); bows, thrown weapons and bolt
   spells fly along the crosshair ray (`lineMons`).
 - Hit feedback: `shake(amp,ms)` on taking damage, and hit-stop (`hitStop(ms)` sets `HS`, world frozen ~70-160 ms) on kills and crits of foes with 10+ base HP and bosses only (small one-hit kills felt like lag, v0.38). `SET.shake` turns both off.
-- Minimap: corner map in the modern HUD (`SET.mini`, TAB toggles). M opens and closes the full map.
+- Minimap: top-right corner map in the modern HUD (`SET.mini`, TAB toggles) with the floor name inside it (`#mloc`); `#tinfo` below it only shows the floor (when the map is off) and SNEAKING. Perk points sit above the mana bar (`#ipp`). The compass canvas width follows its CSS width (`CMPW`, re-measured in `resize`/`applyVideo`). M opens and closes the full map.
 - Look info (`lookTarget`, `drawLookInfo`; `#xhair` hides while a card shows): a name card (station + craft skill, merchant name + wares, door, stairs,
   gate) above the [E] prompt, and the name + health bar of the foe under the crosshair at the top of the view.
 - Player attacks use per-weapon cooldowns (`weaponCD`, about one tick). Nothing happens on collision: doors, NPCs,
