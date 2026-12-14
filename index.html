@@ -71,7 +71,8 @@ button.atk.on{box-shadow:inset 2px 2px 0 #2a0c08,inset -2px -2px 0 #a04030}
 .box button.wide{width:100%;font-size:10px;padding:15px 6px;margin:7px 0 0;flex-direction:row;touch-action:manipulation}
 .box button.gold,.line button.gold{background:#5a4418;box-shadow:inset 2px 2px 0 #a8843c,inset -2px -2px 0 #2a1e08;color:#ffe8a8}
 .line{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:2px solid rgba(0,0,0,.45);text-align:left;font-size:20px;line-height:1em}
-.line .t{flex:1}
+.line .t{flex:1;min-width:0;overflow-wrap:break-word}
+.line button[data-cmd=sttier]{min-width:44px}
 .line small{color:var(--dim);font-size:20px}
 .line img{width:36px;height:36px;flex:none}
 .line img.gi{background:#16100b;padding:2px;box-sizing:content-box;border:2px solid #0a0705}
@@ -204,6 +205,13 @@ body.imm.touch .acts .badge{top:6px;right:auto;left:50%;transform:translateX(-50
 .ov.pg .box{display:flex;flex-direction:column;width:calc(min(94vw,760px) / var(--ui,1));max-width:none;height:calc((100vh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / var(--ui,1));height:calc((100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / var(--ui,1));max-height:none;padding-top:0;padding-bottom:0}
 .ov.pg .box>*{flex:none}
 .ov.pg .box.box{width:calc(min(94vw,760px) / var(--ui,1))!important;max-width:none!important;padding:0 14px!important} /* the same for every page, the pack's own sizing included */
+/* phones and tablets: every window leaves a clear margin all round, so there is always somewhere to tap outside to close it */
+body.touch .ov{padding:calc(40px + env(safe-area-inset-top)) 24px calc(40px + env(safe-area-inset-bottom))}
+body.touch .ov .box{max-height:calc((100vh - 80px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / var(--ui,1));max-height:calc((100dvh - 80px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / var(--ui,1))}
+body.touch .ov.pg .box,body.touch .ov.pg .box.box{width:calc(min(100vw - 48px,760px) / var(--ui,1))!important;height:calc((100vh - 80px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / var(--ui,1));height:calc((100dvh - 80px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / var(--ui,1));max-height:none}
+body.touch.landscape .ov{padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+body.touch.landscape .ov .box{max-height:calc((100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / var(--ui,1))}
+body.touch.landscape .ov.pg .box,body.touch.landscape .ov.pg .box.box{width:calc(min(100vw - 120px,760px) / var(--ui,1))!important;height:calc((100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / var(--ui,1))}
 .pgfoot{position:sticky;bottom:0;z-index:2;margin:auto -14px 0;padding:8px 10px 10px;display:flex;gap:6px;background:var(--stone);box-shadow:0 -4px 0 rgba(0,0,0,.35)}
 .pgfoot button{min-height:58px;font-size:11px}
 .pgfoot .pgnav{flex:1;color:#d8c090;background:#241a12}
@@ -323,7 +331,7 @@ body.imm #lockhint.on{display:block;position:absolute;left:50%;top:58%;transform
 <div class="ov" id="mapov"><div class="box panel"><h2>MAP</h2><canvas id="bigmap"></canvas><p class="dim">Tap the map to close</p></div></div>
 
 <script>
-const VERSION='0.41'; // bump with each CHANGELOG.md entry
+const VERSION='0.42'; // bump with each CHANGELOG.md entry
 "use strict";
 const $=id=>document.getElementById(id);
 const MW=33,MH=33;
@@ -667,7 +675,7 @@ const spellCost=S=>{let c=S.s==='arcane'&&has('arcane_25')?Math.ceil(S.mp*.75):S
 
 
 // ================= BALANCE =================
-const BAL={mhp:.30,mdmg:1.1,mhit:.7,mhitd:.008,nM0:7,nMd:1,nMmax:22,hp0:32,hpLvl:6,bossHP:2.4,bossDmg:1.3,goldExp:1.1,xpFalloff:3,overE:.25,phit:.74,deepStart:10,deepHp:.2,deepDmg:1.5,deepHit:.015};
+const BAL={ppEvery:3,mhp:.30,mdmg:1.1,mhit:.7,mhitd:.008,nM0:7,nMd:1,nMmax:22,hp0:32,hpLvl:6,bossHP:2.4,bossDmg:1.3,goldExp:1.1,xpFalloff:3,overE:.25,phit:.74,deepStart:10,deepHp:.2,deepDmg:1.5,deepHit:.015};
 // ================= STATE =================
 let H=null,G=null;
 const newSkills=()=>{const o={};for(const k in SKILLS)o[k]={lv:5,xp:0};return o};
@@ -1067,8 +1075,8 @@ function kill(m){
     if(Math.random()<.55)G.items.push(popItem(Object.assign(rollMat(G.depth,MDROP[M.s]||['ore']),{x:m.x,y:m.y}),m));
     if(Math.random()<.3&&!itemsAt(m.x,m.y).length)G.items.push(popItem(Math.random()<.5?{k:'potion',x:m.x,y:m.y}:{k:'gold',v:ri(1,5)*G.depth,x:m.x,y:m.y},m));
   }
-  while(H.xp>=xpNext(H.lvl)){H.xp-=xpNext(H.lvl);H.lvl++;H.pp++;G.P.hp=maxHP();G.P.mp=maxMP();SFX.level();
-    log(`You reach level ${H.lvl}! Fully restored. +1 perk point.`,'gold');float('LEVEL UP','#ffd36a',1)}
+  while(H.xp>=xpNext(H.lvl)){H.xp-=xpNext(H.lvl);H.lvl++;const pp=H.lvl%BAL.ppEvery===0;if(pp)H.pp++;G.P.hp=maxHP();G.P.mp=maxMP();SFX.level();
+    log(`You reach level ${H.lvl}! Fully restored.${pp?' +1 perk point.':''}`,'gold');float('LEVEL UP','#ffd36a',1)}
 }
 // ================= MONSTERS =================
 function monstersAct(){
@@ -1864,7 +1872,7 @@ function skillsHTML(){
   const inRun=!!G;
   let h=`<p class="dim" style="margin:0 0 6px">Level ${H.lvl} · XP ${H.xp}/${xpNext(H.lvl)}</p>
    <div class="line"><span class="t">HP ${inRun?G.P.hp+'/':''}${maxHP()} · Mana ${inRun?G.P.mp+'/':''}${maxMP()}<br><small>Armor ${armorVal()} · Dodge ${Math.round(dodgeCh()*100)}% · Block ${Math.round(blockCh()*100)}% · Stealth ${Math.max(0,Math.round(stealthVal()))}</small></span></div>
-   <div class="line"><span class="t">Perk points: <span class="coin">${H.pp}</span><br><small>Earn 1 per level. Skills improve as you use them, and each one unlocks perks at 25, 50, 75 and 100.</small></span></div>`;
+   <div class="line"><span class="t">Perk points: <span class="coin">${H.pp}</span><br><small>Earn 1 every ${BAL.ppEvery} levels (next at level ${(Math.floor(H.lvl/BAL.ppEvery)+1)*BAL.ppEvery}). Skills improve as you use them, and each one unlocks perks at 25, 50, 75 and 100.</small></span></div>`;
   h+='<div class="skcols">';
   for(const [g,list] of SKGROUPS){h+=`<div class="skgrp"><h3>${g}</h3>`;
     for(const k of list){const s=H.sk[k],pct=Math.round(100*s.xp/skNeed(s.lv)),open=charOpen[k];

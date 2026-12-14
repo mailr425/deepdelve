@@ -17,6 +17,13 @@ code is the first commit (`c54559b`). From v0.17 on, every build is a commit, so
 
 ## Builds in the repo
 
+### v0.42: Fewer perk points, room to tap outside on phones (Dec 14)
+- **One perk point every 3 levels** (levels 3, 6, 9 and so on) instead of every level. Perks unlock when a skill reaches 25, 50, 75 or 100, and that comes much more slowly than levels: by weapon skill 25 (about 100 kills) a hero was around level 6, sitting on 5 points with only one perk to spend them on. The Hero page shows the level of your next point. Points already banked in old saves are kept. The rate is `BAL.ppEvery`.
+- **Tap outside to close now really works on phones.** Most camp windows (forge, loom, tanner, alchemist, trainer, fletcher, lectern and visiting merchants) filled the whole phone screen, leaving only a 10 px edge, so there was nowhere to tap. On phones and tablets every window and menu page now leaves a clear margin all round (40 px above and below and 24 px at the sides in portrait; wider sides in landscape).
+- The forge's material row no longer pushes its › button off the edge in a narrow window.
+- New check: `node test/closeout.js` opens every camp window on three phone sizes and taps outside each one.
+- *Why:* the user's feedback. Perk points piled up unused, and "tap outside to close" didn't work on the vendor windows, because on a phone there was no outside to tap.
+
 ### v0.41: Twin sticks, tap outside anything to close (Dec 14)
 - **The left stick strafes by default.** Pushing it sideways steps left and right instead of turning. Options → Controls → Left stick switches back to TURN. A controller's left stick follows the same setting. The A/D keys still turn in flow mode.
 - **A right stick above the ATTACK and USE/CAST buttons.** Push it sideways to turn and up or down to look, like a controller's right stick. It follows the Look spring setting. Dragging the view still turns too.
@@ -222,6 +229,7 @@ code is the first commit (`c54559b`). From v0.17 on, every build is a commit, so
 ## Lessons learned
 
 ### Process
+- **Test a feature on the screen size it will be used on.** v0.41 made every window close on a tap outside and tested it on a PC screen, where there is plenty of outside. On a phone, most camp windows filled the screen and there was nothing to tap.
 - **"It lags when X is on screen" may be feel, not frames.** Measure the per-type draw cost before optimizing art. A short freeze-frame (hit-stop) that fires on every swing reads as a frame drop. Effects meant for rare, big moments should scale with how big the moment is.
 - **A playtest bot pays for itself.** It caught the late-game ease in v15 and the floor-1 death spike after the real-time switch, both before a human hit them.
 - **Keep the old mode behind a switch when trying a big mechanic change.** v0.29 put turn-based play back as a setting instead of replacing real time, so both can be compared on the same build and the gear, inventory and look-info work from v0.19-v0.28 carried over untouched.

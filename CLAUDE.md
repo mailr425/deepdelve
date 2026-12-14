@@ -43,7 +43,7 @@ The script is split by `// ===== SECTION =====` headers. Search for the header t
 | ITEMS | `TIERS`, `WTYPES`, `WVAR`, `ATYPES`, `SHIELDS`, `AFFIX`, `rollGear`, `wprop`, `gearDesc` |
 | GEAR SLOTS | `SLOTDEF` (armor pieces: share of a full suit `sh`, affix strength `am`), `EQSLOTS`, `APIECE` names, jewelry `JMAT`, `armShare(type)` (mixed armor by weight), `setupEq` (slots, save migration, `H.armor` = chest accessor) |
 | INVENTORY | `openBag` (tabs via `invTab`: inventory, skills = `skillsHTML`): paperdoll (`DOLLSLOTS`) + `drawAvatar`, `invStats`, backpack grid (`BAGW`x`BAGH`, `isz`, `bagGrid`, `fitsAt`, `findSpot`, `bagAdd`, `stash`), drag and drop (`IDR`), `invEquipBag`, `invUnequip` |
-| SKILLS & PERKS | `SKILLS` (19 combat), `CRAFT_SK` (7 crafting), `PERKS`, `train`, `skNeed` |
+| SKILLS & PERKS | `SKILLS` (19 combat), `CRAFT_SK` (7 crafting), `PERKS`, `train`, `skNeed`; a perk point every `BAL.ppEvery` (3) levels |
 | SPELLS | `SPELLS` (Holy, Nature, Arcane; 3 each), `cast` |
 | BALANCE | `BAL`: every difficulty knob in one object |
 | STATE | `H` (hero, saved) and `G` (current floor), save/load, `migrateHero` |
@@ -89,7 +89,7 @@ Facing codes are 0=N, 1=E, 2=S, 3=W, with `DX=[0,1,0,-1]` and `DY=[-1,0,1,0]`.
   'wait', else cast; hold = spell list) in the modern HUD. Dragging the view turns; a tap is `tapView`.
 - Menu pages: `PAGES` (inv, skills, spells, map, log, opts) over `bagov`/`castov`/`mapov`/`logov`/`menuov`. `show()` and
   each opener call `addStrip()`, which marks the overlay `.pg` (every page the same window: `.ov.pg .box`) and adds the
-  sticky tab strip and footer (‹ prev, CLOSE = `pgclose`, next ›). Tapping outside closes (`closePages`); since v0.41 a tap outside closes every overlay except the title and death screens (one listener over all `.ov`). In `.pg`,
+  sticky tab strip and footer (‹ prev, CLOSE = `pgclose`, next ›). Tapping outside closes (`closePages`); since v0.41 a tap outside closes every overlay except the title and death screens (one listener over all `.ov`). On touch screens every `.ov` keeps a margin (`body.touch .ov` padding) so there is always an outside; `node test/closeout.js` checks every camp window on three phone sizes. In `.pg`,
   `fitInv` zooms the `.inv` content to fit instead of the box. `goPage(k,d)`, `flipPage(d)`, `pageOf()`. Swipes start anywhere in an open page
   except `.bag/.doll/.slot/.it`/inputs. The hotbar's last slot (`k:'pk'`) opens the pack.
 - First-time hint `#hint` (`body.hint`) until `HINT.walk` reaches 3 tiles, then `SET.hinted=1`.
