@@ -331,7 +331,7 @@ body.imm #lockhint.on{display:block;position:absolute;left:50%;top:58%;transform
 <div class="ov" id="mapov"><div class="box panel"><h2>MAP</h2><canvas id="bigmap"></canvas><p class="dim">Tap the map to close</p></div></div>
 
 <script>
-const VERSION='0.43'; // bump with each CHANGELOG.md entry
+const VERSION='0.44'; // bump with each CHANGELOG.md entry
 "use strict";
 const $=id=>document.getElementById(id);
 const MW=33,MH=33;
@@ -1037,7 +1037,7 @@ function quaff(){
 }
 function useMode(){
   const P=G.P;
-  if(G.camp){const fx=P.x+DX[P.dir],fy=P.y+DY[P.dir],n=npcAt(fx,fy);if(n)return['talk',n.k==='stash'?'OPEN':n.k==='bedroll'?'REST':n.k==='fire'?'WARM':STATIONS[n.k]?'CRAFT':'TALK','npc'];if(cell(fx,fy)===GATE)return['down','ENTER','gate'];return['wait','WAIT','wait']}
+  if(G.camp){const fx=P.x+DX[P.dir],fy=P.y+DY[P.dir],n=npcAt(fx,fy);if(n)return['talk',n.k==='stash'?'OPEN':n.k==='fire'?'WARM':STATIONS[n.k]?'CRAFT':'TALK','npc'];if(cell(fx,fy)===GATE)return['down','ENTER','gate'];return['wait','WAIT','wait']}
   if(cell(P.x,P.y)===STAIRS)return G.sealed?['sealed','SEALED','sealed']:['down','EXIT','down'];
   const fx=P.x+DX[P.dir],fy=P.y+DY[P.dir],t=cell(fx,fy);
   if(t===DOOR)return['open','OPEN','open'];
@@ -1445,7 +1445,7 @@ function render(now){
   // sprites
   const spr=[];
   for(const it of G.items){const s=it.k,tex=it.k==='gear'?gearIconTex(normGear(it.g)).tex:it.k==='mat'?matTex(it.m).tex:it.k==='ammo'?gearIconTex({kind:'w',wt:'thrown',var:it.v||'javelin',t:it.t||1}).tex:TEX[s];spr.push({x:it.x+.5+(it.ox||0),y:it.y+.5+(it.oy||0),tex,sz:it.k==='gear'?.28:it.k==='ammo'||it.k==='mat'?.2:.3,lift:it.h||0})}
-  if(G.npcs)for(const n of G.npcs){const fire=n.k==='fire';spr.push({x:n.x+.5,y:n.y+.5,tex:npcTex(n,now),sz:fire?.5:n.k==='stash'?.42:n.k==='bedroll'?.16:STEX[n.k]?.5:.9,glow:fire,hp:1})}
+  if(G.npcs)for(const n of G.npcs){const fire=n.k==='fire';spr.push({x:n.x+.5,y:n.y+.5,tex:npcTex(n,now),sz:fire?.5:n.k==='stash'?.42:STEX[n.k]?.5:.9,glow:fire,hp:1})}
   for(const q of FX.parts)spr.push({x:q.x,y:q.y,tex:orbTex(q.c),sz:.05,lift:q.h,hp:1});
   FX.deaths=FX.deaths.filter(d=>now-d.t<d.dur);
   for(const d of FX.deaths){const k=(now-d.t)/d.dur,e=Math.min(1,k/.55);
@@ -1870,7 +1870,7 @@ let charOpen={};
 function openChar(){invTab='skills';openBag()}
 function skillsHTML(){
   const inRun=!!G;
-  let h=`<p class="dim" style="margin:0 0 6px">Level ${H.lvl} · XP ${H.xp}/${xpNext(H.lvl)}</p>
+  let h=`<p class="dim" style="margin:0 0 6px">Level ${H.lvl} · XP ${H.xp}/${xpNext(H.lvl)}<br>Deepest floor ${H.deepest} · Guardians slain ${H.bosses} · Deaths ${H.deaths}</p>
    <div class="line"><span class="t">HP ${inRun?G.P.hp+'/':''}${maxHP()} · Mana ${inRun?G.P.mp+'/':''}${maxMP()}<br><small>Armor ${armorVal()} · Dodge ${Math.round(dodgeCh()*100)}% · Block ${Math.round(blockCh()*100)}% · Stealth ${Math.max(0,Math.round(stealthVal()))}</small></span></div>
    <div class="line"><span class="t">Perk points: <span class="coin">${H.pp}</span><br><small>Earn 1 every ${BAL.ppEvery} levels (next at level ${(Math.floor(H.lvl/BAL.ppEvery)+1)*BAL.ppEvery}). Skills improve as you use them, and each one unlocks perks at 25, 50, 75 and 100.</small></span></div>`;
   h+='<div class="skcols">';
@@ -1897,7 +1897,7 @@ const CAMP_MAP=[
  "###r.........a###",
  "###.T...F...Q.###",
  "###...........###",
- "###h.S.B..3..e###",
+ "###h.S....3..e###",
  "####.........####",
  "#####p......#####",
  "########@########",
@@ -1948,7 +1948,7 @@ function enterCamp(msg,newVisit){
     if(ch==='@'){sx=X;sy=Y}
     if(ch==='F')npcs.push({x:X,y:Y,k:'fire'});if(ch==='T')npcs.push({x:X,y:Y,k:'trainer'});if(ch==='Q')npcs.push({x:X,y:Y,k:'quartermaster'});
     if(STCH[ch])npcs.push({x:X,y:Y,k:STCH[ch]});
-    if(ch==='S')npcs.push({x:X,y:Y,k:'stash'});if(ch==='B')npcs.push({x:X,y:Y,k:'bedroll'});
+    if(ch==='S')npcs.push({x:X,y:Y,k:'stash'});
     if('123'.includes(ch)){const vi=+ch-1,v=H.camp.vis[vi];if(v&&(H.camp.chosen<0||H.camp.chosen===vi))npcs.push({x:X,y:Y,k:'visitor',vi})}}));
   G={camp:true,depth:0,turn:0,msgs:[],map,seen:new Array(MW*MH).fill(1),mons:[],items:[],npcs,dead:false,sealed:false,kills:0,
      P:{x:sx,y:sy-1,dir:0,turns:0,hp:maxHP(),mp:maxMP(),gold:0,ward:0,regen:0,sw:0,sneak:false}};
@@ -1960,11 +1960,11 @@ function enterCamp(msg,newVisit){
 }
 const npcAt=(x,y)=>G&&G.npcs&&G.npcs.find(n=>n.x===x&&n.y===y);
 function npcTitle(n){if(n.k==='visitor'){const v=H.camp.vis[n.vi];return v.kind==='merchant'?`${v.name} the ${MERCH[v.type].n}`:`${v.name} the ${EVENTS[v.type].n}`}
-  return{trainer:'Hald the Trainer',quartermaster:'Oswin the Quartermaster',stash:'Your stash',bedroll:'Your bedroll',fire:'The campfire'}[n.k]}
+  return{trainer:'Hald the Trainer',quartermaster:'Oswin the Quartermaster',stash:'Your stash',fire:'The campfire'}[n.k]}
 function interact(n){
   if(n.k==='fire'){log('The fire crackles. You feel safe here.');return}
   if(STATIONS[n.k])return openStation(n.k);
-  ({trainer:openTrainer,quartermaster:openQuarter,stash:openStash,bedroll:openBedroll,visitor:()=>openVisitor(n.vi)})[n.k]();
+  ({trainer:openTrainer,quartermaster:openQuarter,stash:openStash,visitor:()=>openVisitor(n.vi)})[n.k]();
 }
 let panelFn=null;
 function panel(html,fn){panelFn=fn;$('npcbox').innerHTML=html+`<button class="wide gold" data-cmd="close">LEAVE</button>`;if(!$('npcov').classList.contains('show'))show('npcov')}
@@ -2003,13 +2003,6 @@ function openGate(note){
   h+=`<div class="line"><span class="t">${H.potions} potion${H.potions===1?'':'s'} · ${H.bag.length} items in pack<br><small>Potions and your pack are lost if you die.</small></span></div>
    <button class="wide gold" data-cmd="go">DESCEND TO FLOOR ${campFloor}</button>`;
   panel(h,openGate);
-}
-function openBedroll(){
-  let h=`<h2>YOUR BEDROLL</h2><p class="dim">Deepest floor ${H.deepest} · Guardians slain ${H.bosses} · Deaths ${H.deaths}</p>
-   <button class="wide" data-cmd="char">CHARACTER SHEET</button>
-   <button class="wide" data-cmd="menu">OPTIONS</button>
-   <button class="wide" data-cmd="title">CHANGE HERO</button>`;
-  panel(h,openBedroll);
 }
 const choiceWarn=()=>H.camp.chosen<0?`<p class="bad" style="font-size:18px">Only one visitor stays each visit. Buying, selling or choosing here sends the other two on their way.</p>`:'';
 function commitVisitor(vi){
@@ -2098,10 +2091,9 @@ function npcFrames(kind){if(NPCTEX[kind])return NPCTEX[kind];const D=NPCDEF[kind
   return NPCTEX[kind]={'':makeTex(rows,D.pal),_i:makeTex(idleRows(rows),D.pal)}}
 const FIRE=[makeTex(mirror(["","......o.",".....oo.","..o..oy.","..oo.oyo","...ooyyo","..ooyyyy",".oyyyyyw",".oyyywww",".oyywwww","..oyywww","...ooyyy",".bbkbbkb","bbkbbkbb",".kbbbbkk"]),{o:'#e8601c',y:'#ffc838',w:'#fff4c0',b:'#6a4020'}),
  makeTex(mirror(["",".......o","......oo","...o..oy","...oo.oy","..ooooyy","..oyoyyy",".ooyyyyw",".oyyywww",".oyywwww","..oyywww","...ooyyy",".bbkbbkb","bbkbbkbb",".kbbbbkk"]),{o:'#e8601c',y:'#ffc838',w:'#fff4c0',b:'#6a4020'})];
-const BEDROLL=makeTex(["................","..kkkkkkkkkkkk..",".kwwkrrrrrrrrrk.",".kwwkrrrdrrrrrk.",".kkkkrrrrrrdrrk.","..kkkkkkkkkkkk.."],{w:'#e8dcc0',r:'#8a2a24',d:'#6a1a18'});
 function npcTex(n,now=0){
   if(n.k==='fire')return FIRE[(Math.floor(now/180))&1];
-  if(n.k==='stash')return TEX.chest;if(n.k==='bedroll')return BEDROLL;if(STEX[n.k])return STEX[n.k];
+  if(n.k==='stash')return TEX.chest;if(STEX[n.k])return STEX[n.k];
   const kind=n.k==='visitor'?(()=>{const v=H.camp.vis[n.vi];return v.kind==='merchant'?MERCH[v.type].npc:EVENTS[v.type].npc})():n.k;
   return npcFrames(kind)[((Math.floor(now/520)+n.x)&1)?'_i':'']}
 function gateTex(){const st=brickTex(31),d=new Uint32Array(1024);
@@ -2510,7 +2502,7 @@ function lookTarget(){const P=G.P,um=useMode();if(um[2]==='wait')return null;
   if(um[2]==='npc'){const n=npcAt(fx,fy);if(n){const st=STATIONS[n.k];
     if(st){name=st.n;sub=st.sk?`${SKILLS[st.sk]||''} ${sk(st.sk)}`.trim():''}
     else{name=npcTitle(n);if(n.k==='visitor'){const v=H.camp.vis[n.vi];sub=v.kind==='merchant'?MERCH[v.type].d:(EVENTS[v.type].d||'')}
-      else sub={trainer:'Training and conditioning',quartermaster:'Potions; buys your spare gear',stash:'Safe storage, even if you die',bedroll:'Rest, hero record, change hero',fire:'Warm your hands'}[n.k]||''}}}
+      else sub={trainer:'Training and conditioning',quartermaster:'Potions; buys your spare gear',stash:'Safe storage, even if you die',fire:'Warm your hands'}[n.k]||''}}}
   else if(um[2]==='gate'){name='The Dungeon Gate';sub=`Descend to floor ${campFloor}`}
   else if(um[2]==='open'){name='Wooden Door'}
   else if(um[2]==='close'){name='Open Door'}

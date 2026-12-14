@@ -17,6 +17,13 @@ code is the first commit (`c54559b`). From v0.17 on, every build is a commit, so
 
 ## Builds in the repo
 
+### v0.44: No more bedroll (Dec 14)
+- **The bedroll is gone from camp.** Everything it offered is elsewhere:
+  - The character sheet and options are on the menu pages.
+  - "Change hero" is Options → Save & Quit to Title.
+  - Its hero record (deepest floor, guardians slain, deaths) now sits at the top of the Hero page.
+- *Why:* the user didn't need it.
+
 ### v0.43: Right stick as quick as dragging (Dec 14)
 - **The right stick now works like dragging the view.** Moving your thumb on it turns and looks by exactly the same amount per pixel as dragging on the screen, so a quick flick is a quick turn. Push your thumb out past the stick's rim and hold it there to keep turning without lifting your thumb.
 - Before, the stick set a turn *speed* (up to 2.6 rad/s, after a dead zone). That felt slow and mushy next to dragging, where the view follows the finger directly.
