@@ -17,6 +17,16 @@ code is the first commit (`c54559b`). From v0.17 on, every build is a commit, so
 
 ## Builds in the repo
 
+### v0.45: Trunelro's welcome and the Threshold (Dec 14)
+- **New heroes no longer start in camp.** A new hero now goes through three steps:
+  - **The intro:** five illustrated cards in which Trunelro the Great Wizard tells the story of Serdoniia, the Mana and the never-ending Labyrinth. You can tap through them or skip them.
+  - **The Threshold:** a short tutorial floor where Trunelro's card (top left) teaches each idea as you reach it: walking, looking, flow time, doors, picking up, fighting, potions, sneaking past a sleeping rat, a small guardian, and the stairs.
+  - **Floor 1:** taking the Threshold's stairs leads there. Trunelro's last words point you at its guardian.
+- **The Threshold is safe.** Dying there heals you ("My ward caught you"), and its guardian doesn't count toward your record or waypoints.
+- **Old saves are unchanged.** Existing heroes count as having seen all of this.
+- *Why:* the user wanted a short introduction to the world, told by Trunelro, then a tutorial instead of starting in camp. The lore (Serdoniia, the soured Mana, Trunelro's portals) was written with the user for this build.
+- *Next:* when floor 1 is cleared, Trunelro meets you at camp for a camp tutorial and opens a portal to the first town.
+
 ### v0.44: No more bedroll (Dec 14)
 - **The bedroll is gone from camp.** Everything it offered is elsewhere:
   - The character sheet and options are on the menu pages.
@@ -243,6 +253,9 @@ code is the first commit (`c54559b`). From v0.17 on, every build is a commit, so
 ## Lessons learned
 
 ### Process
+- **Names clash in a single file.** The intro's state was first called `IN`, which is already the input object: the whole script failed to load. Search for a short name before adding it.
+- **Run tests from the scratchpad.** v0.42 committed two screenshots because a test ran from the repo folder and wrote them there.
+- **Redraw when a card covers the view.** The renderer only redraws when something changes, so a HUD element that appears or moves (like Trunelro's card) must set `dirty=true`, or the old frame stays on screen.
 - **Test a feature on the screen size it will be used on.** v0.41 made every window close on a tap outside and tested it on a PC screen, where there is plenty of outside. On a phone, most camp windows filled the screen and there was nothing to tap.
 - **"It lags when X is on screen" may be feel, not frames.** Measure the per-type draw cost before optimizing art. A short freeze-frame (hit-stop) that fires on every swing reads as a frame drop. Effects meant for rare, big moments should scale with how big the moment is.
 - **A playtest bot pays for itself.** It caught the late-game ease in v15 and the floor-1 death spike after the real-time switch, both before a human hit them.

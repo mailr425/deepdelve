@@ -57,6 +57,7 @@ The script is split by `// ===== SECTION =====` headers. Search for the header t
 | GEAR ICONS | `gearIconTex`: procedural item icons |
 | CAMP | `CAMP_MAP`, `enterCamp`, NPC visitors (`MERCH`, `EVENTS`), trainer, stash |
 | MATERIALS & CRAFTING | `MATCAT`, `STATIONS`, `ELIXIRS`, `craftGear`, salvage, enchant, spellcraft |
+| STORY | New-hero path: `INTRO` cards (`openIntro`, `introDraw` procedural scenes, `introDone`), the Threshold tutorial floor (`THRESH` map, `TUTS` steps, `startTutorial`, `tutTick`, `tutSay` = Trunelro's card `#tut`, `finishTutorial`). `H.story` flags (`intro`, `tut`, `camp`); old saves count as done. Check: `node test/tutorial.js` |
 | INPUT | Buttons, stick, view drag, keys; menu pages (`PAGES`, `goPage`); the `ovT` guard that stops taps falling through overlays |
 | REAL-TIME MOVEMENT | `RT` (tick, speed, turn rate, collision radius), `rtUpdate` (free movement, collision, world clock), `rtAttack` (weapon cooldowns, auto-aim at adjacent foes), `drawWeapon` (weapon in view) |
 | SETTINGS | `SET` (saved as `deepdelve_settings`): resolution preset, auto resolution (`SET.dyn`, `DYN.k` scales RW/RH from the frame time; the screen canvas is capped at 2× DPR in `resize`), brightness, UI scale, layout, flashes, volumes; `applyVideo`, `applyAudio`, audio buses `BUS.mus` / `BUS.sfx` |

@@ -176,6 +176,19 @@ body.imm.touch .stick{width:150px;height:140px}
 body.imm.touch .stick::before{width:124px;height:124px;margin:-62px 0 0 -62px;background:radial-gradient(circle,rgba(0,0,0,.25) 40%,rgba(0,0,0,.5));border:3px solid #8a6c48;box-shadow:inset 0 0 0 3px rgba(0,0,0,.45),0 0 0 2px rgba(0,0,0,.5)}
 body.imm.touch #knob{width:58px;height:58px;margin:-29px 0 0 -29px}
 #knob,#rknob{will-change:transform}
+/* Trunelro's speech card (the Threshold), in place of the notification log */
+#tut{display:none;position:absolute;left:calc(12px + env(safe-area-inset-left));top:calc(44px + env(safe-area-inset-top));width:min(calc(100vw - 160px),calc(460px*var(--u,1)));z-index:5;pointer-events:none;
+  gap:10px;align-items:flex-start;background:rgba(16,12,30,.82);border:2px solid #6a5aa8;box-shadow:0 0 0 2px #000;padding:8px 10px;font-family:var(--px);color:#ece4ff;text-shadow:1px 1px 0 #000;font-size:calc(11px*var(--u,1));line-height:1.6}
+#tut.on{display:flex}#tut b{display:block;color:#c8b0ff;font-weight:normal;font-size:calc(9px*var(--u,1))}
+#tutface{width:calc(48px*var(--u,1));height:calc(48px*var(--u,1));image-rendering:pixelated;flex:none;background:#0a0818;border:1px solid #3a2a6a}
+body.tutsay #log{visibility:hidden}
+body.imm:not(.touch) #tut{top:calc(44px*var(--u,1))}
+/* the intro */
+#introov{background:#05040a}#introov .box{max-width:560px;text-align:center}
+#introcv{width:100%;aspect-ratio:16/10;image-rendering:pixelated;display:block;border:2px solid #3a2a6a;cursor:pointer}
+#introtxt{min-height:6.6em;font-size:20px;line-height:1.1;color:#ece4ff;margin:12px 4px 6px;text-align:left;cursor:pointer}
+#introdots{display:flex;gap:8px;justify-content:center;margin:4px 0 10px}#introdots i{width:8px;height:8px;background:#2a2050}#introdots i.on{background:#c8b0ff}
+#introbtns{display:flex;gap:8px}#introbtns button{flex:1;min-height:52px}
 .rstick{display:none}
 body.imm.touch .acts>.rstick{display:block;position:absolute;right:-6px;bottom:calc(100% + 6px);width:124px;height:124px}
 body.imm.touch .rstick::before{width:104px;height:104px;margin:-52px 0 0 -52px}
@@ -286,10 +299,11 @@ body.imm #lockhint.on{display:block;position:absolute;left:50%;top:58%;transform
     <button id="sneakbtn" data-a="sneak"><img data-i="eye"><span>SNEAK</span></button>
     <div id="bossbar"><div id="bossname">BOSS</div><div class="bar"><i id="bossfill"></i></div></div>
     <div id="xhair"></div>
+    <div id="tut"><canvas id="tutface" width="24" height="24"></canvas><div><b>TRUNELRO</b><span id="tuttxt"></span></div></div>
     <div id="cmpwrap"><canvas id="cmp" width="300" height="24"></canvas></div>
     <div id="tinfo"></div>
     <div id="lockhint">CLICK TO PLAY</div>
-    <div id="hint"><div class="hl">STICK: WALK<br>PUSH SIDEWAYS TO TURN</div><div class="hr">DRAG HERE TO TURN<br>TAP TO STRIKE</div><div class="hc">W/S WALK · A/D OR MOUSE TURN · CLICK STRIKE<br>TIME ONLY MOVES WHEN YOU DO</div></div>
+    <div id="hint"><div class="hl">STICK: WALK<br>SIDEWAYS: STEP ASIDE</div><div class="hr">RIGHT STICK OR DRAG: LOOK<br>TAP TO STRIKE</div><div class="hc">W/S WALK · A/D OR MOUSE TURN · CLICK STRIKE<br>TIME ONLY MOVES WHEN YOU DO</div></div>
     <div id="ihud"><div id="ibars"><div class="bar" id="ihp"><i></i><span></span></div><span id="ilv">1</span><div class="bar" id="imp"><i></i><span></span></div><span id="ipp"></span></div><div id="ixp"><i></i></div><div id="irow"><div class="hand" id="iwpn"></div><div id="hotbar"></div><div class="hand" id="ispell"></div></div></div>
   </div>
   <div id="side" class="panel">
@@ -319,6 +333,7 @@ body.imm #lockhint.on{display:block;position:absolute;left:50%;top:58%;transform
   <button class="wide" data-cmd="menu">OPTIONS</button><button class="wide" data-cmd="exitgame">QUIT GAME</button>
   <p class="dim" style="font-size:20px;margin-top:14px">Walk with the stick (WASD on a PC); drag the view to turn. Time only moves when you do: stand still and the dungeon freezes, so take a breath and plan. Tap the view or press ATTACK to strike. Each floor's stairs are sealed by a guardian. Gold buys permanent power at camp.</p>
 </div></div>
+<div class="ov" id="introov"><div class="box panel" id="introbox"><canvas id="introcv" width="160" height="100" data-cmd="introtap"></canvas><p id="introtxt" data-cmd="introtap"></p><div id="introdots"></div><div id="introbtns"></div></div></div>
 <div class="ov" id="menuov"><div class="box panel" id="menubox"></div></div>
 <div class="ov" id="campov"><div class="box panel" id="campbox"></div></div>
 <div class="ov" id="deadov"><div class="box panel" id="deadbox"></div></div>
@@ -331,7 +346,7 @@ body.imm #lockhint.on{display:block;position:absolute;left:50%;top:58%;transform
 <div class="ov" id="mapov"><div class="box panel"><h2>MAP</h2><canvas id="bigmap"></canvas><p class="dim">Tap the map to close</p></div></div>
 
 <script>
-const VERSION='0.44'; // bump with each CHANGELOG.md entry
+const VERSION='0.45'; // bump with each CHANGELOG.md entry
 "use strict";
 const $=id=>document.getElementById(id);
 const MW=33,MH=33;
@@ -682,8 +697,8 @@ const newSkills=()=>{const o={};for(const k in SKILLS)o[k]={lv:5,xp:0};return o}
 const starterW=()=>({kind:'w',wt:'sword',base:'Rusty Shortsword',n:'Rusty Shortsword',d:[1,4],t:0,plus:0,aff:[],rar:0,starter:1});
 const starterA=()=>({kind:'a',at:'cloth',base:'Patched Tunic',n:'Patched Tunic',a:1,t:0,plus:0,aff:[],rar:0,starter:1});
 const newHero=()=>({mats:{},spEmp:{},stash:[],ready:'missile',name:pick(HERO_NAMES),lvl:1,xp:0,weapon:starterW(),armor:starterA(),shield:null,bag:[],potions:1,bank:0,
-  up:{vit:0,for:0},sk:newSkills(),perks:[],pp:0,waypoint:1,deepest:0,bosses:0,deaths:0,runs:0,kills:0,ver:2});
-function ensureSkills(h){h.sk=h.sk||{};for(const k in SKILLS)if(!h.sk[k])h.sk[k]={lv:5,xp:0};h.mats=h.mats||{};h.spEmp=h.spEmp||{};return setupEq(h)}
+  up:{vit:0,for:0},sk:newSkills(),perks:[],pp:0,waypoint:1,deepest:0,bosses:0,deaths:0,runs:0,kills:0,ver:2,story:{}});
+function ensureSkills(h){h.story=h.story||{intro:1,tut:1,camp:1};h.sk=h.sk||{};for(const k in SKILLS)if(!h.sk[k])h.sk[k]={lv:5,xp:0};h.mats=h.mats||{};h.spEmp=h.spEmp||{};return setupEq(h)}
 // Equipment slots (h.eq). Old saves had one suit of armor: it becomes the chest piece, and a matching
 // plain set of the same tier fills the other slots so the hero is not weaker. H.armor stays readable
 // (= the chest piece) for older code paths; it is not saved.
@@ -824,6 +839,7 @@ function completeFloor(){const g=G.P.gold,d=G.depth;H.bank+=g;const mt=bankMats(
   enterCamp(`Floor ${d} cleared! You bank ${g} gold${mt?` and ${mt} materials`:''}. New visitors have arrived at camp.`,true)}
 function returnToCamp(){const g=G.P.gold;H.bank+=g;G=null;SFX.stairs();enterCamp(`You climb back to camp and bank ${g} gold.`,true)}
 function die(){
+  if(G.tut){G.P.hp=maxHP();shake(4,300);tutSay('Steady! My ward caught you this time. Step back when it lunges, and drink a potion when you are hurt.',7000);TUT.t=performance.now();return}
   G.dead=true;SFX.die();
   const g=G.P.gold,kept=Math.floor(g/2),lostP=H.potions,lostB=H.bag.length,lostM=loseHalfMats();
   H.bank+=kept;H.potions=0;H.bag=[];H.deaths++;
@@ -1032,7 +1048,7 @@ function cast(id){
 function quaff(){
   const P=G.P;if(!H.potions){log('You have no potions.');return}
   if(P.hp>=maxHP()){log('You are already at full health.');return}
-  H.potions--;const h=heal(Math.round((ri(8,12)+H.lvl*3)*(has('alchemy_25')?1.5:1)));SFX.pick();
+  H.potions--;if(G.tut)TUT.drank=true;const h=heal(Math.round((ri(8,12)+H.lvl*3)*(has('alchemy_25')?1.5:1)));SFX.pick();
   log(`You drink a potion and recover ${h} HP.`,'good');endTurn();
 }
 function useMode(){
@@ -1047,7 +1063,7 @@ function useMode(){
 function useAction(){
   const P=G.P,mode=useMode()[2],fx=P.x+DX[P.dir],fy=P.y+DY[P.dir];
   if(mode==='npc')return interact(npcAt(fx,fy));if(mode==='gate')return openGate();
-  if(mode==='down')return completeFloor();
+  if(mode==='down')return G.tut?finishTutorial():completeFloor();
   if(mode==='sealed'){log('The seal will not yield while its guardian lives.','boss');return}
   if(mode==='open'){G.map[idx(fx,fy)]=ODOOR;SFX.door();log('The door creaks open.')}
   else if(mode==='close'){G.map[idx(fx,fy)]=DOOR;SFX.door();log('You shut the door.')}
@@ -1067,8 +1083,8 @@ function kill(m){
    spray(m,m.boss?30:16,true);addBlood(m.x,m.y,M.bl,m.boss?3:1)}H.kills++;G.kills++;SFX.kill();
   const gap=H.lvl-G.depth-BAL.xpFalloff,xp=Math.max(1,Math.round(M.xp*(1+.1*(m.lv||0))*(m.boss?5:1)*(gap>0?Math.max(.25,1-gap*.15):1)));H.xp+=xp;
   if(m.boss){
-    G.sealed=false;H.bosses++;H.waypoint=Math.max(H.waypoint,G.depth+1);SFX.level();
-    log(`${M.boss} is slain! The seal on the stairs shatters. (+${xp} XP)`,'boss');log('Reach the stairs to return to camp.','info');float('GUARDIAN SLAIN','#d898ff',1);
+    G.sealed=false;if(!G.tut){H.bosses++;H.waypoint=Math.max(H.waypoint,G.depth+1)}SFX.level();
+    log(`${M.boss} is slain! The seal on the stairs shatters. (+${xp} XP)`,'boss');if(!G.tut)log('Reach the stairs to return to camp.','info');float('GUARDIAN SLAIN','#d898ff',1);
     [{k:'gear',g:rollGear(G.depth,2),x:m.x,y:m.y},{k:'gold',v:Math.round(ri(15,25)*Math.pow(G.depth,BAL.goldExp)),x:m.x,y:m.y},{k:'potion',x:m.x,y:m.y},Object.assign(rollMat(G.depth+1,MDROP[M.s]||['ore']),{x:m.x,y:m.y}),Object.assign(rollMat(G.depth+1,['dust']),{x:m.x,y:m.y})].forEach((it,i,a)=>G.items.push(popItem(it,m,i,a.length)));
   }else{
     log(`The ${M.n} dies. (+${xp} XP)`,'good');
@@ -1525,6 +1541,7 @@ function frame(now){
     if(FX.deaths.length)moving=true;
     const ease=(o,key,tgt)=>{const df=tgt-o[key];if(Math.abs(df)<.002)o[key]=tgt;else{o[key]+=df*k;moving=true}};
     if(rtUpdate(dt,now))moving=true;
+    if(G&&G.tut)tutTick(now);
     if(document.body.classList.contains('imm')){drawCompass();
       if((now/1000|0)!==(G._lt||0)){G._lt=now/1000|0;drawLog()}
       if(SET.mini&&(now/250|0)!==(G._mt||0)){G._mt=now/250|0;drawMap($('mini'),15,true)}
@@ -1575,7 +1592,7 @@ function immHud(){
   $('ihp').firstChild.style.width=(100*clamp(P.hp/mh,0,1))+'%';$('ihp').lastChild.textContent=`${P.hp}/${mh}`;
   $('imp').firstChild.style.width=(100*clamp(P.mp/mm,0,1))+'%';$('imp').lastChild.textContent=`${P.mp}/${mm}`;
   $('ilv').textContent=H.lvl;$('ixp').firstChild.style.width=(100*H.xp/xpNext(H.lvl))+'%';
-  const loc=G.camp?'CAMP':'FLOOR '+G.depth,mini=document.body.classList.contains('mini');$('mloc').textContent=loc;
+  const loc=G.camp?'CAMP':G.tut?'THRESHOLD':'FLOOR '+G.depth,mini=document.body.classList.contains('mini');$('mloc').textContent=loc;
   $('ipp').textContent=H.pp?`PERK POINT${H.pp>1?'S':''}: ${H.pp}`:'';
   $('tinfo').innerHTML=[mini?'':loc,P.sneak?'<span class="info">SNEAKING</span>':''].filter(Boolean).join('<br>');
   const sl=hotbarSlots(),sig=JSON.stringify([gearIcon(H.weapon),H.weapon.ammo,H.potions,H.ready,P.mp,!!P.sneak,H.pp,sl.map(x=>x.S?x.S.id:x.k)]);
@@ -1638,7 +1655,7 @@ function renderSlots(){let h='';
     h+=`<div class="line"><span class="t">${x.name} <span class="coin">Lv ${x.lvl}</span><br><small>${s.G&&!s.G.camp?'In the depths, floor '+s.G.depth:'At camp, next floor '+x.waypoint} · ${x.bank} G</small></span>
       <button data-cmd="play" data-s="${i}" class="gold">PLAY</button><button data-cmd="del" data-s="${i}" style="${arm?'background:#6a1a12':''}">${arm?'SURE?':'DEL'}</button></div>`}
   $('slots').innerHTML=h}
-function showTitle(){hideAll();renderSlots();drawLog();$('bossbar').style.display='none';show('titleov');updateMusic()}
+function showTitle(){tutHide();hideAll();renderSlots();drawLog();$('bossbar').style.display='none';show('titleov');updateMusic()}
 function show(id){ovT=performance.now();$(id).classList.add('show');if(document.pointerLockElement)try{document.exitPointerLock()}catch(e){}addStrip()}
 // ---- Menu pages: Pack, Hero, Spells, Map, Log and Options are one menu. A tab strip sits on top; swipe left or right
 // (not inside the backpack grid or the paperdoll, which drag items), Q/E or the arrows on a PC, LB/RB on a controller.
@@ -1656,7 +1673,7 @@ const closePages=()=>{for(const[,,ov] of PAGES)$(ov).classList.remove('show')};
 // Tapping outside the window closes it: menu pages, vendors and other visitors, stations, the stairs prompt, the options.
 // Not the title or death screens, which need a choice.
 document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{const ov=o.id;
-  if(e.target!==o||ov==='titleov'||ov==='deadov'||performance.now()-ovT<350)return;
+  if(e.target!==o||ov==='titleov'||ov==='deadov'||ov==='introov'||performance.now()-ovT<350)return;
   if(o.classList.contains('pg'))closePages();else o.classList.remove('show')}));
 function goPage(k,d){if(!G)return;for(const[,,ov] of PAGES)$(ov).classList.remove('show');
   if(k==='inv'||k==='skills'){invTab=k;openBag()}else if(k==='spells')openCast();else if(k==='map')openMap();else if(k==='log')openLog();else openMenu('main');
@@ -1939,7 +1956,7 @@ function newCampVisit(){
   const vis=[mk(mt[0]),mk(mt[1]),{kind:'event',type:et,name:pick(VISNAMES),done:false}].sort(()=>Math.random()-.5);
   H.camp={vis,chosen:-1};
 }
-function enterCamp(msg,newVisit){
+function enterCamp(msg,newVisit){tutHide();
   hideAll();if(newVisit||!H.camp)newCampVisit();
   campFloor=clamp(campFloor||H.waypoint,1,H.waypoint);
   const map=new Array(MW*MH).fill(WALL),npcs=[];let sx=0,sy=0;
@@ -2067,7 +2084,7 @@ function buyFromVisitor(vi,i){
 const STASH_MAX=30;
 // --- NPC art: one humanoid body, dressed differently
 const HUMAN=["","........kkkk",".......khhhh","......khhhhh","......khhsss","......khsess","......khssss",".......kssmm","........ksss",".....kkkkccc","....kccccccc","...kcccccccc","...kckcccccd","...kckcccccd","...kckcccccd","...ksk.kcccd","...ksk.kbbbb",".......kcccc",".......kcccc",".......kcckc",".......kcck.",".......kppk.",".......kppk.","......kkkkk."];
-const OV={beard:{7:".......ksrrr",8:"........krrr",9:".....kkkkrrr"},longbeard:{7:".......ksrrr",8:"........krrr",9:".....kkkkrrr",10:"....kccccrrr",11:"...kcccccrrk"},
+const OV={hat:{0:"..........kh",1:".........khh",2:"........khhh",3:"......kkhhhh",4:"....kkkhhhhh"},beard:{7:".......ksrrr",8:"........krrr",9:".....kkkkrrr"},longbeard:{7:".......ksrrr",8:"........krrr",9:".....kkkkrrr",10:"....kccccrrr",11:"...kcccccrrk"},
  robe:{17:"......kccccc",18:"......kccccc",19:"......kccccc",20:".....kcccccc",21:".....kcccccc",22:".....kcccccc",23:".....kkkkkkk"},
  bald:{1:"............",2:"........kkkk",3:".......kssss",4:".......kssss",5:".......ksess",6:".......kssss"},
  mustache:{7:".......ksrrr"}};
@@ -2084,6 +2101,7 @@ const NPCDEF={
  wounded:{pal:{h:'#e8e0d0',s:'#c8a080',e:'#1a1410',m:'#8a3a3a',c:'#6a5a4a',d:'#8a1a1a',b:'#4a3a2a',p:'#3a3020'},ov:[]},
  fortune:{pal:{h:'#6a2a5a',s:'#c89878',e:'#e0c040',m:'#8a3a4a',c:'#6a2a5a',d:'#e8c040',b:'#e8c040',p:'#3a1a3a'},ov:['robe']},
  sage:{pal:{h:'#e8e8e8',s:'#d8b090',e:'#1a1410',m:'#9a5a4a',c:'#2a4a8a',d:'#c8c8e8',b:'#6a4a2a',p:'#1a2a4a',r:'#f0f0f0'},ov:['robe','longbeard']},
+ trunelro:{pal:{h:'#2a3a9a',s:'#d8b090',e:'#1a1410',m:'#9a5a4a',c:'#2a3a9a',d:'#e8c040',b:'#e8c040',p:'#1a2050',r:'#f4f4f4'},ov:['hat','robe','longbeard']},
  cartographer:{pal:{h:'#5a4020',s:'#e0b890',e:'#1a1410',m:'#9a5a4a',c:'#7a5a32',d:'#e8d8a0',b:'#4a3020',p:'#3a2a1a'},ov:[]}};
 const NPCTEX={};
 function npcFrames(kind){if(NPCTEX[kind])return NPCTEX[kind];const D=NPCDEF[kind],half=HUMAN.slice();
@@ -2211,7 +2229,10 @@ document.addEventListener('click',e=>{
   if(performance.now()-ovT<350)return;
   audio();const c=b.dataset.cmd;
   if(c==='play'){curSlot=+b.dataset.s;const s=load();if(!s)return;H=ensureSkills(fixNames(migrateHero(s.H)));campFloor=H.waypoint;if(H.migrated){const r=H.migrated;delete H.migrated;save();if(!s.G){enterCamp(`${H.name} returns. The camp has new trainers: skills now grow as you use them, and you have ${H.pp} perk points to spend. Your Might and Toughness training was refunded (${r} gold).`,true);return}}if(s.G){hideAll();resume(s.G)}else enterCamp(`Welcome back, ${H.name}.`,false);return}
-  if(c==='newslot'){curSlot=+b.dataset.s;H=ensureSkills(newHero());campFloor=1;enterCamp(`${H.name} arrives at camp, eager to delve.`,true);return}
+  if(c==='newslot'){curSlot=+b.dataset.s;H=ensureSkills(newHero());campFloor=1;save();openIntro();return}
+  if(c==='intronext'||c==='introtap'){introNext();return}
+  if(c==='introgo'){introDone(false);return}
+  if(c==='introskiptut'){introDone(true);return}
   if(c==='del'){const i=+b.dataset.s;if(delArm.s===i&&performance.now()-delArm.t<4000){try{localStorage.removeItem(slotKey(i))}catch(err){}delArm={s:-1,t:0}}else delArm={s:i,t:performance.now()};renderSlots();return}
   if(c==='title'){save();G=null;H=null;showTitle();return}
   if(c==='go'){hideAll();startRun(campFloor);return}
@@ -2268,7 +2289,128 @@ $('mapov').addEventListener('click',e=>{if(!e.target.closest('.pgtabs')&&perform
 $('charov').addEventListener('click',e=>{if(e.target.id==='charov'&&performance.now()-ovT>=350)$('charov').classList.remove('show')});
 $('castov').addEventListener('click',e=>{if(e.target.id==='castov'&&performance.now()-ovT>=350)$('castov').classList.remove('show')});
 function resume(g){if(g.camp){G=null;return enterCamp(`Welcome back, ${H.name}.`,!H.camp)}G=Object.assign({dead:false},g);ensureBlood();for(const it of G.items){it.anim=0;it.h=0}const P0=G.P;if(P0.mp==null)P0.mp=maxMP();P0.ward=P0.ward||0;P0.regen=P0.regen||0;for(const m of G.mons){m.vx=m.x;m.vy=m.y}
-  snapCam();FX.fade=performance.now();drawLog();hud();log('You steel yourself and press on.','info')}
+  snapCam();FX.fade=performance.now();drawLog();hud();log('You steel yourself and press on.','info');if(G.tut){TUT.step=-1;TUT.lastA=null;TUT.px=null;document.body.classList.add('tut')}else tutHide()}
+
+// ================= STORY =================
+// The new-hero path (Garrett's design, v0.45): an intro told by Trunelro (INTRO), then the Threshold, a small hand-built
+// tutorial floor where Trunelro talks you through the controls (TUT), then floor 1. H.story records what a hero has seen:
+// intro, tut (and later camp, town). Old saves are marked as having seen it all (ensureSkills).
+const INTRO=[
+ 'Beneath Serdoniia lies the Labyrinth. No one has found its bottom. I am not certain it has one.',
+ 'Through it flows the Mana, the lifeblood of this land. When the Mana is in balance, the fields grow and the children sleep soundly.',
+ 'But the Mana has begun to knot and sour. Where it gathers, monsters grow fat on it, and their evil seeps up to the innocent above.',
+ 'I am Trunelro. I cannot walk those halls as I once did. So I call on heroes to delve, to cut the knots, and to bring the Mana back to balance.',
+ 'Do not fear the dark overmuch. My ward will carry you home should you fall. Now come. Let me show you how a delver survives.'];
+const INTR={i:0,t0:0,raf:0};
+function openIntro(){INTR.i=0;hideAll();show('introov');introCard();cancelAnimationFrame(INTR.raf);INTR.raf=requestAnimationFrame(introDraw)}
+function introCard(){INTR.t0=performance.now();const last=INTR.i===INTRO.length-1;
+  $('introdots').innerHTML=INTRO.map((_,i)=>`<i class="${i===INTR.i?'on':''}"></i>`).join('');
+  $('introbtns').innerHTML=last?`<button class="gold" data-cmd="introgo">BEGIN</button><button data-cmd="introskiptut">SKIP TUTORIAL</button>`
+    :`<button class="gold" data-cmd="intronext">NEXT ›</button><button data-cmd="introgo">SKIP INTRO</button>`}
+function introNext(){const full=INTRO[INTR.i].length;if(introShown()<full){INTR.t0=-1e9;return}if(INTR.i<INTRO.length-1){INTR.i++;introCard()}}
+const introShown=()=>Math.floor((performance.now()-INTR.t0)/28);
+function introDone(skipTut){cancelAnimationFrame(INTR.raf);$('introov').classList.remove('show');H.story.intro=1;
+  if(skipTut){H.story.tut=1;save();startRun(1);tutSay('The Labyrinth is yours. Find each floor\'s guardian; its death opens the stairs.',9000)}else startTutorial()}
+// the scenes: 160x100 pixels, drawn fresh each frame (slow drift, flowing mana)
+function introDraw(now){if(!$('introov').classList.contains('show'))return;INTR.raf=requestAnimationFrame(introDraw);
+  const c=$('introcv'),g=c.getContext('2d'),W=160,Hh=100,t=now/1000,i=INTR.i;g.imageSmoothingEnabled=false;
+  const sky=(a,b)=>{const gr=g.createLinearGradient(0,0,0,Hh);gr.addColorStop(0,a);gr.addColorStop(1,b);g.fillStyle=gr;g.fillRect(0,0,W,Hh)};
+  const stars=n=>{for(let k=0;k<n;k++){const x=(k*53)%W,y=(k*29)%48,tw=Math.sin(t*2+k)>.6;g.fillStyle=tw?'#fff4c0':'#6a6a9a';g.fillRect(x,y,1,1)}};
+  const land=(y,col)=>{g.fillStyle=col;for(let x=0;x<W;x++){const h=y+Math.round(Math.sin(x*.05)*3+Math.sin(x*.13+1)*2);g.fillRect(x,h,1,Hh-h)}};
+  const house=(x,y,lit)=>{g.fillStyle='#1a1410';g.fillRect(x,y-5,8,5);g.fillRect(x+1,y-7,6,2);g.fillRect(x+3,y-8,2,1);if(lit){g.fillStyle='#ffc838';g.fillRect(x+2,y-3,2,2)}};
+  const veins=(bad)=>{for(let v=0;v<5;v++){const y0=52+v*9;for(let x=0;x<W;x++){const y=y0+Math.round(Math.sin(x*.07+v*1.7)*3+Math.sin(x*.21+v)*1.5);
+      const p=(x*.6-t*(bad?14:22)+v*13)%24,lit=p>0&&p<4;let col=bad?(lit?'#ff4a6a':'#5a1a3a'):(lit?'#b8e8ff':'#2a5a9a');
+      if(bad&&((x+v*31)%57)<9){col=lit?'#d070ff':'#3a1a4a'}g.fillStyle=col;g.fillRect(x,y,1,1)}}};
+  const wizard=(x,y,s)=>{const tx=npcFrames('trunelro')[(Math.floor(now/520)&1)?'_i':''];drawTexAt(g,tx,x,y,s)};
+  if(i===0){sky('#0a0a24','#2a2040');stars(40);land(70,'#141a14');g.fillStyle='#0a0806';g.fillRect(64,58,32,26);g.fillStyle='#000';g.fillRect(70,64,20,20);
+    g.fillStyle='#3a3a3a';for(let k=0;k<8;k++){g.fillRect(62+k*4,56,3,2)}const p=.5+.5*Math.sin(t*1.5);g.fillStyle=`rgba(120,180,255,${.15+.2*p})`;g.fillRect(72,70,16,14)}
+  else if(i===1||i===2){sky(i===1?'#4a6aa8':'#2a1a2a',i===1?'#8ab0d8':'#4a2a3a');if(i===2)stars(12);g.fillStyle=i===1?'#3a6a2a':'#2a3020';g.fillRect(0,40,W,4);
+    for(const [x,l] of[[20,1],[50,0],[96,1],[130,1]])house(x,40,i===1?l:0);g.fillStyle='#2a2018';g.fillRect(0,44,W,Hh-44);veins(i===2);
+    if(i===2)for(let k=0;k<4;k++){const x=24+k*36,y=58+(k%2)*20,o=Math.sin(t*3+k)>.2;if(o){g.fillStyle='#ff2a2a';g.fillRect(x,y,1,1);g.fillRect(x+3,y,1,1)}}
+    if(i===2){g.fillStyle='rgba(90,20,60,.5)';for(let k=0;k<6;k++){const x=(k*29+t*6)%W;g.fillRect(x,30+((k*7)%10),2,10)}}}
+  else if(i===3){sky('#140a24','#2a1a40');stars(50);land(82,'#141018');const p=.5+.5*Math.sin(t*2);g.fillStyle=`rgba(160,120,255,${.12+.12*p})`;g.fillRect(52,12,56,72);wizard(56,14,2)}
+  else{sky('#0a0a24','#1a1a30');stars(30);land(72,'#1a1a14');g.fillStyle='#0a0806';g.fillRect(100,50,40,34);g.fillStyle='#000';g.fillRect(108,58,24,26);
+    drawTexAt(g,FIRE[(Math.floor(now/180))&1],62,62,1.2);const fl=.5+.5*Math.sin(t*9);g.fillStyle=`rgba(255,150,60,${.08+.06*fl})`;g.fillRect(40,50,60,40);wizard(26,42,1.4)}
+  const txt=INTRO[i],n=Math.min(txt.length,introShown());$('introtxt').textContent=txt.slice(0,n)}
+function drawTexAt(g,tx,x,y,s){const cv=texCanvas(tx);g.drawImage(cv,Math.round(x),Math.round(y),Math.round(tx.w*s),Math.round(tx.h*s))}
+const TXC=new Map();
+function texCanvas(t){let c=TXC.get(t);if(!c){c=document.createElement('canvas');c.width=t.w;c.height=t.h;const g=c.getContext('2d'),im=g.createImageData(t.w,t.h);
+  new Uint32Array(im.data.buffer).set(t.d);g.putImageData(im,0,0);TXC.set(t,c)}return c}
+
+// The Threshold: a hand-built first floor. Legend: # wall, . floor, D door, > stairs, @ start (facing north),
+// p potion, g gold, r a rat that will notice you, z a sleeping rat (sneak past it), B the guardian (a weak Rat King).
+const THRESH=[
+ "#########",
+ "###.>.###",
+ "##.....##",
+ "##..B..##",
+ "##.....##",
+ "####D####",
+ "####.####",
+ "###...###",
+ "###.z.###",
+ "###...###",
+ "####.####",
+ "##.....##",
+ "##..r..##",
+ "##.....##",
+ "####D####",
+ "###g.p###",
+ "####.####",
+ "####D####",
+ "##.....##",
+ "##.....##",
+ "##.....##",
+ "##..@..##",
+ "#########"];
+// steps: each shows a line from Trunelro until done() is true (once true it stays done); the first unfinished one shows
+const TUTS=[
+ {k:'walk',t:()=>isTouch()?'Welcome, delver. Push the left stick to walk. Pushed sideways, it steps you to the side.':'Welcome, delver. Walk with W and S. A and D turn you; the mouse turns you too.',done:()=>TUT.walk>=2},
+ {k:'look',t:()=>isTouch()?'Good. Now look about: the right stick, or a drag across the view, turns your eyes and lifts them.':'Good. Look about with the mouse: left and right, up and down.',done:()=>TUT.look>=2},
+ {k:'time',t:()=>'Mark this: the Labyrinth moves only when you do. Stand still and all of it waits for you. Use that to think.',done:()=>TUT.since>5500},
+ {k:'door',t:()=>`A door. Face it and ${isTouch()?'press USE (the round button), or tap the view':'press E'} to open it.`,done:()=>tutCell('D')!==DOOR},
+ {k:'pick',t:()=>'Supplies. Walk over the potion and the gold to gather them.',done:()=>!G.items.some(it=>it.tut==='p')},
+ {k:'fight',t:()=>`A rat smells you. Face it and ${isTouch()?'press ATTACK, or tap the view':'click or press SPACE'} to strike. Watch for its lunge: step back and the blow misses.`,done:()=>!G.mons.some(m=>m.tut==='r')},
+ {k:'pot',t:()=>G.P.hp<maxHP()?`You are hurt. Drink a potion: ${isTouch()?'the red flask on your belt':'press 1, or H'}.`:`Unhurt! When you are wounded, drink a potion: ${isTouch()?'the red flask on your belt':'press 1, or H'}.`,
+  done:()=>TUT.drank||(G.P.hp>=maxHP()&&TUT.since>6000)},
+ {k:'sneak',t:()=>`Something sleeps in the passage ahead. Sneak past it: ${isTouch()?'tap the eye on your belt':'press 2, or X'}. Crouched, you move slowly, but quietly.`,done:()=>G.P.y<=tutPos('z')[1]-1||!G.mons.some(m=>m.tut==='z')},
+ {k:'boss',t:()=>'Beyond that door waits the guardian of this knot. Every floor has one, and its seal bars the stairs. Slay it.',done:()=>!G.mons.some(m=>m.boss)},
+ {k:'stairs',t:()=>`The knot is cut and the seal is broken. Gather what it dropped, then stand on the stairs and ${isTouch()?'press USE':'press E'}.`,done:()=>false}];
+const TUT={step:-1,walk:0,look:0,since:0,drank:false,lastA:0,lastP:0,t:0,shown:''};
+const tutPos=ch=>{for(let y=0;y<THRESH.length;y++){const x=THRESH[y].indexOf(ch);if(x>=0)return[x+G.tox,y+G.toy]}return[0,0]};
+const tutCell=ch=>{for(let y=THRESH.length-1;y>=0;y--){const x=THRESH[y].indexOf(ch);if(x>=0)return cell(x+G.tox,y+G.toy)}return WALL}; // the lowest one: the first the hero meets
+function startTutorial(){
+  startRun(1);G.tut=1;const ox=G.tox=Math.floor((MW-THRESH[0].length)/2),oy=G.toy=Math.floor((MH-THRESH.length)/2);
+  G.map=new Array(MW*MH).fill(WALL);G.mons=[];G.items=[];G.corpses=[];G.seen=new Array(MW*MH).fill(0);G.sealed=true;FX.parts=[];FX.deaths=[];
+  const rat=MONS.findIndex(m=>m.s==='rat'),P=G.P;
+  THRESH.forEach((r,y)=>[...r].forEach((ch,x)=>{const X=x+ox,Y=y+oy,i=idx(X,Y);if(ch==='#')return;
+    G.map[i]=ch==='D'?DOOR:ch==='>'?STAIRS:FLOOR;
+    if(ch==='@'){P.x=X;P.y=Y;P.dir=0;P.turns=0}
+    if(ch==='p')G.items.push({k:'potion',x:X,y:Y,tut:'p'});if(ch==='g')G.items.push({k:'gold',v:12,x:X,y:Y,tut:'g'});
+    if(ch==='r')G.mons.push({t:rat,x:X,y:Y,hp:5,maxhp:5,awake:false,lv:0,f:2,hx:X,hy:Y,sleep:0,tut:'r'});
+    if(ch==='z')G.mons.push({t:rat,x:X,y:Y,hp:5,maxhp:5,awake:false,lv:0,f:0,hx:X,hy:Y,sleep:1,tut:'z'});
+    if(ch==='B')G.mons.push({t:rat,x:X,y:Y,hp:16,maxhp:16,awake:false,lv:0,f:2,hx:X,hy:Y,boss:1,tut:'B'})}));
+  for(const m of G.mons){m.vx=m.x;m.vy=m.y;const M=MONS[m.t];orbTex(M.bl);bloodIdx(M.bl);for(const f of['','_b'])corpseTex(M.s,!!m.boss,f)}
+  G.msgs=[];Object.assign(TUT,{step:-1,walk:0,look:0,since:0,drank:false,lastA:null,lastP:0,t:performance.now(),shown:''});
+  SET.hinted=1;saveSet();document.body.classList.remove('hint');
+  snapCam();updateSeen();FX.fade=performance.now();save();hud();document.body.classList.add('tut')}
+// called every frame while on the Threshold
+function tutTick(now){if(!G||!G.tut||G.dead)return;const P=G.P;
+  if(TUT.lastA==null){TUT.lastA=P.a;TUT.lastP=P.pitch||0;TUT.walk=0}
+  let da=Math.abs(P.a-TUT.lastA);TUT.look+=Math.min(da,.5)+Math.abs((P.pitch||0)-TUT.lastP)*2;TUT.lastA=P.a;TUT.lastP=P.pitch||0;
+  if(TUT.px!=null)TUT.walk+=Math.min(.5,Math.hypot(P.px-TUT.px,P.py-TUT.py));TUT.px=P.px;TUT.py=P.py;
+  // one step at a time, in order; a step already finished out of order (the rat found you first) passes at once
+  if(TUT.step<0){TUT.step=0;TUT.t=now;tutSay(TUTS[0].t());return}
+  TUT.since=now-TUT.t;const S=TUTS[TUT.step];
+  if(S.done()&&TUT.step<TUTS.length-1){TUT.step++;TUT.t=now;TUT.since=0;tutSay(TUTS[TUT.step].t());SFX.pick()}
+  else{const s=S.t();if(s!==TUT.shown)tutSay(s)}}
+// Trunelro's speech card (replaces the notification log while it shows)
+let TSAY=0;
+function tutSay(s,ms){TUT.shown=s;{const fc=$('tutface'),g=fc.getContext('2d');if(!fc.dataset.ok){fc.dataset.ok=1;g.imageSmoothingEnabled=false;const t=npcFrames('trunelro')[''];fc.width=14;fc.height=14;g.drawImage(texCanvas(t),5,0,14,14,0,0,14,14)}}const el=$('tut');$('tuttxt').textContent=s;el.classList.add('on');document.body.classList.add('tutsay');clearTimeout(TSAY);dirty=true;
+  if(ms)TSAY=setTimeout(()=>{el.classList.remove('on');document.body.classList.remove('tutsay');dirty=true},ms)}
+function tutHide(){$('tut').classList.remove('on');document.body.classList.remove('tutsay','tut');clearTimeout(TSAY)}
+function finishTutorial(){const g=G.P.gold;H.bank+=g;H.story.tut=1;tutHide();SFX.stairs();save();
+  startRun(1);tutSay('From here you walk alone, but I am never far. Find this floor\'s guardian and cut the knot. Clear it, and we will speak again at camp.',11000)}
 
 // ================= INPUT =================
 const overlayOpen=()=>document.querySelector('.ov.show');
@@ -2530,7 +2672,8 @@ function drawLookInfo(now){
   if(G.camp||!document.body.classList.contains('imm'))return;
   const W=wprop(H.weapon),m=(W.range?lineMons(W.range+2)[0]:null)?.m||meleeTarget(2.5)||(lineMons(8)[0]||{}).m;
   if(!m||m.boss&&$('bossbar').style.display==='block')return;
-  const M=MONS[m.t],nm=(m.boss?M.boss:M.n.replace(/^./,c=>c.toUpperCase()))+(m.sleep?' (asleep)':!m.awake?' (unaware)':''),bw=Math.round(160*u),bh=Math.max(4,Math.round(7*u)),by=Math.round(52*u);
+  const M=MONS[m.t],nm=(m.boss?M.boss:M.n.replace(/^./,c=>c.toUpperCase()))+(m.sleep?' (asleep)':!m.awake?' (unaware)':''),bw=Math.round(160*u),bh=Math.max(4,Math.round(7*u));let by=Math.round(52*u);
+  if(document.body.classList.contains('tutsay')){const r=$('tut').getBoundingClientRect(),k=VW/innerWidth;if(r.right*k>VW/2-bw/2&&r.bottom*k+28*u>by)by=Math.round(r.bottom*k+28*u)}
   ctx.font=`${Math.round(18*u)}px Delve,monospace`;ctx.fillStyle='#000';ctx.fillText(nm,VW/2+2,by-4*u+2);ctx.fillStyle=m.awake?'#ffb0a0':'#d8d0c0';ctx.fillText(nm,VW/2,by-4*u);
   ctx.fillStyle='#000';ctx.fillRect(Math.round(VW/2-bw/2)-2,by-2,bw+4,bh+4);ctx.fillStyle='#3a1008';ctx.fillRect(Math.round(VW/2-bw/2),by,bw,bh);
   ctx.fillStyle='#c8382a';ctx.fillRect(Math.round(VW/2-bw/2),by,Math.round(bw*Math.max(0,m.hp)/m.maxhp),bh)}
@@ -2709,7 +2852,7 @@ const PAD_ACT={0:'atk',1:'use',2:'cast',3:'bag',4:'sl',5:'sr',6:'sneak',7:'pot',
 const PAD_DIR={12:'fwd',13:'back',14:'tl',15:'tr'};
 const PAD_REP={4:'sl',5:'sr',12:'fwd',13:'back',14:'tl',15:'tr'};
 let padPrev={},padNext={},padFocus=null,padKey='',padLoopOn=false;
-const OV_ORDER=['menuov','charov','castov','mapov','logov','bagov','npcov','stairov','campov','deadov','titleov'];
+const OV_ORDER=['introov','menuov','charov','castov','mapov','logov','bagov','npcov','stairov','campov','deadov','titleov'];
 function topOverlay(){for(const id of OV_ORDER)if($(id).classList.contains('show'))return $(id);return null}
 function startPad(){if(!padLoopOn){padLoopOn=true;requestAnimationFrame(padLoop)}}
 window.addEventListener('gamepadconnected',e=>{startPad();if(G)log(`Controller connected. Start opens the menu.`,'gold')});
