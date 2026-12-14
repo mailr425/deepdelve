@@ -17,6 +17,15 @@ code is the first commit (`c54559b`). From v0.17 on, every build is a commit, so
 
 ## Builds in the repo
 
+### v0.37: Look up and down again, one menu window, faster drawing (Dec 14)
+- **Vertical look is back, with a graduated spring.** Drag the view (or move the mouse, or the right stick) to look up or down. The further you tilt, the more it resists. When you let go, the view eases back to level without overshooting: lift your finger, rest the mouse for about half a second, or centre the stick.
+- **Every menu page is the same window.** Pack, Hero, Spells, Map, Log and Options all have the same size, with the tab strip pinned on top. A big footer shows "‹ previous page", **CLOSE** and "next page ›", so it's obvious you can swipe. Tapping anywhere outside the window closes it, on every page. The Pack page scales to fit the window in landscape.
+- **Faster drawing on phones.**
+  - The screen canvas is capped at 2× pixel density. A 3× iPhone was redrawing about 2.3 million screen pixels every frame (1170×1992); now it's about 1 million (780×1328). The 3D view itself is unchanged.
+  - New Options → Video → Auto resolution (on by default) lowers the 3D resolution a little when frames run long and raises it again when there's room.
+  - The look-info card no longer forces a style pass every frame, and the stick's ring is drawn more cheaply.
+- *Why:* playtest feedback. The user wanted vertical look back with a spring. The pages looked and felt different from each other, the small CLOSE buttons were hard to hit, and the frame rate dropped from v0.35 to v0.36. The frame rate dropped because free movement redraws the screen every frame while you walk or turn, where the grid mode only redrew during each short step. The cost per frame was the same as before; it just paid every frame now.
+
 ### v0.36: Time moves when you move (Dec 14)
 - **Flow time** replaces the grid turn-based mode, and it's the new default. You walk and turn freely, but the dungeon only moves while you do. Stand still and everything freezes, a monster's raised weapon included. Walking passes time at the normal rate. Turning is free. Each swing lets a moment pass, scaled by the weapon: daggers and fists are quick, axes and maces slow. Spells, potions and doors each take a moment too. Options → Controls → Time switches to plain real time. Old settings saved as turn-based load as flow.
 - **Sneaking has costs now.** You move at half speed, so the world gets twice the time per tile. Attacking from the shadows gives you away (the first strike still gets the sneak bonus). You can't start sneaking while a monster is hunting you; break its line of sight first. Dodge and block are halved while you're crouched.
@@ -197,6 +206,8 @@ code is the first commit (`c54559b`). From v0.17 on, every build is a commit, so
 - **Commit small, one feature per commit.** Every bad change is then one `git revert` away. We record commit hashes here, because pushing tags through the sandbox proxy failed.
 
 ### Browser and engine gotchas
+- **Measure the canvas flush, not just your JavaScript.** Timing `render()` showed no change between v0.35 and v0.36, because the costly part (scaling the picture onto a full-density canvas) runs later, when the browser draws. Reading one pixel back (`getImageData`) after each frame forces that work, so a loop that does both measures the true per-frame cost.
+- **Don't match the canvas to `devicePixelRatio` blindly.** On a 3× phone, a full-screen canvas is millions of pixels per frame; low-res pixel art gains nothing from it.
 - **Headless Chrome can drop to a few frames a second under load.** The game clamps each frame to 0.1 s, so a clock that runs on frames loses time. Tests should wait for a condition (for example "the action's time has played out") or step the update loop with a fixed dt inside the page, not sleep a fixed time and expect a number.
 - **Keep game timers on a game clock, not the wall clock.** Monster wind-ups used `performance.now()`, so they kept counting while a menu was open. One world clock (`WT`) fixed real time and made flow time possible.
 - **CSS `zoom` breaks click targets** on positioned elements. Scale with `calc(px * var(--u))` instead.

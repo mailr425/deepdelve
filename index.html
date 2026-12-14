@@ -169,20 +169,30 @@ body.imm.touch.landscape #mapwrap{top:calc(92px + env(safe-area-inset-top))}
 body:not(.imm) .acts [data-a=sec]{display:none}
 body.imm.touch .stick{width:150px;height:140px}
 body.imm.touch .stick::before{width:124px;height:124px;margin:-62px 0 0 -62px;background:radial-gradient(circle,rgba(0,0,0,.25) 40%,rgba(0,0,0,.5));border:3px solid #8a6c48;box-shadow:inset 0 0 0 3px rgba(0,0,0,.45),0 0 0 2px rgba(0,0,0,.5)}
-body.imm.touch .stick::after{content:'';position:absolute;left:50%;top:50%;width:94px;height:94px;margin:-47px 0 0 -47px;pointer-events:none;opacity:.55;
-  background:conic-gradient(from -20deg,#d8c090 0 40deg,transparent 0 90deg,#d8c090 0 130deg,transparent 0 180deg,#d8c090 0 220deg,transparent 0 270deg,#d8c090 0 310deg,transparent 0);
-  -webkit-mask:radial-gradient(circle,transparent 39px,#000 40px 46px,transparent 47px);mask:radial-gradient(circle,transparent 39px,#000 40px 46px,transparent 47px)}
 body.imm.touch #knob{width:58px;height:58px;margin:-29px 0 0 -29px}
+#knob{will-change:transform}
 body.imm.touch .acts{display:block;position:relative;width:164px;height:140px;max-width:none;flex:none}
 body.imm.touch .acts>button{display:none}
-body.imm.touch .acts>[data-a=atk],body.imm.touch .acts>[data-a=sec]{display:flex;position:absolute;border-radius:50%;gap:2px;opacity:.92;font-size:9px;border-width:3px}
+body.imm.touch .acts>[data-a=atk],body.imm.touch .acts>[data-a=sec]{display:flex;position:absolute;border-radius:50%;gap:2px;font-size:9px;border-width:3px}
 body.imm.touch .acts>[data-a=atk]{right:0;bottom:4px;width:96px;height:96px;font-size:11px}
 body.imm.touch .acts>[data-a=sec]{left:0;top:0;width:68px;height:68px}
 body.imm.touch .acts>[data-a=sec].use{background:#5a4618;box-shadow:inset 2px 2px 0 #a8863a,inset -2px -2px 0 #2a1e08;color:#ffe9a8}
 body.imm.touch .acts>button img{transform:scale(.8)}
 body.imm.touch .acts .badge{top:6px;right:auto;left:50%;transform:translateX(-50%)}
-.pgtabs{display:flex;gap:3px;margin:-4px 0 10px;flex-wrap:nowrap;overflow:hidden}
-.pgtabs button{flex:1;min-width:0;min-height:40px;padding:4px 2px;font-size:9px;background:#241a12}
+.pgtabs{display:flex;gap:3px;flex-wrap:nowrap;overflow:hidden;position:sticky;top:0;z-index:2;background:var(--stone);margin:0 -14px 10px;padding:10px 14px 6px;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.pgtabs button{flex:1;min-width:0;min-height:44px;padding:4px 2px;font-size:9px;background:#241a12}
+/* every page is the same window: tabs pinned on top, the footer (previous page, CLOSE, next page) pinned at the bottom */
+.ov.pg .box{display:flex;flex-direction:column;width:calc(min(94vw,760px) / var(--ui,1));max-width:none;height:calc((100vh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / var(--ui,1));height:calc((100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / var(--ui,1));max-height:none;padding-top:0;padding-bottom:0}
+.ov.pg .box>*{flex:none}
+.ov.pg .box.box{width:calc(min(94vw,760px) / var(--ui,1))!important;max-width:none!important;padding:0 14px!important} /* the same for every page, the pack's own sizing included */
+.pgfoot{position:sticky;bottom:0;z-index:2;margin:auto -14px 0;padding:8px 10px 10px;display:flex;gap:6px;background:var(--stone);box-shadow:0 -4px 0 rgba(0,0,0,.35)}
+.pgfoot button{min-height:58px;font-size:11px}
+.pgfoot .pgnav{flex:1;color:#d8c090;background:#241a12}
+.pgfoot .pgclose{flex:1.3;font-size:14px;background:#5a4630;color:#ffe9a8;box-shadow:inset 2px 2px 0 #a8865a,inset -2px -2px 0 #2a1e14}
+.ov.pg .box>canvas{align-self:center}
+body.landscape .pgtabs{padding:6px 14px 4px;margin-bottom:6px}body.landscape .pgtabs button{min-height:34px}
+body.landscape .pgfoot{padding:5px 10px 6px}body.landscape .pgfoot button{min-height:42px}
+.ov.pg .invbtns,.ov.pg #castbox>button[data-cmd=close],.ov.pg #logbox>button[data-cmd=close],#mapov.pg .box>p.dim{display:none}
 .pgtabs button.cur{background:#5a4630;color:#ffd36a;box-shadow:inset 0 -3px 0 #ffd36a}
 .ov .box{touch-action:pan-y}
 .box.pgL{animation:pgL .18s ease-out}.box.pgR{animation:pgR .18s ease-out}
@@ -292,7 +302,7 @@ body.imm #lockhint.on{display:block;position:absolute;left:50%;top:58%;transform
 <div class="ov" id="mapov"><div class="box panel"><h2>MAP</h2><canvas id="bigmap"></canvas><p class="dim">Tap the map to close</p></div></div>
 
 <script>
-const VERSION='0.36'; // bump with each CHANGELOG.md entry
+const VERSION='0.37'; // bump with each CHANGELOG.md entry
 "use strict";
 const $=id=>document.getElementById(id);
 const MW=33,MH=33;
@@ -1121,6 +1131,7 @@ try{Object.assign(SET,JSON.parse(localStorage.getItem(SET_KEY)||'{}'))}catch(e){
 if(SET.mode!=='rt')SET.mode='flow'; // v0.36: the grid turn-based mode became flow
 delete SET.pad;delete SET.invy;
 function saveSet(){try{localStorage.setItem(SET_KEY,JSON.stringify(SET))}catch(e){}}
+let UIU=1; // --u cached (reading it with getComputedStyle every frame forced a style pass)
 const uiScale=()=>SET.ui||(()=>{const k=Math.min(innerWidth/400,innerHeight/600);return k>=2?2:k>=1.5?1.5:1})();
 function applyVideo(){
   const wide=SET.layout==='wide'||(SET.layout==='auto'&&innerWidth>innerHeight*1.15);
@@ -1131,7 +1142,7 @@ function applyVideo(){
   document.body.classList.toggle('flow',SET.mode!=='rt');
   document.body.classList.toggle('landscape',innerWidth>innerHeight*1.05);
   if(typeof hbSig!=='undefined'){hbSig='';cmpA=null}if(G)hud();
-  document.documentElement.style.setProperty('--ui',uiScale());document.documentElement.style.setProperty('--u',uiScale());
+  document.documentElement.style.setProperty('--ui',uiScale());document.documentElement.style.setProperty('--u',uiScale());UIU=uiScale();
   resize();fitHud();
 }
 let BUS=null;
@@ -1302,13 +1313,16 @@ const FLOORY=-.5,CEILY=.62,BACK=0,NL=8;
 const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>v/16);
 const LEVM=[];for(let i=0;i<=NL;i++)LEVM.push(Math.round(256*i/NL));
 function snapCam(){const P=G.P;syncPos(true);cam.x=P.px-.5;cam.y=P.py-.5;cam.a=P.a;dirty=true}
+// The screen canvas is capped at 2x pixel density: a 3x phone would push 2.25 times the pixels for no visible gain
+// (the 3D view is low-res pixel art). Auto resolution (DYN, SET.dyn) lowers the 3D resolution when frames run long.
+const DYN={k:1,n:0,acc:0,down:0};
 function resize(){
-  const r=$('view').getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+  const r=$('view').getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
   VW=Math.max(1,r.width);VH=Math.max(1,r.height);cv.width=Math.round(VW*dpr);cv.height=Math.round(VH*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
   // Render size follows the real screen: the preset sets pixels across the view's shorter side,
   // so wide PC windows get more columns instead of a squashed 160px strip.
   const pre=RES.find(x=>x[0]===SET.res)||RES[1],short=Math.min(VW,VH);
-  let s=(pre[2]||short*dpr)/short;RW=Math.round(VW*s);RH=Math.round(VH*s);
+  let s=(pre[2]||short*dpr)/short*(SET.dyn===0?1:DYN.k);RW=Math.round(VW*s);RH=Math.round(VH*s);
   if(RW*RH>RES_CAP){const k=Math.sqrt(RES_CAP/(RW*RH));RW=Math.round(RW*k);RH=Math.round(RH*k)}
   RW=Math.max(80,RW);RH=Math.max(60,RH);lo.width=RW;lo.height=RH;img=lctx.createImageData(RW,RH);
   buf=new Uint32Array(img.data.buffer);zbuf=new Float32Array(RW);dirty=true;if(G)hud();
@@ -1349,7 +1363,7 @@ const SKY_EL=1.5;let SKYU=new Int32Array(0);
 function shp(col,L,x,y){const q=(L*NL+BAY[((y&3)<<2)|(x&3)])|0;if(q<=0)return BLACK;if(q>=NL)return col;const m=LEVM[q];
   return((255<<24)|((((col>>>16)&255)*m>>8)<<16)|((((col>>>8)&255)*m>>8)<<8)|((col&255)*m>>8))>>>0}
 function render(now){
-  const P=G.P,F=Math.min(VW,VH*1.1)*RW/VW*(.5/Math.tan((SET.fov||.74)*Math.PI/3.6)),half=RW/2,HZ=RH/2-CAMB.y*RH;LF=G.camp?.07+Math.sin(now/170)*.004:.155;
+  const P=G.P,F=Math.min(VW,VH*1.1)*RW/VW*(.5/Math.tan((SET.fov||.74)*Math.PI/3.6)),half=RW/2,HZ=RH/2+(P.pitch||0)*F-CAMB.y*RH;LF=G.camp?.07+Math.sin(now/170)*.004:.155;
   const fx=Math.sin(cam.a),fy=-Math.cos(cam.a),rx=Math.cos(cam.a),ry=Math.sin(cam.a);
   let bx=0,by=0;
   if(FX.bump){const k=(now-FX.bump.t)/220;if(k<1){const a=Math.sin(k*Math.PI)*.07;bx=DX[FX.bump.d]*a;by=DY[FX.bump.d]*a}else FX.bump=null}
@@ -1459,8 +1473,9 @@ function render(now){
 function float(txt,c,big){FX.floats.push({txt,c,big:!!big,t:performance.now(),life:big?1500:900,ox:big?0:(Math.random()-.5)*40,oy:FX.floats.length*-24});dirty=true}
 let last=performance.now(),animF=0;
 const fxActive=now=>now-swingT<320||!!FX.shake||!!FX.bolt||!!FX.flash||now-FX.hurt<350||now-FX.fade<600||FX.floats.length>0||FX.ind.some(t=>now-t<700);
+const FRAME={prev:false};
 function frame(now){
-  const dt=Math.min(.1,(now-last)/1000);last=now;
+  const fdt=now-last,dt=Math.min(.1,fdt/1000);last=now;
   if(G&&buf){
     const k=1-Math.exp(-dt*15),P=G.P;let moving=false;
     if(FX.parts.length){const keep=[];for(const q of FX.parts){q.vh-=6*dt;q.h+=q.vh*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=.98;q.vy*=.98;
@@ -1486,7 +1501,12 @@ function frame(now){
     const af=Math.floor(now/480);if(af!==animF){animF=af;if(G.mons.some(m=>Math.abs(m.x-P.x)+Math.abs(m.y-P.y)<9))dirty=true}
     const busy=G.mons.some(m=>m.wind||(m.awake&&Math.abs(m.x-P.x)+Math.abs(m.y-P.y)<14)||(m.sleep&&Math.abs(m.x-P.x)+Math.abs(m.y-P.y)<8&&((now/600|0)!==(last/600|0)))||(m.hitT&&now-m.hitT<200)||(m.atkT&&WT-m.atkT<340)||(MONS[m.t].float&&Math.abs(m.x-P.x)+Math.abs(m.y-P.y)<9));
     if(G.camp&&((now/170|0)!==(last/170|0)||true)&&(now/170|0)!==(G._lf||0)){G._lf=now/170|0;dirty=true}
-    if(moving||dirty||busy||FX.bump||fxActive(now)){dirty=false;if(render(now))dirty=true}
+    if(moving||dirty||busy||FX.bump||fxActive(now)){dirty=false;if(render(now))dirty=true;
+      // auto resolution: average the time between consecutive rendered frames; step down when slow, back up when there's room
+      if(SET.dyn!==0&&FRAME.prev&&fdt<100){DYN.n++;DYN.acc+=fdt;if(DYN.n>=45){const av=DYN.acc/DYN.n;DYN.n=DYN.acc=0;
+        if(av>21&&DYN.k>.55){DYN.k=Math.max(.55,DYN.k*.85);DYN.down=now;resize()}
+        else if(av<15&&DYN.k<1&&now-DYN.down>6000){DYN.k=Math.min(1,DYN.k/.85);DYN.down=now;resize()}}}
+      FRAME.prev=true}else FRAME.prev=false
   }
   requestAnimationFrame(frame);
 }
@@ -1582,9 +1602,16 @@ function show(id){ovT=performance.now();$(id).classList.add('show');if(document.
 // (not inside the backpack grid or the paperdoll, which drag items), Q/E or the arrows on a PC, LB/RB on a controller.
 const PAGES=[['inv','PACK','bagov'],['skills','HERO','bagov'],['spells','SPELLS','castov'],['map','MAP','mapov'],['log','LOG','logov'],['opts','OPTIONS','menuov']];
 function pageOf(){if(!G||G.dead)return null;for(const[k,,ov] of PAGES)if($(ov).classList.contains('show'))return ov==='bagov'?invTab:k;return null}
-function addStrip(){const c=pageOf();if(!c)return;const box=$(PAGES.find(p=>p[0]===c)[2]).querySelector('.box');
-  const old=box.querySelector(':scope>.pgtabs');if(old)old.remove();
-  box.insertAdjacentHTML('afterbegin',`<div class="pgtabs">${PAGES.map(([k,n])=>`<button data-cmd="page" data-p="${k}" class="${k===c?'cur':''}">${n}${k==='skills'&&H.pp?' +'+H.pp:''}</button>`).join('')}</div>`)}
+function addStrip(){const c=pageOf();for(const[,,ov] of PAGES)$(ov).classList.remove('pg');if(!c)return;
+  const ov=$(PAGES.find(p=>p[0]===c)[2]),box=ov.querySelector('.box'),i=PAGES.findIndex(p=>p[0]===c),N=PAGES.length,pv=PAGES[(i+N-1)%N],nx=PAGES[(i+1)%N];ov.classList.add('pg');
+  box.style.zoom='';box.style.maxHeight='';
+  for(const q of box.querySelectorAll(':scope>.pgtabs,:scope>.pgfoot'))q.remove();
+  box.insertAdjacentHTML('afterbegin',`<div class="pgtabs">${PAGES.map(([k,n])=>`<button data-cmd="page" data-p="${k}" class="${k===c?'cur':''}">${n}${k==='skills'&&H.pp?' +'+H.pp:''}</button>`).join('')}</div>`);
+  setTimeout(()=>{if(c==='inv'||c==='skills')fitInv()},0);
+  box.insertAdjacentHTML('beforeend',`<div class="pgfoot"><button class="pgnav" data-cmd="page" data-p="${pv[0]}" data-d="-1">&lsaquo; ${pv[1]}</button><button class="pgclose" data-cmd="pgclose">CLOSE</button><button class="pgnav" data-cmd="page" data-p="${nx[0]}" data-d="1">${nx[1]} &rsaquo;</button></div>`)}
+const closePages=()=>{for(const[,,ov] of PAGES)$(ov).classList.remove('show')};
+// tap outside the window closes any page
+for(const[,,ov] of PAGES)$(ov).addEventListener('click',e=>{if(e.target.id===ov&&$(ov).classList.contains('pg')&&performance.now()-ovT>=350)closePages()});
 function goPage(k,d){if(!G)return;for(const[,,ov] of PAGES)$(ov).classList.remove('show');
   if(k==='inv'||k==='skills'){invTab=k;openBag()}else if(k==='spells')openCast();else if(k==='map')openMap();else if(k==='log')openLog();else openMenu('main');
   const box=$(PAGES.find(p=>p[0]===k)[2]).querySelector('.box');box.classList.remove('pgL','pgR');if(d){void box.offsetWidth;box.classList.add(d>0?'pgL':'pgR')}}
@@ -1705,7 +1732,11 @@ function openBag(){
   drawAvatar($('avatar'));fitInv()}
 const invTabs=()=>`<h2 style="margin:0 0 8px">${H.name.toUpperCase()} · LEVEL ${H.lvl}</h2>${G&&!G.dead?'':`<div class="itabs"><button data-cmd="itab" data-t="inv" class="${invTab==='inv'?'cur':''}">INVENTORY</button><button data-cmd="itab" data-t="skills" class="${invTab==='skills'?'cur':''}">SKILLS &amp; PERKS${H.pp?` <span class="good">(${H.pp})</span>`:''}</button></div>`}`;
 // Size the inventory to fit the screen without scrolling (shrinks below the UI scale if needed).
-function fitInv(){const box=$('bagbox');if(!box.classList.contains('inv'))return;const ui=uiScale();
+function fitInv(){const box=$('bagbox');if(!box.classList.contains('inv'))return;
+  if($('bagov').classList.contains('pg')){ // inside the page window: scale the content to fit between the tabs and the footer
+    const inv=box.querySelector(':scope>.inv');if(!inv)return;inv.style.zoom=1;
+    const t=box.querySelector('.pgtabs'),f=box.querySelector('.pgfoot'),aw=box.clientWidth-28,ah=box.clientHeight-(t?t.offsetHeight+10:0)-(f?f.offsetHeight:0)-6;
+    const z=Math.max(.5,Math.min(1,aw/inv.scrollWidth,invTab==='inv'&&document.body.classList.contains('landscape')?ah/inv.scrollHeight:1));inv.style.zoom=z;return}const ui=uiScale();
   document.body.classList.toggle('landscape',innerWidth>innerHeight*1.05);
   box.style.zoom=1;box.style.maxHeight='none';box.style.overflow='visible';
   const land=document.body.classList.contains('landscape'),w=box.scrollWidth,h=box.scrollHeight,z=Math.max(.5,Math.min(ui,(innerWidth-24)/w,land?(innerHeight-24)/h:9));
@@ -2137,7 +2168,8 @@ const STEX={
 
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-cmd]');if(!b||b.disabled)return;
-  if(b.dataset.cmd==='page'&&performance.now()-ovT>120){const c0=pageOf(),i0=PAGES.findIndex(p=>p[0]===c0),i1=PAGES.findIndex(p=>p[0]===b.dataset.p);goPage(b.dataset.p,i1-i0);return} // tabs: quick flips allowed
+  if(b.dataset.cmd==='page'&&performance.now()-ovT>120){const c0=pageOf(),i0=PAGES.findIndex(p=>p[0]===c0),i1=PAGES.findIndex(p=>p[0]===b.dataset.p);goPage(b.dataset.p,+b.dataset.d||i1-i0);return} // tabs: quick flips allowed
+  if(b.dataset.cmd==='pgclose'&&performance.now()-ovT>120){closePages();return}
   if(performance.now()-ovT<350)return;
   audio();const c=b.dataset.cmd;
   if(c==='play'){curSlot=+b.dataset.s;const s=load();if(!s)return;H=ensureSkills(fixNames(migrateHero(s.H)));campFloor=H.waypoint;if(H.migrated){const r=H.migrated;delete H.migrated;save();if(!s.G){enterCamp(`${H.name} returns. The camp has new trainers: skills now grow as you use them, and you have ${H.pp} perk points to spend. Your Might and Toughness training was refunded (${r} gold).`,true);return}}if(s.G){hideAll();resume(s.G)}else enterCamp(`Welcome back, ${H.name}.`,false);return}
@@ -2227,14 +2259,14 @@ VIEWEL.addEventListener('pointerdown',e=>{if(e.target.closest('#sneakbtn')||e.ta
   drag={id:e.pointerId,x:e.clientX,y:e.clientY,lx:e.clientX,moved:0,t:performance.now(),mouse:e.pointerType==='mouse'};
   try{VIEWEL.setPointerCapture(e.pointerId)}catch(err){}});
 VIEWEL.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id||drag.mouse)return;
-  const dx=e.clientX-drag.lx;drag.lx=e.clientX;
-  drag.moved=Math.max(drag.moved,Math.hypot(e.clientX-drag.x,e.clientY-drag.y));if(playing()&&drag.moved>8)IN.look+=dx*.0065*(SET.look||1)});
+  const dx=e.clientX-drag.lx,dy=e.clientY-(drag.ly??drag.y);drag.lx=e.clientX;drag.ly=e.clientY;
+  drag.moved=Math.max(drag.moved,Math.hypot(e.clientX-drag.x,e.clientY-drag.y));if(playing()&&drag.moved>8){IN.look+=dx*.0065*(SET.look||1);IN.pitch-=dy*.0045*(SET.look||1)}});
 VIEWEL.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;if(!playing())return;
   if(d.mouse){tryLock();return}
   if(d.moved<10&&performance.now()-d.t<400)tapView()});
 VIEWEL.addEventListener('pointercancel',()=>{drag=null});
 document.addEventListener('mouseup',()=>mouseAtk=false);
-document.addEventListener('mousemove',e=>{if(locked()&&playing()){IN.look+=e.movementX*.0026*(SET.look||1)}});
+document.addEventListener('mousemove',e=>{if(locked()&&playing()){IN.look+=e.movementX*.0026*(SET.look||1);IN.pitch-=e.movementY*.0026*(SET.look||1)}});
 let wasLocked=false;
 const isTouch=()=>document.body.classList.contains('touch');
 // On PCs the cursor only exists in menus: any click or key while playing captures the mouse again.
@@ -2266,7 +2298,7 @@ document.addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();if(MOVEKEYS.includes(k)||k===' '){KEYS.add(k);if(playing())e.preventDefault();
     if(k!==' '||e.repeat)return}
   {const pk={i:'inv',k:'skills',m:'map',l:'log'}[k],c=pageOf(),inp=e.target.closest&&e.target.closest('input,textarea');
-   if(pk&&!e.repeat&&!inp&&(c||playing())){if(c===pk)for(const[,,ov] of PAGES)$(ov).classList.remove('show');else{audio();goPage(pk)}return}
+   if(pk&&!e.repeat&&!inp&&(c||playing())){if(c===pk)closePages();else{audio();goPage(pk)}return}
    if(c&&!inp&&['q','e','arrowleft','arrowright'].includes(k)){e.preventDefault();if(!e.repeat)flipPage(k==='q'||k==='arrowleft'?-1:1);return}}
   if(k==='tab'){e.preventDefault();if(!e.repeat&&playing()){SET.mini=SET.mini?0:1;saveSet();applyVideo()}return}
   if(k==='p'&&!e.repeat&&(playing()||$('menuov').classList.contains('show'))){if($('menuov').classList.contains('show'))$('menuov').classList.remove('show');else openMenu('main');return}
@@ -2287,7 +2319,12 @@ document.addEventListener('click',e=>{if(!e.target.closest('#view'))tryLock()});
 // keep working. The world (monsters, regen) advances every RT.tick ms while no menu is open.
 const RT={tick:700,speed:2.5,turn:2.6,rad:.22};
 const MOVEKEYS=['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'];
-const KEYS=new Set(),IN={sx:0,sy:0,gx:0,gy:0,gt:0,look:0},HINT={walk:0};
+const KEYS=new Set(),IN={sx:0,sy:0,gx:0,gy:0,gt:0,gp:0,look:0,pitch:0},HINT={walk:0};
+// Look up and down with a graduated spring: the further you tilt, the more it resists (P.lr is the raw tilt, the view
+// gets PITCH_MAX*tanh(lr/PITCH_MAX)), and once you let go (lift the finger; the mouse rests LOOKREST ms; the right
+// stick centres) a critically damped spring eases the view back to level.
+const PITCH_MAX=.5,LOOKW=9,LOOKREST=550,LOOK={v:0,t:0};
+function spring(e,v,w,dt){const f=v+w*e,x=Math.exp(-w*dt);return[(e+f*dt)*x,(v-w*f*dt)*x]}
 // Head bob, forward or back: each tile the view sways out to one side and dips, then returns to centre; the next tile
 // sways to the other side (a saunter). P.bob advances pi per tile walked and settles at rest. The weapon follows it.
 const BOBY=.012,BOBX=.035,CAMB={x:0,y:0}; // dip (share of view height), sideways sway (tiles)
@@ -2304,13 +2341,19 @@ function hitAt(px,py,ox,oy){const r=RT.rad;
 function rtUpdate(dt,now){
   const P=G.P;if(P.px==null||P.x!==P._tx||P.y!==P._ty)syncPos(P.px==null);
   const ov=!playing();if(wasOv&&!ov)needRelease=true;wasOv=ov;
-  if(ov){IN.look=0;return false}
+  if(ov){IN.look=IN.pitch=0;return false}
   const fl=FLOW(),K=k=>KEYS.has(k)?1:0,dz=v=>Math.sign(v)*Math.max(0,Math.abs(v)-.3)/.7;
-  P.pitch=0;
   // flow: no strafing; A/D, the stick's sideways push and LB/RB turn
   const tl=K('arrowright')-K('arrowleft')+IN.gt+(fl?K('d')-K('a')+dz(IN.sx)+IN.gx:0);
   const turn=IN.look+tl*RT.turn*dt;IN.look=0;
   P.a+=turn;
+  {let lr=P.lr||0;const pd=IN.pitch;IN.pitch=0;
+   if(pd){lr+=pd;LOOK.v=0;LOOK.t=now}
+   const held=(drag&&!drag.mouse)||now-LOOK.t<LOOKREST,tgt=IN.gp*PITCH_MAX*1.6;
+   if(IN.gp){[lr,LOOK.v]=spring(lr-tgt,LOOK.v,LOOKW*1.4,dt);lr+=tgt}
+   else if(!held&&Math.abs(lr)+Math.abs(LOOK.v)>1e-4){[lr,LOOK.v]=spring(lr,LOOK.v,LOOKW,dt)}
+   else if(!held){lr=0;LOOK.v=0}
+   lr=clamp(lr,-PITCH_MAX*2.5,PITCH_MAX*2.5);P.lr=lr;const np=PITCH_MAX*Math.tanh(lr/PITCH_MAX);if(np!==P.pitch){P.pitch=np;dirty=true}}
   let f=(K('w')||K('arrowup'))-(K('s')||K('arrowdown'))-IN.sy-IN.gy,sd=fl?0:K('d')-K('a')+IN.sx+IN.gx;
   const len=Math.hypot(f,sd);if(len>1){f/=len;sd/=len}
   const moving=len>.05;if(!moving)needRelease=false;
@@ -2413,7 +2456,7 @@ function lookTarget(){const P=G.P,um=useMode();if(um[2]==='wait')return null;
   if(sub.length>52)sub=sub.slice(0,50).replace(/\s+\S*$/,'')+'…';
   return{name,sub,act:um[1],mode:um[2]}}
 function drawLookInfo(now){
-  const u=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u'))||1,t=lookTarget();
+  const u=UIU,t=lookTarget();
   ctx.textAlign='center';
   if(t){const key=padLoopOn?'B':matchMedia('(pointer:coarse)').matches?'':'E',yy=Math.round(VH*.66);
     const act=(key?`[${key}] `:'')+t.act,f1=Math.round(20*u),f2=Math.round(18*u);
@@ -2471,6 +2514,7 @@ function openMenu(tab){
     const pre=RES.find(x=>x[0]===SET.res)||RES[1],ui=UIS.find(x=>x[0]===SET.ui)||UIS[0],lay=LAYOUTS.find(x=>x[0]===SET.layout)||LAYOUTS[0];
     h=`<h2>VIDEO</h2>`
       +optRow('Resolution',`Rendering ${RW}×${RH}. Lower is chunkier and faster; higher is sharper.`,cyc('res',pre[1]))
+      +optRow('Auto resolution','Lowers the 3D resolution a little when the frame rate drops, and raises it again when there is room.',cyc('dyn',SET.dyn===0?'OFF':'ON'))
       +optRow('Field of view','How wide you see. Wider shows more but shrinks things.',slider('fov',55,110,'°'))
       +optRow('Brightness','How far your torchlight reaches.',slider('bright',60,160))
       +optRow('Interface size',`Text and buttons${SET.ui?'':` (auto: ${pct(uiScale())}%)`}.`,cyc('ui',ui[1]))
@@ -2573,6 +2617,7 @@ function cycleSet(k){
   else if(k==='layout')SET.layout=nxt(LAYOUTS,SET.layout);
   else if(k==='flash')SET.flash=SET.flash?0:1;
   else if(k==='mini')SET.mini=SET.mini?0:1;
+  else if(k==='dyn'){SET.dyn=SET.dyn===0?1:0;DYN.k=1}
   else if(k==='fsStart')SET.fsStart=SET.fsStart?0:1;
   else if(k==='hud')SET.hud=SET.hud==='classic'?'imm':'classic';
   else if(k==='mode'){SET.mode=SET.mode==='rt'?'flow':'rt';FLOWB=0;if(G)log(SET.mode==='rt'?'Real-time play: the world moves on its own clock.':'Flow play: the world moves only when you move or act.','info')}
@@ -2616,9 +2661,9 @@ function padLoop(now){
     if(st[i]&&!padPrev[i]){padNext[i]=now+380;padPress(i)}
     else if(st[i]&&(PAD_REP[i]||i===0)&&now>=padNext[i]){padNext[i]=now+(REPEAT[PAD_REP[i]]||220);padPress(i,true)}}
   const ov=!!topOverlay(),dz=v=>Math.abs(v)<.2?0:v;
-  if(ov){IN.gx=IN.gy=IN.gt=0}else{
+  if(ov){IN.gx=IN.gy=IN.gt=IN.gp=0}else{
     IN.gx=dz(ax[0]||0)+(st[5]?1:0)-(st[4]?1:0);IN.gy=dz(ax[1]||0)+(b12(gp,12)?-1:0)+(b12(gp,13)?1:0);
-    IN.gt=dz(ax[2]||0)*(SET.look||1)+(b12(gp,15)?1:0)-(b12(gp,14)?1:0)}
+    IN.gt=dz(ax[2]||0)*(SET.look||1)+(b12(gp,15)?1:0)-(b12(gp,14)?1:0);IN.gp=-dz(ax[3]||0)}
   padPrev=st;requestAnimationFrame(padLoop)}
 const b12=(gp,i)=>!!(gp.buttons[i]&&(gp.buttons[i].pressed||gp.buttons[i].value>.5));
 function padPress(i,rep){

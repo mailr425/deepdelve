@@ -53,7 +53,11 @@ let fails=0;const ok=(c,msg)=>{console.log((c?'PASS ':'FAIL ')+msg);if(!c)fails+
   ok(sn.d0===0||Math.abs(sn.d1-sn.d0/2)<1e-9,'dodge is halved while sneaking ('+sn.d0.toFixed(3)+' -> '+sn.d1.toFixed(3)+')');
   // no vertical look
   await pg.mouse.move(400,300);await pg.mouse.down();await pg.mouse.move(400,120,{steps:6});await pg.mouse.up();
-  ok(await pg.evaluate('!G.P.pitch'),'dragging up and down does not tilt the view');
+  // vertical look with a graduated spring: a drag tilts the view (never past PITCH_MAX), and it eases back to level after
+  {const tl=await pg.evaluate(`(()=>{const P=G.P;P.lr=0;LOOK.v=0;LOOK.t=-1e9;IN.pitch=3;let now=1e7;rtUpdate(1/60,now);const a=P.pitch;
+     LOOK.t=-1e9;const tr=[];for(let i=0;i<60;i++){now+=1000/60;rtUpdate(1/60,now);tr.push(P.pitch)}return{a,max:PITCH_MAX,mid:tr[8],end:tr[59],mono:tr.every((v,i)=>!i||Math.abs(v)<=Math.abs(tr[i-1])+1e-9)}})()`);
+   ok(Math.abs(tl.a)>.3&&Math.abs(tl.a)<tl.max,'a big drag tilts the view but stops short of the limit ('+tl.a.toFixed(3)+')');
+   ok(tl.mono&&Math.abs(tl.mid)<Math.abs(tl.a)&&Math.abs(tl.end)<3e-3,'let go and it springs back to level, no overshoot ('+tl.mid.toFixed(3)+' -> '+tl.end.toFixed(4)+')')}
   // secondary button: CAST with nothing in front, the door's label in front of a door
   const sec=await pg.evaluate(`(()=>{G.mons=[];hud();const a=$('seclbl').textContent;const P=G.P;let found=null;
     for(let i=0;i<G.map.length&&!found;i++)if(G.map[i]===DOOR){const x=i%MW,y=i/MW|0;for(let k=0;k<4;k++){const px=x-DX[k],py=y-DY[k];if(passable(cell(px,py))&&!solid(cell(px,py))){found={px,py,k};break}}}
@@ -63,14 +67,20 @@ let fails=0;const ok=(c,msg)=>{console.log((c?'PASS ':'FAIL ')+msg);if(!c)fails+
   ok(await pg.evaluate("[...document.querySelectorAll('#hotbar .hs')].pop().classList.contains('pk')"),'the pack button ends the hotbar');
   await pg.evaluate("[...document.querySelectorAll('#hotbar .hs')].pop().click()");await pg.waitForTimeout(300);
   ok(await pg.evaluate("pageOf()==='inv'&&document.querySelectorAll('#bagbox .pgtabs button').length===6"),'it opens the pack page with 6 tabs');
-  const seq=[];for(let i=0;i<6;i++){await pg.mouse.move(600,120);await pg.mouse.down();await pg.mouse.move(420,125,{steps:5});await pg.mouse.up();await pg.waitForTimeout(250);seq.push(await pg.evaluate('pageOf()'))}
+  const seq=[];for(let i=0;i<6;i++){const sy=await pg.evaluate("(document.querySelector('.ov.show .pgtabs')||{getBoundingClientRect:()=>({top:100})}).getBoundingClientRect().top+20");await pg.mouse.move(600,sy);await pg.mouse.down();await pg.mouse.move(420,sy+5,{steps:5});await pg.mouse.up();await pg.waitForTimeout(250);seq.push(await pg.evaluate('pageOf()'))}
   ok(seq.join()==='skills,spells,map,log,opts,inv','swiping left walks through every page ('+seq.join(' > ')+')');
   await pg.keyboard.press('q');await pg.waitForTimeout(200);ok(await pg.evaluate("pageOf()==='opts'"),'Q flips back a page');
   await pg.evaluate("document.querySelector('#menubox .pgtabs [data-p=map]').click()");await pg.waitForTimeout(200);
   ok(await pg.evaluate("pageOf()==='map'"),'tapping a tab jumps to it (map stays open)');
   await pg.keyboard.press('m');await pg.waitForTimeout(200);ok(await pg.evaluate("!pageOf()&&playing()"),'M closes the map page');
   await pg.keyboard.press('k');await pg.waitForTimeout(200);ok(await pg.evaluate("pageOf()==='skills'"),'K opens the hero page');
-  await pg.keyboard.press('Escape');await pg.waitForTimeout(200);
+  {const r=await pg.evaluate(`(()=>{const out=[];for(const[k,,ov] of PAGES){goPage(k);const b=$(ov).querySelector('.box').getBoundingClientRect();out.push([k,Math.round(b.width),Math.round(b.height),!!$(ov).querySelector('.pgfoot .pgclose')])}return out})()`);
+   ok(r.every(x=>x[1]===r[0][1]&&x[2]===r[0][2]&&x[3]),'every page is the same window with a CLOSE footer ('+r.map(x=>x[0]+' '+x[1]+'x'+x[2]).join(', ')+')')}
+  await pg.waitForTimeout(400);await pg.evaluate("document.querySelector('#menuov .pgfoot [data-d=\"1\"]').click()");await pg.waitForTimeout(200);
+  ok(await pg.evaluate("pageOf()==='inv'"),'the footer arrow goes to the next page');
+  await pg.waitForTimeout(400);await pg.mouse.click(5,300);await pg.waitForTimeout(200);ok(await pg.evaluate('!pageOf()'),'tapping outside the window closes it');
+  await pg.keyboard.press('k');await pg.waitForTimeout(400);await pg.evaluate("document.querySelector('#bagov .pgclose').click()");await pg.waitForTimeout(200);
+  ok(await pg.evaluate('!pageOf()'),'the CLOSE button closes it');
   // the hint goes once you have walked a few tiles
   await pg.evaluate('HINT.walk=5');await pg.waitForTimeout(1800);
   ok(await pg.evaluate("!document.body.classList.contains('hint')&&SET.hinted===1"),'the hint fades after walking and stays gone');

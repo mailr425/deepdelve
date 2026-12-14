@@ -59,7 +59,7 @@ The script is split by `// ===== SECTION =====` headers. Search for the header t
 | MATERIALS & CRAFTING | `MATCAT`, `STATIONS`, `ELIXIRS`, `craftGear`, salvage, enchant, spellcraft |
 | INPUT | Buttons, stick, view drag, keys; menu pages (`PAGES`, `goPage`); the `ovT` guard that stops taps falling through overlays |
 | REAL-TIME MOVEMENT | `RT` (tick, speed, turn rate, collision radius), `rtUpdate` (free movement, collision, world clock), `rtAttack` (weapon cooldowns, auto-aim at adjacent foes), `drawWeapon` (weapon in view) |
-| SETTINGS | `SET` (saved as `deepdelve_settings`): resolution preset, brightness, UI scale, layout, flashes, volumes; `applyVideo`, `applyAudio`, audio buses `BUS.mus` / `BUS.sfx` |
+| SETTINGS | `SET` (saved as `deepdelve_settings`): resolution preset, auto resolution (`SET.dyn`, `DYN.k` scales RW/RH from the frame time; the screen canvas is capped at 2× DPR in `resize`), brightness, UI scale, layout, flashes, volumes; `applyVideo`, `applyAudio`, audio buses `BUS.mus` / `BUS.sfx` |
 | MAIN MENU / OPTIONS | Escape menu: `openMenu(tab)` with main, sound, video, controls and saves tabs |
 | SAVE TRANSFER | Save codes `DDSAVE1:<z|p>:<base64>` (gzip via CompressionStream): `packSave`, `unpackSave`, export/import UI (`SV`, `saveCmd`) |
 | CONTROLLER | Gamepad API polling (`padLoop`): buttons map onto `ACT` in the dungeon; in overlays the d-pad moves a `.padfocus` highlight (spatial nav), A clicks, B backs out, Start toggles the menu |
@@ -77,7 +77,10 @@ Facing codes are 0=N, 1=E, 2=S, 3=W, with `DX=[0,1,0,-1]` and `DY=[-1,0,1,0]`.
   `weaponCD()`, a spell = 1.1 ticks, anything that calls `endTurn()` = .7 ticks). Turning is free.
 - `WT` is the world clock (ms). Monster timers (`m.wind`, `m.cd`, `m.wT`, `m.atkT`) and the render's lunge/glow use
   it, never `performance.now()`. `monUpdate(dtw, WT)` and `G.clock` → `worldTick()` advance only by `dtw`.
-- No strafing in flow: A/D, the stick's sideways push and the left stick turn. No vertical look anywhere (`P.pitch` is 0).
+- No strafing in flow: A/D, the stick's sideways push and the left stick turn.
+- Vertical look (v0.37): a graduated spring. Input adds to the raw tilt `P.lr`; the view uses `P.pitch=PITCH_MAX*tanh(lr/PITCH_MAX)`
+  (the horizon `HZ` moves by `P.pitch*F`). Once released (finger up, mouse still for `LOOKREST` ms, right stick centred)
+  `spring()` (critically damped, rate `LOOKW`) eases it back to 0. The right stick sets a target tilt instead.
 - Head bob: `P.bob` advances π per tile walked; `CAMB.y` dips the horizon and `CAMB.x` sways the camera (`BOBY`, `BOBX`);
   it settles at rest. `drawWeapon` follows the same path.
 - Sneak costs: half speed; `unSneak()` after any attack or offensive spell; `toggleSneak` refuses while `hunted()`;
@@ -85,7 +88,9 @@ Facing codes are 0=N, 1=E, 2=S, 3=W, with `DX=[0,1,0,-1]` and `DY=[-1,0,1,0]`.
 - Touch: fixed `#stick` bottom-left; `.acts` shows only ATTACK and `#secbtn` (`ACT.sec`: USE when `useMode()` isn't
   'wait', else cast; hold = spell list) in the modern HUD. Dragging the view turns; a tap is `tapView`.
 - Menu pages: `PAGES` (inv, skills, spells, map, log, opts) over `bagov`/`castov`/`mapov`/`logov`/`menuov`. `show()` and
-  each opener call `addStrip()` (tab strip); `goPage(k)`, `flipPage(d)`, `pageOf()`. Swipes start anywhere in an open page
+  each opener call `addStrip()`, which marks the overlay `.pg` (every page the same window: `.ov.pg .box`) and adds the
+  sticky tab strip and footer (‹ prev, CLOSE = `pgclose`, next ›). Tapping outside closes (`closePages`). In `.pg`,
+  `fitInv` zooms the `.inv` content to fit instead of the box. `goPage(k,d)`, `flipPage(d)`, `pageOf()`. Swipes start anywhere in an open page
   except `.bag/.doll/.slot/.it`/inputs. The hotbar's last slot (`k:'pk'`) opens the pack.
 - First-time hint `#hint` (`body.hint`) until `HINT.walk` reaches 3 tiles, then `SET.hinted=1`.
 - Check: `node test/flow.js 60` (time model, sneak, secondary button, pages, hint, then the real-time bot `rtbot.js`).
