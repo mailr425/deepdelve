@@ -17,6 +17,14 @@ code is the first commit (`c54559b`). From v0.17 on, every build is a commit, so
 
 ## Builds in the repo
 
+### v0.41: Twin sticks, tap outside anything to close (Dec 14)
+- **The left stick strafes by default.** Pushing it sideways steps left and right instead of turning. Options → Controls → Left stick switches back to TURN. A controller's left stick follows the same setting. The A/D keys still turn in flow mode.
+- **A right stick above the ATTACK and USE/CAST buttons.** Push it sideways to turn and up or down to look, like a controller's right stick. It follows the Look spring setting. Dragging the view still turns too.
+  - Portrait phones: to make room, the bars and hotbar sit left of the right stick, the hotbar wraps onto a second row when it's long, and the weapon/spell boxes are hidden (the ATTACK and round cast buttons show the same thing).
+  - Landscape: the minimap is a little smaller so the stick fits below it.
+- **Tapping outside a window closes it everywhere:** vendors and other camp visitors, crafting stations, the stairs prompt, the options menu and all the menu pages. The title and death screens still need a choice.
+- *Why:* the user's control feedback. Strafing on the left stick and looking on the right is the standard twin-stick layout, and tap-outside-to-close should work the same on every window.
+
 ### v0.40: Tidier top-right HUD (Dec 14)
 - **The minimap sits in the very top-right corner**, and the floor name (FLOOR 3, CAMP) is shown inside it along the bottom edge. With the minimap off (TAB), the floor name shows in the corner instead. On portrait phones the compass strip and the notifications now sit to the left of the map, so they don't overlap it.
 - **Gold is gone from the HUD.** It still shows on the Pack/Hero page stats, when you pick it up, and in the shops.

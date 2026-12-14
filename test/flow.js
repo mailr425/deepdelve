@@ -26,6 +26,14 @@ let fails=0;const ok=(c,msg)=>{console.log((c?'PASS ':'FAIL ')+msg);if(!c)fails+
   t=await pg.evaluate('[WT,G.P.a]');ok(t[0]===s[0]&&Math.abs(t[1]-s[1])>.2,'turning costs no time ('+(t[0]-s[0])+' ms, '+(t[1]-s[1]).toFixed(2)+' rad)');
   await pg.keyboard.down('d');await pg.waitForTimeout(300);await pg.keyboard.up('d');
   ok(await pg.evaluate('[WT,G.P.a]').then(q=>q[0]===t[0]&&q[1]>t[1]+.1),'D turns (no strafing)');
+  // the left stick strafes by default (Options can make it turn); the right stick turns and looks
+  {const st=await pg.evaluate(`(()=>{const P=G.P;G.mons=[];const a0=P.a,x0=P.px,y0=P.py,w0=WT;IN.sx=1;let now=2e7;for(let i=0;i<20;i++){now+=1000/60;rtUpdate(1/60,now)}IN.sx=0;
+     const side=(P.px-x0)*Math.cos(P.a)+(P.py-y0)*Math.sin(P.a),r={def:SET.lstick,da:P.a-a0,side,dw:WT-w0};
+     SET.lstick='turn';const a1=P.a;IN.sx=1;for(let i=0;i<20;i++){now+=1000/60;rtUpdate(1/60,now)}IN.sx=0;r.turned=P.a-a1;SET.lstick='strafe';
+     const a2=P.a,p2=P.pitch;IN.rx=1;IN.ry=-1;for(let i=0;i<20;i++){now+=1000/60;rtUpdate(1/60,now)}IN.rx=IN.ry=0;r.rturn=P.a-a2;r.rpitch=P.pitch-p2;P.lr=0;return r})()`);
+   ok(st.def==='strafe'&&st.da===0&&(st.side>.05||st.side===0&&st.dw===0),'the left stick strafes by default ('+st.side.toFixed(3)+' tiles sideways, '+st.dw.toFixed(0)+' ms)');
+   ok(st.turned>.1,'with Left stick set to TURN it turns');
+   ok(st.rturn>.1&&st.rpitch>.05,'the right stick turns and looks up');}
   // walking passes time at the real rate; sneaking walks at half speed, so twice the time per tile (fixed 60 fps inside the page)
   const walk=await pg.evaluate(`(()=>{const P=G.P;G.mons=[];let best=0,bd=0;for(let d=0;d<4;d++){let k=0;while(k<20&&!solid(cell(P.x+DX[d]*(k+1),P.y+DY[d]*(k+1))))k++;if(k>best){best=k;bd=d}}
     const run=(sn)=>{syncPos(true);P.dir=bd;P.a=bd*Math.PI/2;P.sneak=sn;const x=P.px,y=P.py,w=WT;KEYS.add('w');let now=1e7;
@@ -87,6 +95,9 @@ let fails=0;const ok=(c,msg)=>{console.log((c?'PASS ':'FAIL ')+msg);if(!c)fails+
   await pg.waitForTimeout(400);await pg.mouse.click(5,300);await pg.waitForTimeout(200);ok(await pg.evaluate('!pageOf()'),'tapping outside the window closes it');
   await pg.keyboard.press('k');await pg.waitForTimeout(400);await pg.evaluate("document.querySelector('#bagov .pgclose').click()");await pg.waitForTimeout(200);
   ok(await pg.evaluate('!pageOf()'),'the CLOSE button closes it');
+  // vendors and other windows close on a tap outside too
+  await pg.evaluate("panel('<h2>TEST VENDOR</h2>')");await pg.waitForTimeout(400);await pg.mouse.click(5,300);await pg.waitForTimeout(200);
+  ok(await pg.evaluate("!$('npcov').classList.contains('show')"),'tapping outside a vendor window closes it');
   // the hint goes once you have walked a few tiles
   await pg.evaluate('HINT.walk=5');await pg.waitForTimeout(1800);
   ok(await pg.evaluate("!document.body.classList.contains('hint')&&SET.hinted===1"),'the hint fades after walking and stays gone');

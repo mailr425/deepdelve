@@ -174,7 +174,22 @@ body:not(.imm) .acts [data-a=sec]{display:none}
 body.imm.touch .stick{width:150px;height:140px}
 body.imm.touch .stick::before{width:124px;height:124px;margin:-62px 0 0 -62px;background:radial-gradient(circle,rgba(0,0,0,.25) 40%,rgba(0,0,0,.5));border:3px solid #8a6c48;box-shadow:inset 0 0 0 3px rgba(0,0,0,.45),0 0 0 2px rgba(0,0,0,.5)}
 body.imm.touch #knob{width:58px;height:58px;margin:-29px 0 0 -29px}
-#knob{will-change:transform}
+#knob,#rknob{will-change:transform}
+.rstick{display:none}
+body.imm.touch .acts>.rstick{display:block;position:absolute;right:-6px;bottom:calc(100% + 6px);width:124px;height:124px}
+body.imm.touch .rstick::before{width:104px;height:104px;margin:-52px 0 0 -52px}
+#rknob{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:#4a3e5a;border:3px solid #8a7aa8;box-shadow:0 3px 0 #2a1e14;pointer-events:none}
+body.imm.touch.landscape .acts>.rstick{width:104px;height:104px;bottom:calc(100% + 2px)}
+body.imm.touch.landscape .rstick::before{width:96px;height:96px;margin:-48px 0 0 -48px}
+body.imm.touch.landscape.mini #mini{width:calc(92px*var(--u,1));height:calc(92px*var(--u,1))}
+body.imm.touch.landscape.mini #tinfo{top:calc(110px*var(--u,1) + env(safe-area-inset-top))}
+/* portrait phones: the HUD sits left of the right stick; the hotbar wraps, and the weapon/spell boxes (the same as ATTACK and the round cast button) hide */
+body.imm.touch:not(.landscape) #ihud{right:calc(138px + env(safe-area-inset-right))}
+body.imm.touch:not(.landscape) #iwpn,body.imm.touch:not(.landscape) #ispell{display:none}
+body.imm.touch:not(.landscape) #hotbar{flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 150px)}
+body.imm.touch:not(.landscape) #ibars .bar{width:calc((100vw - 200px) / 2)}
+body.imm.touch:not(.landscape) #ixp{width:calc(100vw - 170px)}
+body.imm.touch:not(.landscape) #ipp{width:calc((100vw - 200px) / 2)}
 body.imm.touch .acts{display:block;position:relative;width:164px;height:140px;max-width:none;flex:none}
 body.imm.touch .acts>button{display:none}
 body.imm.touch .acts>[data-a=atk],body.imm.touch .acts>[data-a=sec]{display:flex;position:absolute;border-radius:50%;gap:2px;font-size:9px;border-width:3px}
@@ -274,6 +289,7 @@ body.imm #lockhint.on{display:block;position:absolute;left:50%;top:58%;transform
     <div id="controls" class="panel">
       <div class="stick" id="stick"><div id="knob"></div></div>
       <div class="acts">
+        <div class="stick rstick" id="rstick"><div class="knob" id="rknob"></div></div>
         <button data-a="atk" class="atk"><img data-i="atk">ATTACK<span class="badge" id="atkc"></span></button>
         <button data-a="sec" class="cst" id="secbtn"><img id="secico" data-i="cast"><span id="seclbl">CAST</span></button>
         <button data-a="cast" class="cst"><img id="castico" data-i="cast"><span id="castlbl">CAST</span><span class="badge info" id="castc"></span></button>
@@ -307,7 +323,7 @@ body.imm #lockhint.on{display:block;position:absolute;left:50%;top:58%;transform
 <div class="ov" id="mapov"><div class="box panel"><h2>MAP</h2><canvas id="bigmap"></canvas><p class="dim">Tap the map to close</p></div></div>
 
 <script>
-const VERSION='0.40'; // bump with each CHANGELOG.md entry
+const VERSION='0.41'; // bump with each CHANGELOG.md entry
 "use strict";
 const $=id=>document.getElementById(id);
 const MW=33,MH=33;
@@ -1133,7 +1149,7 @@ const RES=[['retro','RETRO',120],['classic','CLASSIC',160],['sharp','SHARP',240]
 const RES_CAP=640*1000;   // max rendered pixels per frame (keeps big/4K screens smooth)
 const UIS=[[0,'AUTO'],[1,'100%'],[1.5,'150%'],[2,'200%']];
 const LAYOUTS=[['auto','AUTO'],['tall','PORTRAIT'],['wide','WIDE']];
-const SET={mode:'flow',mini:1,res:matchMedia('(pointer:coarse)').matches?'hd':'native',fsStart:1,hud:'imm',fov:.74,look:1,bright:1,ui:0,layout:'auto',flash:1,shake:1,lspring:0,master:.9,music:.7,sfx:.8};
+const SET={mode:'flow',mini:1,res:matchMedia('(pointer:coarse)').matches?'hd':'native',fsStart:1,hud:'imm',fov:.74,look:1,bright:1,ui:0,layout:'auto',flash:1,shake:1,lspring:0,lstick:'strafe',master:.9,music:.7,sfx:.8};
 try{Object.assign(SET,JSON.parse(localStorage.getItem(SET_KEY)||'{}'))}catch(e){}
 if(SET.mode!=='rt')SET.mode='flow'; // v0.36: the grid turn-based mode became flow
 delete SET.pad;delete SET.invy;
@@ -1344,7 +1360,7 @@ window.addEventListener('resize',()=>applyVideo());
 function fitHud(){const ih=$('ihud'),B=document.body;if(!ih)return;
   if(!(B.classList.contains('touch')&&B.classList.contains('imm'))){ih.style.removeProperty('--hz');ih.style.bottom='';return}
   if(!B.classList.contains('landscape')){ // portrait: the HUD sits above the controls; shrink it to the screen's width if needed
-    const need=Math.max($('irow').offsetWidth,$('ibars').offsetWidth,1);ih.style.setProperty('--hz',Math.min(1,(innerWidth-10)/need).toFixed(3));ih.style.bottom='';return}
+    const need=Math.max($('irow').offsetWidth,$('ibars').offsetWidth,1);ih.style.setProperty('--hz',Math.min(1,(ih.offsetWidth-6)/need).toFixed(3));ih.style.bottom='';return}
   const mv=[$('stick')].find(e=>e.offsetWidth),acts=document.querySelector('#controls .acts');if(!acts||!acts.offsetWidth)return;
   const L=mv?mv.getBoundingClientRect().right:12,R=acts.getBoundingClientRect().left,c=innerWidth/2,half=Math.min(c-L,R-c)-10;
   const need=Math.max($('irow').offsetWidth,$('ibars').offsetWidth,1);
@@ -1629,7 +1645,11 @@ function addStrip(){const c=pageOf();for(const[,,ov] of PAGES)$(ov).classList.re
   box.insertAdjacentHTML('beforeend',`<div class="pgfoot"><button class="pgnav" data-cmd="page" data-p="${pv[0]}" data-d="-1">&lsaquo; ${pv[1]}</button><button class="pgclose" data-cmd="pgclose">CLOSE</button><button class="pgnav" data-cmd="page" data-p="${nx[0]}" data-d="1">${nx[1]} &rsaquo;</button></div>`)}
 const closePages=()=>{for(const[,,ov] of PAGES)$(ov).classList.remove('show')};
 // tap outside the window closes any page
-for(const[,,ov] of PAGES)$(ov).addEventListener('click',e=>{if(e.target.id===ov&&$(ov).classList.contains('pg')&&performance.now()-ovT>=350)closePages()});
+// Tapping outside the window closes it: menu pages, vendors and other visitors, stations, the stairs prompt, the options.
+// Not the title or death screens, which need a choice.
+document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{const ov=o.id;
+  if(e.target!==o||ov==='titleov'||ov==='deadov'||performance.now()-ovT<350)return;
+  if(o.classList.contains('pg'))closePages();else o.classList.remove('show')}));
 function goPage(k,d){if(!G)return;for(const[,,ov] of PAGES)$(ov).classList.remove('show');
   if(k==='inv'||k==='skills'){invTab=k;openBag()}else if(k==='spells')openCast();else if(k==='map')openMap();else if(k==='log')openLog();else openMenu('main');
   const box=$(PAGES.find(p=>p[0]===k)[2]).querySelector('.box');box.classList.remove('pgL','pgR');if(d){void box.offsetWidth;box.classList.add(d>0?'pgL':'pgR')}}
@@ -2294,14 +2314,15 @@ VIEWEL.addEventListener('wheel',e=>{if(!locked()||!playing())return;e.preventDef
   let i=sp.findIndex(x=>x.S.id===H.ready);i=(i+(e.deltaY>0?1:-1)+sp.length)%sp.length;H.ready=sp[i].S.id;hud()},{passive:false});
 document.addEventListener('pointerlockchange',()=>{const l=locked();if(wasLocked&&!l&&G&&playing())openMenu('main');wasLocked=l});
 // virtual stick
-(()=>{const st=$('stick'),kn=$('knob');let pid=null,cx=0,cy=0;const R=46;
+function padStick(st,kn,xk,yk){let pid=null,cx=0,cy=0;const R=46;
   const set=(x,y)=>{let dx=x-cx,dy=y-cy;const l=Math.hypot(dx,dy);if(l>R){dx*=R/l;dy*=R/l}kn.style.transform=`translate(${dx}px,${dy}px)`;
-    const n=Math.hypot(dx,dy)/R;IN.sx=n<.15?0:dx/R;IN.sy=n<.15?0:dy/R};
+    const n=Math.hypot(dx,dy)/R;IN[xk]=n<.15?0:dx/R;IN[yk]=n<.15?0:dy/R};
   st.addEventListener('pointerdown',e=>{e.preventDefault();audio();pid=e.pointerId;const r=st.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2;
     try{st.setPointerCapture(pid)}catch(err){}set(e.clientX,e.clientY)});
   st.addEventListener('pointermove',e=>{if(e.pointerId===pid)set(e.clientX,e.clientY)});
-  const end=e=>{if(e.pointerId!==pid)return;pid=null;IN.sx=IN.sy=0;kn.style.transform=''};
-  st.addEventListener('pointerup',end);st.addEventListener('pointercancel',end);st.addEventListener('contextmenu',e=>e.preventDefault())})();
+  const end=e=>{if(e.pointerId!==pid)return;pid=null;IN[xk]=IN[yk]=0;kn.style.transform=''};
+  st.addEventListener('pointerup',end);st.addEventListener('pointercancel',end);st.addEventListener('contextmenu',e=>e.preventDefault())}
+padStick($('stick'),$('knob'),'sx','sy');padStick($('rstick'),$('rknob'),'rx','ry');
 document.addEventListener('gesturestart',e=>e.preventDefault());
 document.addEventListener('dblclick',e=>e.preventDefault());
 document.addEventListener('touchmove',e=>{if(!e.target.closest('.box')&&!e.target.closest('#log'))e.preventDefault()},{passive:false});
@@ -2337,7 +2358,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('#view'))tryLock()});
 // keep working. The world (monsters, regen) advances every RT.tick ms while no menu is open.
 const RT={tick:700,speed:2.5,turn:2.6,rad:.22};
 const MOVEKEYS=['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'];
-const KEYS=new Set(),IN={sx:0,sy:0,gx:0,gy:0,gt:0,gp:0,look:0,pitch:0},HINT={walk:0};
+const KEYS=new Set(),IN={sx:0,sy:0,rx:0,ry:0,gx:0,gy:0,gt:0,gp:0,look:0,pitch:0},HINT={walk:0};
 // Look up and down with a graduated spring: the further you tilt, the more it resists (P.lr is the raw tilt, the view
 // gets PITCH_MAX*tanh(lr/PITCH_MAX)), and once you let go (lift the finger; the mouse rests LOOKREST ms; the right
 // stick centres) a critically damped spring eases the view back to level.
@@ -2361,19 +2382,21 @@ function rtUpdate(dt,now){
   const ov=!playing();if(wasOv&&!ov)needRelease=true;wasOv=ov;
   if(ov){IN.look=IN.pitch=0;return false}
   const fl=FLOW(),K=k=>KEYS.has(k)?1:0,dz=v=>Math.sign(v)*Math.max(0,Math.abs(v)-.3)/.7;
-  // flow: no strafing; A/D, the stick's sideways push and LB/RB turn
-  const tl=K('arrowright')-K('arrowleft')+IN.gt+(fl?K('d')-K('a')+dz(IN.sx)+IN.gx:0);
+  // flow: A/D turn; the left stick (touch or pad) strafes unless Options → Controls → Left stick is set to TURN.
+  // The right touch stick (IN.rx/IN.ry) turns and looks, like a controller's right stick.
+  const stTurn=fl&&SET.lstick==='turn',gp=IN.gp-dz(IN.ry);
+  const tl=K('arrowright')-K('arrowleft')+IN.gt+dz(IN.rx)*(SET.look||1)+(fl?K('d')-K('a'):0)+(stTurn?dz(IN.sx)+IN.gx:0);
   const turn=IN.look+tl*RT.turn*dt;IN.look=0;
   P.a+=turn;
   {let lr=P.lr||0;const pd=IN.pitch;IN.pitch=0;
    if(pd){lr+=pd;LOOK.v=0;LOOK.t=now}
-   const held=(drag&&!drag.mouse)||now-LOOK.t<LOOKREST,tgt=IN.gp*PITCH_MAX*1.6;
-   if(!SET.lspring){lr=clamp(lr+IN.gp*1.4*dt,-PITCH_MAX,PITCH_MAX);LOOK.v=0}
-   else if(IN.gp){[lr,LOOK.v]=spring(lr-tgt,LOOK.v,LOOKW*1.4,dt);lr+=tgt}
+   const held=(drag&&!drag.mouse)||now-LOOK.t<LOOKREST,tgt=gp*PITCH_MAX*1.6;
+   if(!SET.lspring){lr=clamp(lr+gp*1.4*dt,-PITCH_MAX,PITCH_MAX);LOOK.v=0}
+   else if(gp){[lr,LOOK.v]=spring(lr-tgt,LOOK.v,LOOKW*1.4,dt);lr+=tgt}
    else if(!held&&Math.abs(lr)+Math.abs(LOOK.v)>1e-4){[lr,LOOK.v]=spring(lr,LOOK.v,LOOKW,dt)}
    else if(!held){lr=0;LOOK.v=0}
    lr=clamp(lr,-PITCH_MAX*2.5,PITCH_MAX*2.5);P.lr=lr;const np=SET.lspring?PITCH_MAX*Math.tanh(lr/PITCH_MAX):lr;if(np!==P.pitch){P.pitch=np;dirty=true}}
-  let f=(K('w')||K('arrowup'))-(K('s')||K('arrowdown'))-IN.sy-IN.gy,sd=fl?0:K('d')-K('a')+IN.sx+IN.gx;
+  let f=(K('w')||K('arrowup'))-(K('s')||K('arrowdown'))-IN.sy-IN.gy,sd=(fl?0:K('d')-K('a'))+(stTurn?0:IN.sx+IN.gx);
   const len=Math.hypot(f,sd);if(len>1){f/=len;sd/=len}
   const moving=len>.05;if(!moving)needRelease=false;
   const spd=RT.speed*(P.sneak?.5:1);let walked=0;
@@ -2548,12 +2571,12 @@ function openMenu(tab){
       +(document.fullscreenEnabled?optRow('Start in fullscreen','Goes fullscreen on your first click, tap or key press.',cyc('fsStart',SET.fsStart?'ON':'OFF')):'')
       +(document.fullscreenEnabled?optRow('Fullscreen','In Chrome/Edge, tap ESC for the menu and hold ESC to leave fullscreen. F11 also works.',`<button data-cmd="fs">${document.fullscreenElement?'ON':'OFF'}</button>`):'');
   }else if(tab==='controls'){
-    h=`<h2>CONTROLS</h2>`+optRow('Time','Flow: the world moves only while you move or act; stand still and it freezes. Real-time: the world runs on its own clock.',cyc('mode',SET.mode==='rt'?'REAL-TIME':'FLOW'))+optRow('Look spring','On: looking up or down resists more the further you tilt, and the view eases back to level when you let go. Off: the view stays where you leave it.',cyc('lspring',SET.lspring?'ON':'OFF'))+optRow('Turn sensitivity','Mouse, touch drag and controller turn speed.',slider('look',25,300))+`<div class="keys">
+    h=`<h2>CONTROLS</h2>`+optRow('Time','Flow: the world moves only while you move or act; stand still and it freezes. Real-time: the world runs on its own clock.',cyc('mode',SET.mode==='rt'?'REAL-TIME':'FLOW'))+optRow('Left stick','Strafe: pushing the left stick sideways steps left and right. Turn: it turns you instead (the right stick or dragging the view also turns).',cyc('lstick',SET.lstick==='turn'?'TURN':'STRAFE'))+optRow('Look spring','On: looking up or down resists more the further you tilt, and the view eases back to level when you let go. Off: the view stays where you leave it.',cyc('lspring',SET.lspring?'ON':'OFF'))+optRow('Turn sensitivity','Mouse, touch drag and controller turn speed.',slider('look',25,300))+`<div class="keys">
       <b>W / S</b><span>Walk forward and back</span><b>A / D</b><span>Turn (strafe in real-time)</span><b>MOUSE</b><span>Turn (the cursor only appears in menus)</span><b>ARROWS</b><span>Walk and turn</span>
       <b>LEFT CLICK / SPACE</b><span>Attack (hold to keep swinging)</span><b>RIGHT CLICK / R</b><span>Cast readied spell</span><b>1-9 / WHEEL</b><span>Hotbar: 1 drinks a potion, 2 sneaks, 3+ ready a spell (press again to cast)</span><b>E</b><span>Use: open doors, talk, craft, take stairs (also F, ENTER)</span>
       <b>R</b><span>Cast readied spell</span><b>X</b><span>Sneak</span><b>C</b><span>Pick up</span><b>H</b><span>Drink potion</span>
       <b>I / K / M / L</b><span>Pack, hero, map and log pages (press again to close)</span><b>Q / E</b><span>Previous / next page while the menu is open</span><b>TAB</b><span>Corner minimap on/off</span><b>ESC / P</b><span>This menu</span></div>
-      <p class="dim" style="font-size:18px;text-align:left">Touch: the stick bottom-left walks (push it sideways to turn); drag anywhere on the view to turn; tap the view or ATTACK to strike. The small button is USE when a door, person or stairs is in front of you, and CAST otherwise (hold it for your spells). The pack button at the end of the hotbar opens the menu: swipe left or right through its pages.${SET.mode!=='rt'?' Flow: stand still and time stops. Each swing lets a moment pass (quick weapons, a short one). Sneaking halves your speed, so the world gets twice the time per step.':''}</p>`;
+      <p class="dim" style="font-size:18px;text-align:left">Touch: the left stick walks and strafes (or turns, see Left stick above); the right stick above the buttons turns and looks up and down, and so does dragging the view; tap the view or ATTACK to strike. The small button is USE when a door, person or stairs is in front of you, and CAST otherwise (hold it for your spells). The pack button at the end of the hotbar opens the menu: swipe left or right through its pages.${SET.mode!=='rt'?' Flow: stand still and time stops. Each swing lets a moment pass (quick weapons, a short one). Sneaking halves your speed, so the world gets twice the time per step.':''}</p>`;
   }
   else if(tab==='saves')h=savesHTML();
   if(tab==='controls')h+=`<h3>CONTROLLER</h3><div class="keys">
@@ -2640,6 +2663,7 @@ function cycleSet(k){
   else if(k==='layout')SET.layout=nxt(LAYOUTS,SET.layout);
   else if(k==='flash')SET.flash=SET.flash?0:1;
   else if(k==='shake')SET.shake=SET.shake?0:1;
+  else if(k==='lstick')SET.lstick=SET.lstick==='turn'?'strafe':'turn';
   else if(k==='lspring'){SET.lspring=SET.lspring?0:1;if(G&&G.P&&!SET.lspring)G.P.lr=clamp(G.P.pitch||0,-PITCH_MAX,PITCH_MAX)}
   else if(k==='mini')SET.mini=SET.mini?0:1;
   else if(k==='dyn'){SET.dyn=SET.dyn===0?1:0;DYN.k=1}

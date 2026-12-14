@@ -77,7 +77,7 @@ Facing codes are 0=N, 1=E, 2=S, 3=W, with `DX=[0,1,0,-1]` and `DY=[-1,0,1,0]`.
   `weaponCD()`, a spell = 1.1 ticks, anything that calls `endTurn()` = .7 ticks). Turning is free.
 - `WT` is the world clock (ms). Monster timers (`m.wind`, `m.cd`, `m.wT`, `m.atkT`) and the render's lunge/glow use
   it, never `performance.now()`. `monUpdate(dtw, WT)` and `G.clock` → `worldTick()` advance only by `dtw`.
-- No strafing in flow: A/D, the stick's sideways push and the left stick turn.
+- Strafing in flow: A/D turn, but the left touch stick and the pad's left stick strafe (`SET.lstick='strafe'`, default since v0.41; 'turn' makes them turn). The right touch stick `#rstick` (above the buttons; `IN.rx/IN.ry`, `padStick()`) turns and looks like the pad's right stick.
 - Vertical look: free by default (`P.pitch=P.lr`, clamped to ±`PITCH_MAX`). `SET.lspring` (Options → Controls → Look spring, off by default since v0.39) turns on the graduated spring (v0.37): Input adds to the raw tilt `P.lr`; the view uses `P.pitch=PITCH_MAX*tanh(lr/PITCH_MAX)`
   (the horizon `HZ` moves by `P.pitch*F`). Once released (finger up, mouse still for `LOOKREST` ms, right stick centred)
   `spring()` (critically damped, rate `LOOKW`) eases it back to 0. The right stick sets a target tilt instead.
@@ -89,7 +89,7 @@ Facing codes are 0=N, 1=E, 2=S, 3=W, with `DX=[0,1,0,-1]` and `DY=[-1,0,1,0]`.
   'wait', else cast; hold = spell list) in the modern HUD. Dragging the view turns; a tap is `tapView`.
 - Menu pages: `PAGES` (inv, skills, spells, map, log, opts) over `bagov`/`castov`/`mapov`/`logov`/`menuov`. `show()` and
   each opener call `addStrip()`, which marks the overlay `.pg` (every page the same window: `.ov.pg .box`) and adds the
-  sticky tab strip and footer (‹ prev, CLOSE = `pgclose`, next ›). Tapping outside closes (`closePages`). In `.pg`,
+  sticky tab strip and footer (‹ prev, CLOSE = `pgclose`, next ›). Tapping outside closes (`closePages`); since v0.41 a tap outside closes every overlay except the title and death screens (one listener over all `.ov`). In `.pg`,
   `fitInv` zooms the `.inv` content to fit instead of the box. `goPage(k,d)`, `flipPage(d)`, `pageOf()`. Swipes start anywhere in an open page
   except `.bag/.doll/.slot/.it`/inputs. The hotbar's last slot (`k:'pk'`) opens the pack.
 - First-time hint `#hint` (`body.hint`) until `HINT.walk` reaches 3 tiles, then `SET.hinted=1`.
