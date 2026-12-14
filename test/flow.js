@@ -23,7 +23,7 @@ let fails=0;const ok=(c,msg)=>{console.log((c?'PASS ':'FAIL ')+msg);if(!c)fails+
   ok(s[0]===t[0]&&s[1]===t[1],'standing still freezes the world');
   // turning is free
   s=await pg.evaluate('[WT,G.P.a]');await pg.keyboard.down('ArrowRight');await pg.waitForTimeout(500);await pg.keyboard.up('ArrowRight');
-  t=await pg.evaluate('[WT,G.P.a]');ok(t[0]===s[0]&&Math.abs(t[1]-s[1])>.2,'turning costs no time ('+(t[0]-s[0])+' ms, '+(t[1]-s[1]).toFixed(2)+' rad)');
+  t=await pg.evaluate('[WT,G.P.a]');ok(t[0]===s[0]&&Math.abs(t[1]-s[1])>.05,'turning costs no time ('+(t[0]-s[0])+' ms, '+(t[1]-s[1]).toFixed(2)+' rad)');
   await pg.keyboard.down('d');await pg.waitForTimeout(300);await pg.keyboard.up('d');
   ok(await pg.evaluate('[WT,G.P.a]').then(q=>q[0]===t[0]&&q[1]>t[1]+.1),'D turns (no strafing)');
   // the left stick strafes by default (Options can make it turn); the right stick turns and looks
@@ -56,8 +56,19 @@ let fails=0;const ok=(c,msg)=>{console.log((c?'PASS ':'FAIL ')+msg);if(!c)fails+
   ok(await pg.evaluate('_m.wind>0&&G.P.hp===999'),'standing still, the blow never lands');
   // sneak: refused while hunted; attacking from sneak reveals you; dodge and block are halved
   ok(await pg.evaluate('(toggleSneak(),!G.P.sneak)'),'cannot sneak while a monster is hunting you');
+  // the spell book: one hotbar slot; it won't open, and spells won't swap, while something hunts you
+  const bk=await pg.evaluate(`(()=>{H.sk.arcane.lv=Math.max(H.sk.arcane.lv,30);H.ready='missile';const sl=hotbarSlots().map(x=>x.k),i=sl.indexOf('sb');
+    hotbarUse(i);const open=$('castov').classList.contains('show');const other=SPELLS.find(S=>S.id!=='missile'&&sk(S.s)>=S.req);
+    if(other){const b=document.createElement('button');b.dataset.cmd='readysp';b.dataset.sp=other.id;document.body.appendChild(b);b.click();b.remove()}
+    return{n:sl.filter(k=>k==='sb').length,sp:sl.filter(k=>k==='sp').length,open,ready:H.ready}})()`);
+  ok(bk.n===1&&bk.sp===0,'the hotbar has one spell-book slot');
+  ok(!bk.open&&bk.ready==='missile','mid-fight the spell book stays shut and the readied spell stays');
   const sn=await pg.evaluate(`(()=>{const P=G.P,m=_m;m.awake=false;const d0=dodgeCh();toggleSneak();const on=P.sneak,d1=dodgeCh();atkReady=0;ACT.atk();return{on,d0,d1,after:P.sneak}})()`);
   ok(sn.on&&!sn.after,'attacking from sneak gives you away');
+  const bk2o=await pg.evaluate(`(()=>{G.mons=[];hud();hotbarUse(hotbarSlots().findIndex(x=>x.k==='sb'));return $('castov').classList.contains('show')})()`);
+  await pg.waitForTimeout(500);const sp2=await pg.evaluate(`([...document.querySelectorAll('#castbox [data-cmd=readysp]')].find(b=>!b.disabled)||{}).dataset?.sp`);
+  if(sp2)await pg.click(`#castbox [data-cmd=readysp][data-sp=${sp2}]`);await pg.waitForTimeout(400);
+  ok(bk2o&&!!sp2&&await pg.evaluate(`H.ready==='${sp2}'&&!$('castov').classList.contains('show')`),'out of combat the spell slot opens the book and READY swaps the spell');
   ok(sn.d0===0||Math.abs(sn.d1-sn.d0/2)<1e-9,'dodge is halved while sneaking ('+sn.d0.toFixed(3)+' -> '+sn.d1.toFixed(3)+')');
   // no vertical look
   await pg.mouse.move(400,300);await pg.mouse.down();await pg.mouse.move(400,120,{steps:6});await pg.mouse.up();

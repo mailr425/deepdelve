@@ -190,25 +190,25 @@ body.imm:not(.touch) #tut{top:calc(44px*var(--u,1))}
 #introdots{display:flex;gap:8px;justify-content:center;margin:4px 0 10px}#introdots i{width:8px;height:8px;background:#2a2050}#introdots i.on{background:#c8b0ff}
 #introbtns{display:flex;gap:8px}#introbtns button{flex:1;min-height:52px}
 .rstick{display:none}
-body.imm.touch .acts>.rstick{display:block;position:absolute;right:-6px;bottom:calc(100% + 6px);width:124px;height:124px}
+body.imm.touch .acts>.rstick{display:block;position:absolute;right:4px;bottom:6px;width:124px;height:124px}
 body.imm.touch .rstick::before{width:104px;height:104px;margin:-52px 0 0 -52px}
 #rknob{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:#4a3e5a;border:3px solid #8a7aa8;box-shadow:0 3px 0 #2a1e14;pointer-events:none}
-body.imm.touch.landscape .acts>.rstick{width:104px;height:104px;bottom:calc(100% + 2px)}
+body.imm.touch.landscape .acts>.rstick{width:110px;height:110px;right:6px;bottom:4px}
 body.imm.touch.landscape .rstick::before{width:96px;height:96px;margin:-48px 0 0 -48px}
 body.imm.touch.landscape.mini #mini{width:calc(92px*var(--u,1));height:calc(92px*var(--u,1))}
 body.imm.touch.landscape.mini #tinfo{top:calc(110px*var(--u,1) + env(safe-area-inset-top))}
-/* portrait phones: the HUD sits left of the right stick; the hotbar wraps, and the weapon/spell boxes (the same as ATTACK and the round cast button) hide */
-body.imm.touch:not(.landscape) #ihud{right:calc(138px + env(safe-area-inset-right))}
+/* portrait phones: the HUD sits left of the ATTACK/USE buttons; the hotbar wraps, and the weapon/spell boxes (the same as ATTACK and the round cast button) hide */
+body.imm.touch:not(.landscape) #ihud{right:calc(150px + env(safe-area-inset-right))}
 body.imm.touch:not(.landscape) #iwpn,body.imm.touch:not(.landscape) #ispell{display:none}
-body.imm.touch:not(.landscape) #hotbar{flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 150px)}
-body.imm.touch:not(.landscape) #ibars .bar{width:calc((100vw - 200px) / 2)}
-body.imm.touch:not(.landscape) #ixp{width:calc(100vw - 170px)}
-body.imm.touch:not(.landscape) #ipp{width:calc((100vw - 200px) / 2)}
-body.imm.touch .acts{display:block;position:relative;width:164px;height:140px;max-width:none;flex:none}
+body.imm.touch:not(.landscape) #hotbar{flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 162px)}
+body.imm.touch:not(.landscape) #ibars .bar{width:calc((100vw - 212px) / 2)}
+body.imm.touch:not(.landscape) #ixp{width:calc(100vw - 182px)}
+body.imm.touch:not(.landscape) #ipp{width:calc((100vw - 212px) / 2)}
+body.imm.touch .acts{display:block;position:relative;width:136px;height:136px;max-width:none;flex:none}
 body.imm.touch .acts>button{display:none}
 body.imm.touch .acts>[data-a=atk],body.imm.touch .acts>[data-a=sec]{display:flex;position:absolute;border-radius:50%;gap:2px;font-size:9px;border-width:3px}
-body.imm.touch .acts>[data-a=atk]{right:0;bottom:4px;width:96px;height:96px;font-size:11px}
-body.imm.touch .acts>[data-a=sec]{left:0;top:0;width:68px;height:68px}
+body.imm.touch .acts>[data-a=atk]{right:2px;bottom:calc(100% + 4px);width:88px;height:88px;font-size:11px}
+body.imm.touch .acts>[data-a=sec]{right:72px;bottom:calc(100% + 64px);width:64px;height:64px}
 body.imm.touch .acts>[data-a=sec].use{background:#5a4618;box-shadow:inset 2px 2px 0 #a8863a,inset -2px -2px 0 #2a1e08;color:#ffe9a8}
 body.imm.touch .acts>button img{transform:scale(.8)}
 body.imm.touch .acts .badge{top:6px;right:auto;left:50%;transform:translateX(-50%)}
@@ -246,7 +246,8 @@ body.hint #hint{display:block}body.hint.hinton #hint{opacity:1}
 #hint .hc{left:50%;top:62%;transform:translateX(-50%);white-space:nowrap}
 body.touch #hint .hc,body:not(.touch) #hint .hl,body:not(.touch) #hint .hr{display:none}
 body.landscape #hint .hl{top:34%}body.landscape #hint .hr{top:34%;right:calc(160px + env(safe-area-inset-right))}
-body.imm.touch.landscape .stick{width:140px;height:130px}body.imm.touch.landscape .acts{height:130px}
+body.imm.touch.landscape .stick{width:140px;height:130px}body.imm.touch.landscape .acts{height:120px}
+body.imm.touch.landscape .acts>[data-a=atk]{width:84px;height:84px}body.imm.touch.landscape .acts>[data-a=sec]{right:92px;bottom:calc(100% + 14px);width:60px;height:60px}
 body.imm.touch.landscape #ihud{bottom:calc(8px + env(safe-area-inset-bottom));transform:scale(var(--hz,1));transform-origin:50% 100%}
 #ibars{display:flex;align-items:center;gap:calc(6px*var(--u,1));position:relative}
 #ipp{position:absolute;right:0;bottom:calc(100% + 4px*var(--u,1));width:calc(150px*var(--u,1));text-align:center;font-size:calc(10px*var(--u,1));color:#b8f080;text-shadow:1px 1px 0 #000}
@@ -260,6 +261,7 @@ body.imm.touch.landscape #ihud{bottom:calc(8px + env(safe-area-inset-bottom));tr
 #hotbar .hs,.hand .hb{width:calc(44px*var(--u,1));height:calc(44px*var(--u,1));min-height:0;background:rgba(18,12,8,.74);border:calc(2px*var(--u,1)) solid #000;box-shadow:inset 2px 2px 0 rgba(255,255,255,.1),inset -2px -2px 0 rgba(0,0,0,.4);position:relative;padding:0}
 #hotbar .hs.sel{border-color:#ffd36a;box-shadow:0 0 0 2px #ffd36a}
 #hotbar .hs.pk{background:rgba(60,44,24,.85);border-color:#8a6c48}#hotbar .hs.pk .n{color:#ffd36a}
+#hotbar .hs.sb{border-color:#6a5aa8}#hotbar .hs.lock{opacity:.5;filter:grayscale(.7)}
 #hotbar .hs.on{background:rgba(26,42,72,.9);border-color:#4a6aa8;box-shadow:0 0 0 2px #9cc4f0}
 #hotbar .hs img,.hand img{width:calc(32px*var(--u,1));height:calc(32px*var(--u,1));image-rendering:pixelated}
 #hotbar .hs .n,.hand .n{position:absolute;right:calc(2px*var(--u,1));bottom:calc(1px*var(--u,1));color:#fff;font-size:calc(10px*var(--u,1));text-shadow:1px 1px 0 #000}
@@ -346,7 +348,7 @@ body.imm #lockhint.on{display:block;position:absolute;left:50%;top:58%;transform
 <div class="ov" id="mapov"><div class="box panel"><h2>MAP</h2><canvas id="bigmap"></canvas><p class="dim">Tap the map to close</p></div></div>
 
 <script>
-const VERSION='0.45'; // bump with each CHANGELOG.md entry
+const VERSION='0.46'; // bump with each CHANGELOG.md entry
 "use strict";
 const $=id=>document.getElementById(id);
 const MW=33,MH=33;
@@ -1585,7 +1587,7 @@ function hud(){
   updateMusic();
 }
 // Immersive HUD: bars, level, XP, gold/floor and the hotbar (rebuilt only when its contents change).
-function hotbarSlots(){const sl=[{k:'pot'}];if(!G||!G.camp)sl.push({k:'sn'});if(!G||!G.camp)for(const S of SPELLS)if(sk(S.s)>=S.req)sl.push({k:'sp',S});return sl.slice(0,8).concat({k:'pk'})} // the pack (all menu pages) is always last
+function hotbarSlots(){const sl=[{k:'pot'}];if(!G||!G.camp)sl.push({k:'sn'});if((!G||!G.camp)&&SPELLS.some(S=>sk(S.s)>=S.req))sl.push({k:'sb'});return sl.concat({k:'pk'})} // the pack (all menu pages) is always last
 let hbSig='';
 function immHud(){
   const P=G.P,mh=maxHP(),mm=maxMP();
@@ -1595,7 +1597,7 @@ function immHud(){
   const loc=G.camp?'CAMP':G.tut?'THRESHOLD':'FLOOR '+G.depth,mini=document.body.classList.contains('mini');$('mloc').textContent=loc;
   $('ipp').textContent=H.pp?`PERK POINT${H.pp>1?'S':''}: ${H.pp}`:'';
   $('tinfo').innerHTML=[mini?'':loc,P.sneak?'<span class="info">SNEAKING</span>':''].filter(Boolean).join('<br>');
-  const sl=hotbarSlots(),sig=JSON.stringify([gearIcon(H.weapon),H.weapon.ammo,H.potions,H.ready,P.mp,!!P.sneak,H.pp,sl.map(x=>x.S?x.S.id:x.k)]);
+  const sl=hotbarSlots(),sig=JSON.stringify([gearIcon(H.weapon),H.weapon.ammo,H.potions,H.ready,P.mp,!!P.sneak,H.pp,sl.map(x=>x.k),G.camp?0:hunted()]);
   if(sig===hbSig)return;hbSig=sig;
   const rs=SPELLS.find(x=>x.id===H.ready&&sk(x.s)>=x.req),wa=H.weapon.maxAmmo?(H.weapon.ammo??H.weapon.maxAmmo):'';
   $('iwpn').innerHTML=`<button class="hb" data-cmd="hand" data-h="w"><img src="${gearIcon(H.weapon)}"><span class="n">${wa}</span></button><div class="cap">${gname(H.weapon)}</div>`;
@@ -1605,13 +1607,16 @@ function immHud(){
     if(x.k==='pot'){img=ICON.pot.u;n=H.potions}
     else if(x.k==='sn'){img=ICON.eye.u;if(P.sneak)cls='on'}
     else if(x.k==='pk'){img=ICON.bag.u;n=H.pp?'+'+H.pp:'';cls='pk'}
-    else{img=ICON['sp_'+x.S.s].u;n=spellCost(x.S);if(H.ready===x.S.id)cls='sel';if(P.mp<spellCost(x.S))cls+=' dim'}
+    else{img=rs?ICON['sp_'+rs.s].u:ICON.cast.u;n=rs?spellCost(rs):'';cls='sb';if(rs&&P.mp<spellCost(rs))cls+=' dim';if(!G.camp&&hunted())cls+=' lock'}
     return`<button class="hs ${cls}" data-cmd="hb" data-i="${i}"><span class="k">${x.k==='pk'?'I':i+1}</span><img src="${img}"><span class="n">${n}</span></button>`}).join('');fitHud()}
 function hotbarUse(i){const x=hotbarSlots()[i];if(!x||!G||!playing())return;audio();
   if(x.k==='pot')ACT.pot();
   else if(x.k==='sn')ACT.sneak();
   else if(x.k==='pk')goPage('inv');
-  else if(x.k==='sp'){if(H.ready===x.S.id)ACT.cast();else{H.ready=x.S.id;log(`${x.S.n} readied. Right-click or R to cast.`,'info');hud()}}}
+  else if(x.k==='sb')openBook()}
+// The spell book: pick the spell to ready. Not while something is hunting you (spells can't be swapped mid-fight).
+function bookLocked(){return !!G&&!G.camp&&hunted()}
+function openBook(){if(bookLocked()){log('No time to turn pages! You can\'t change spells in the middle of a fight.','bad');return}openCast()}
 // Compass strip (Skyrim-style): cardinal points scroll with your view; stairs and an awake guardian are marked.
 let cmpA=null;
 let CMPW=0; // compass canvas width in UI units, measured once per layout change
@@ -1874,11 +1879,11 @@ function drawAvatar(c){if(!c)return;const g=c.getContext('2d'),R=(x,y,w,h,col)=>
   const icon=(it,x,y,s)=>{const t=gearIconTex(it).tex,cv=document.createElement('canvas');cv.width=t.w;cv.height=t.h;const cg=cv.getContext('2d'),id=cg.createImageData(t.w,t.h);new Uint32Array(id.data.buffer).set(t.d);cg.putImageData(id,0,0);g.drawImage(cv,x,y,s,s)};
   icon(H.weapon,X+12,20,14);if(H.shield)icon(H.shield,X-9,24,13)}
 function openCast(){
-  const P=G.P;let h=`<h2>SPELLS</h2><p class="dim">Mana ${P.mp}/${maxMP()}. Casting a spell here also readies it: tap CAST to cast it again, or hold CAST to come back here.</p>`;
+  const P=G.P;let h=`<h2>SPELLS</h2><p class="dim">Mana ${P.mp}/${maxMP()}. Ready a spell here, then cast it with the CAST button or the spell box (R or right-click on a PC). You can't change spells in the middle of a fight.</p>`;const lk=bookLocked();if(lk)h+=`<p class="bad">Something is hunting you: no time to change spells now.</p>`;
   for(const [sc,label] of [['holy','HOLY'],['nature','NATURE'],['arcane','ARCANE']]){
     h+=`<h3 style="color:${SCHOOLC[sc]}">${label} ${sk(sc)}</h3>`;
     for(const S of SPELLS.filter(x=>x.s===sc)){const known=sk(sc)>=S.req,c=spellCost(S);
-      h+=`<div class="line"><span class="t" style="${known?'':'opacity:.45'}"><span style="color:${S.c}">${S.n}</span><br><small>${known?S.d:`Learn at ${SKILLS[sc]} ${S.req}`}</small></span>${known?`<button data-cmd="castsp" data-sp="${S.id}" ${P.mp<c?'disabled':''}>CAST<span class="info">${c} MP</span></button>`:''}</div>`}}
+      h+=`<div class="line"><span class="t" style="${known?'':'opacity:.45'}"><span style="color:${S.c}">${S.n}</span><br><small>${known?S.d:`Learn at ${SKILLS[sc]} ${S.req}`}</small></span>${known?`${H.ready===S.id?`<span class="good">READIED<br><span class="info">${c} MP</span></span>`:`<button data-cmd="readysp" data-sp="${S.id}" ${lk?'disabled':''}>READY<span class="info">${c} MP</span></button>`}`:''}</div>`}}
   h+=`<button class="wide gold" data-cmd="close">CLOSE</button>`;
   $('castbox').innerHTML=h;if(!$('castov').classList.contains('show'))show('castov');else addStrip();
 }
@@ -2241,7 +2246,7 @@ document.addEventListener('click',e=>{
   if(c==='tocamp'){returnToCamp();return}
   if(c==='logjump'){const L=$('log');L.scrollTop=L.scrollHeight;return}
   if(c==='hb'){hotbarUse(+b.dataset.i);return}
-  if(c==='hand'){if(!G||!playing())return;if(b.dataset.h==='s'){if(SPELLS.some(x=>x.id===H.ready))ACT.cast();else openCast()}else ACT.atk();return} // weapon box strikes, spell box casts
+  if(c==='hand'){if(!G||!playing())return;if(b.dataset.h==='s'){if(SPELLS.some(x=>x.id===H.ready))ACT.cast();else openBook()}else ACT.atk();return} // weapon box strikes, spell box casts
   if(c==='menu'){openMenu('main');return}
   if(c==='mtab'){if(b.dataset.t==='saves')Object.assign(SV,{mode:'list',code:'',msg:'',arm:false});openMenu(b.dataset.t);return}
   if(c==='sv'){saveCmd(b.dataset.op,+b.dataset.s);return}
@@ -2267,6 +2272,7 @@ document.addEventListener('click',e=>{
   if(c==='char'){openChar();return}
   if(c==='skopen'){const k=b.dataset.k;charOpen[k]=!charOpen[k];openChar();return}
   if(c==='perk'){const id=b.dataset.p;if(H.pp>0&&!has(id)){H.pp--;H.perks.push(id);SFX.level();if(G){log(`Perk learned: ${perkInfo(id.split('_')[0],[25,50,75,100].indexOf(+id.split('_')[1])).n}.`,'gold');hud()}}save();openChar();return}
+  if(c==='readysp'){if(bookLocked())return;const S=SPELLS.find(x=>x.id===b.dataset.sp);H.ready=S.id;log(`${S.n} readied.`,'info');closePages();hud();return}
   if(c==='castsp'){cast(b.dataset.sp);if($('castov').classList.contains('show'))openCast();return}
   if(c==='train'){const k=b.dataset.k,cost=trainCost(k);if(H.bank>=cost&&sk(k)<TRAIN_CAP){H.bank-=cost;H.sk[k].lv++;H.sk[k].xp=0;SFX.coin()}save();campNote(`Hald drills you. ${SKILLS[k]} is now ${sk(k)}.`);return}
   if(c==='fl'){campFloor=clamp(campFloor+(+b.dataset.d),1,H.waypoint);openGate();return}
@@ -2416,13 +2422,13 @@ function finishTutorial(){const g=G.P.gold;H.bank+=g;H.story.tut=1;tutHide();SFX
 const overlayOpen=()=>document.querySelector('.ov.show');
 const playing=()=>G&&!G.dead&&!overlayOpen();
 const ACT={fwd:()=>tryMove(0),back:()=>tryMove(2),sl:()=>tryMove(3),sr:()=>tryMove(1),tl:()=>turn(-1),tr:()=>turn(1),
-  atk:()=>rtAttack(),use:useAction,pot:quaff,bag:()=>{invTab='inv';openBag()},map:openMap,cast:()=>{const r=SPELLS.find(x=>x.id===H.ready);if(r&&sk(r.s)>=r.req)cast(r.id);else openCast()},pick:openCast,char:openChar,sec:()=>{if(useMode()[2]!=='wait')useAction();else ACT.cast()},sneak:toggleSneak,log:openLog};
+  atk:()=>rtAttack(),use:useAction,pot:quaff,bag:()=>{invTab='inv';openBag()},map:openMap,cast:()=>{const r=SPELLS.find(x=>x.id===H.ready);if(r&&sk(r.s)>=r.req)cast(r.id);else openBook()},pick:openBook,char:openChar,sec:()=>{if(useMode()[2]!=='wait')useAction();else ACT.cast()},sneak:toggleSneak,log:openLog};
 const REPEAT={fwd:210,back:210,sl:210,sr:210,tl:280,tr:280,atk:110};
 document.querySelectorAll('[data-a]').forEach(b=>{
   const a=b.dataset.a;let rt=null,rv=null;
   const stop=()=>{clearTimeout(rt);clearInterval(rv);rt=rv=null;b.classList.remove('on')};
   if(a==='cast'||a==='sec'){let lp=null,fired=false;
-    b.addEventListener('pointerdown',e=>{e.preventDefault();audio();b.classList.add('on');fired=false;if(!playing())return;lp=setTimeout(()=>{fired=true;lp=null;b.classList.remove('on');openCast()},420)});
+    b.addEventListener('pointerdown',e=>{e.preventDefault();audio();b.classList.add('on');fired=false;if(!playing())return;lp=setTimeout(()=>{fired=true;lp=null;b.classList.remove('on');openBook()},420)});
     b.addEventListener('pointerup',()=>{b.classList.remove('on');if(lp){clearTimeout(lp);lp=null;if(!fired&&playing())ACT[a]()}});
     ['pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>{if(lp){clearTimeout(lp);lp=null}b.classList.remove('on')}));
     b.addEventListener('contextmenu',e=>e.preventDefault());return}
@@ -2452,8 +2458,8 @@ const isTouch=()=>document.body.classList.contains('touch');
 // On PCs the cursor only exists in menus: any click or key while playing captures the mouse again.
 function tryLock(){if(isTouch()||!G||!playing()||locked()||!VIEWEL.requestPointerLock)return;try{const r=VIEWEL.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(err){}}
 VIEWEL.addEventListener('contextmenu',e=>e.preventDefault());
-VIEWEL.addEventListener('wheel',e=>{if(!locked()||!playing())return;e.preventDefault();const sp=hotbarSlots().filter(x=>x.k==='sp');if(!sp.length)return;
-  let i=sp.findIndex(x=>x.S.id===H.ready);i=(i+(e.deltaY>0?1:-1)+sp.length)%sp.length;H.ready=sp[i].S.id;hud()},{passive:false});
+VIEWEL.addEventListener('wheel',e=>{if(!locked()||!playing())return;e.preventDefault();const sp=SPELLS.filter(S=>sk(S.s)>=S.req);if(!sp.length||G.camp)return;if(bookLocked()){log('You can\'t change spells in the middle of a fight.','bad');return}
+  let i=sp.findIndex(x=>x.id===H.ready);i=(i+(e.deltaY>0?1:-1)+sp.length)%sp.length;H.ready=sp[i].id;log(`${sp[i].n} readied.`,'info');hud()},{passive:false});
 document.addEventListener('pointerlockchange',()=>{const l=locked();if(wasLocked&&!l&&G&&playing())openMenu('main');wasLocked=l});
 // virtual stick
 function padStick(st,kn,xk,yk){let pid=null,cx=0,cy=0;const R=46;
@@ -2728,10 +2734,10 @@ function openMenu(tab){
   }else if(tab==='controls'){
     h=`<h2>CONTROLS</h2>`+optRow('Time','Flow: the world moves only while you move or act; stand still and it freezes. Real-time: the world runs on its own clock.',cyc('mode',SET.mode==='rt'?'REAL-TIME':'FLOW'))+optRow('Left stick','Strafe: pushing the left stick sideways steps left and right. Turn: it turns you instead (the right stick or dragging the view also turns).',cyc('lstick',SET.lstick==='turn'?'TURN':'STRAFE'))+optRow('Look spring','On: looking up or down resists more the further you tilt, and the view eases back to level when you let go. Off: the view stays where you leave it.',cyc('lspring',SET.lspring?'ON':'OFF'))+optRow('Turn sensitivity','Mouse, touch drag and controller turn speed.',slider('look',25,300))+`<div class="keys">
       <b>W / S</b><span>Walk forward and back</span><b>A / D</b><span>Turn (strafe in real-time)</span><b>MOUSE</b><span>Turn (the cursor only appears in menus)</span><b>ARROWS</b><span>Walk and turn</span>
-      <b>LEFT CLICK / SPACE</b><span>Attack (hold to keep swinging)</span><b>RIGHT CLICK / R</b><span>Cast readied spell</span><b>1-9 / WHEEL</b><span>Hotbar: 1 drinks a potion, 2 sneaks, 3+ ready a spell (press again to cast)</span><b>E</b><span>Use: open doors, talk, craft, take stairs (also F, ENTER)</span>
+      <b>LEFT CLICK / SPACE</b><span>Attack (hold to keep swinging)</span><b>RIGHT CLICK / R</b><span>Cast readied spell</span><b>1-9 / WHEEL</b><span>Hotbar: 1 drinks a potion, 2 sneaks, 3 opens the spell book (wheel cycles spells; not mid-fight)</span><b>E</b><span>Use: open doors, talk, craft, take stairs (also F, ENTER)</span>
       <b>R</b><span>Cast readied spell</span><b>X</b><span>Sneak</span><b>C</b><span>Pick up</span><b>H</b><span>Drink potion</span>
       <b>I / K / M / L</b><span>Pack, hero, map and log pages (press again to close)</span><b>Q / E</b><span>Previous / next page while the menu is open</span><b>TAB</b><span>Corner minimap on/off</span><b>ESC / P</b><span>This menu</span></div>
-      <p class="dim" style="font-size:18px;text-align:left">Touch: the left stick walks and strafes (or turns, see Left stick above); the right stick above the buttons turns and looks up and down, and so does dragging the view; tap the view or ATTACK to strike. The small button is USE when a door, person or stairs is in front of you, and CAST otherwise (hold it for your spells). The pack button at the end of the hotbar opens the menu: swipe left or right through its pages.${SET.mode!=='rt'?' Flow: stand still and time stops. Each swing lets a moment pass (quick weapons, a short one). Sneaking halves your speed, so the world gets twice the time per step.':''}</p>`;
+      <p class="dim" style="font-size:18px;text-align:left">Touch: the left stick walks and strafes (or turns, see Left stick above); the right stick under the buttons turns and looks up and down, and so does dragging the view; tap the view or ATTACK to strike. The smaller button is USE when a door, person or stairs is in front of you, and CAST otherwise (hold it for your spells). The pack button at the end of the hotbar opens the menu: swipe left or right through its pages.${SET.mode!=='rt'?' Flow: stand still and time stops. Each swing lets a moment pass (quick weapons, a short one). Sneaking halves your speed, so the world gets twice the time per step.':''}</p>`;
   }
   else if(tab==='saves')h=savesHTML();
   if(tab==='controls')h+=`<h3>CONTROLLER</h3><div class="keys">

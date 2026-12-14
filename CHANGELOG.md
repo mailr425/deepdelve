@@ -17,6 +17,12 @@ code is the first commit (`c54559b`). From v0.17 on, every build is a commit, so
 
 ## Builds in the repo
 
+### v0.46: Right stick at the bottom, one spell-book slot (Dec 14)
+- **On phones the right stick and the ATTACK/USE buttons swapped places.** The right stick now sits in the bottom-right corner, level with the left stick, and ATTACK and USE (or CAST) sit above it. In landscape the two buttons sit side by side so they stay clear of the minimap.
+- **The hotbar has one spell slot, the spell book.** It shows the readied spell. Tapping it (or pressing 3) opens the book, where READY picks the spell you'll cast with the CAST button, the spell box, R or right-click. The book no longer casts spells itself.
+- **Spells can't be swapped in the middle of a fight.** While something is hunting you, the book won't open ("No time to turn pages!"), its READY buttons are greyed out if you reach it from the menu pages, the mouse wheel won't cycle spells, and the spell slot shows greyed out.
+- *Why:* the user's call. With both sticks at the bottom your thumbs rest the same way on each side. Swapping spells mid-fight made spells too easy to juggle, and one slot keeps the hotbar short.
+
 ### v0.45: Trunelro's welcome and the Threshold (Dec 14)
 - **New heroes no longer start in camp.** A new hero now goes through three steps:
   - **The intro:** five illustrated cards in which Trunelro the Great Wizard tells the story of Serdoniia, the Mana and the never-ending Labyrinth. You can tap through them or skip them.
@@ -253,6 +259,7 @@ code is the first commit (`c54559b`). From v0.17 on, every build is a commit, so
 ## Lessons learned
 
 ### Process
+- **A test that counts how far something moved in wall-clock time is flaky in headless Chrome.** "Turning costs no time" asked for a 0.2 rad turn in half a second and sometimes got 0.1 when the machine was busy. Check the rule (no world time passed), with a loose threshold on the amount.
 - **Names clash in a single file.** The intro's state was first called `IN`, which is already the input object: the whole script failed to load. Search for a short name before adding it.
 - **Run tests from the scratchpad.** v0.42 committed two screenshots because a test ran from the repo folder and wrote them there.
 - **Redraw when a card covers the view.** The renderer only redraws when something changes, so a HUD element that appears or moves (like Trunelro's card) must set `dirty=true`, or the old frame stays on screen.
