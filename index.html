@@ -302,7 +302,7 @@ body.imm #lockhint.on{display:block;position:absolute;left:50%;top:58%;transform
 <div class="ov" id="mapov"><div class="box panel"><h2>MAP</h2><canvas id="bigmap"></canvas><p class="dim">Tap the map to close</p></div></div>
 
 <script>
-const VERSION='0.38'; // bump with each CHANGELOG.md entry
+const VERSION='0.39'; // bump with each CHANGELOG.md entry
 "use strict";
 const $=id=>document.getElementById(id);
 const MW=33,MH=33;
@@ -1128,7 +1128,7 @@ const RES=[['retro','RETRO',120],['classic','CLASSIC',160],['sharp','SHARP',240]
 const RES_CAP=640*1000;   // max rendered pixels per frame (keeps big/4K screens smooth)
 const UIS=[[0,'AUTO'],[1,'100%'],[1.5,'150%'],[2,'200%']];
 const LAYOUTS=[['auto','AUTO'],['tall','PORTRAIT'],['wide','WIDE']];
-const SET={mode:'flow',mini:1,res:matchMedia('(pointer:coarse)').matches?'hd':'native',fsStart:1,hud:'imm',fov:.74,look:1,bright:1,ui:0,layout:'auto',flash:1,shake:1,master:.9,music:.7,sfx:.8};
+const SET={mode:'flow',mini:1,res:matchMedia('(pointer:coarse)').matches?'hd':'native',fsStart:1,hud:'imm',fov:.74,look:1,bright:1,ui:0,layout:'auto',flash:1,shake:1,lspring:0,master:.9,music:.7,sfx:.8};
 try{Object.assign(SET,JSON.parse(localStorage.getItem(SET_KEY)||'{}'))}catch(e){}
 if(SET.mode!=='rt')SET.mode='flow'; // v0.36: the grid turn-based mode became flow
 delete SET.pad;delete SET.invy;
@@ -2360,10 +2360,11 @@ function rtUpdate(dt,now){
   {let lr=P.lr||0;const pd=IN.pitch;IN.pitch=0;
    if(pd){lr+=pd;LOOK.v=0;LOOK.t=now}
    const held=(drag&&!drag.mouse)||now-LOOK.t<LOOKREST,tgt=IN.gp*PITCH_MAX*1.6;
-   if(IN.gp){[lr,LOOK.v]=spring(lr-tgt,LOOK.v,LOOKW*1.4,dt);lr+=tgt}
+   if(!SET.lspring){lr=clamp(lr+IN.gp*1.4*dt,-PITCH_MAX,PITCH_MAX);LOOK.v=0}
+   else if(IN.gp){[lr,LOOK.v]=spring(lr-tgt,LOOK.v,LOOKW*1.4,dt);lr+=tgt}
    else if(!held&&Math.abs(lr)+Math.abs(LOOK.v)>1e-4){[lr,LOOK.v]=spring(lr,LOOK.v,LOOKW,dt)}
    else if(!held){lr=0;LOOK.v=0}
-   lr=clamp(lr,-PITCH_MAX*2.5,PITCH_MAX*2.5);P.lr=lr;const np=PITCH_MAX*Math.tanh(lr/PITCH_MAX);if(np!==P.pitch){P.pitch=np;dirty=true}}
+   lr=clamp(lr,-PITCH_MAX*2.5,PITCH_MAX*2.5);P.lr=lr;const np=SET.lspring?PITCH_MAX*Math.tanh(lr/PITCH_MAX):lr;if(np!==P.pitch){P.pitch=np;dirty=true}}
   let f=(K('w')||K('arrowup'))-(K('s')||K('arrowdown'))-IN.sy-IN.gy,sd=fl?0:K('d')-K('a')+IN.sx+IN.gx;
   const len=Math.hypot(f,sd);if(len>1){f/=len;sd/=len}
   const moving=len>.05;if(!moving)needRelease=false;
@@ -2466,8 +2467,10 @@ function lookTarget(){const P=G.P,um=useMode();if(um[2]==='wait')return null;
   else if(um[2]==='sealed'){name='Sealed Stairs';sub='Slay the floor guardian to break the seal'}
   if(sub.length>52)sub=sub.slice(0,50).replace(/\s+\S*$/,'')+'…';
   return{name,sub,act:um[1],mode:um[2]}}
+let XHOFF=false;
 function drawLookInfo(now){
   const u=UIU,t=lookTarget();
+  if(!!t!==XHOFF){XHOFF=!!t;$('xhair').style.visibility=t?'hidden':''}
   ctx.textAlign='center';
   if(t){const key=padLoopOn?'B':matchMedia('(pointer:coarse)').matches?'':'E',yy=Math.round(VH*.66);
     const act=(key?`[${key}] `:'')+t.act,f1=Math.round(20*u),f2=Math.round(18*u);
@@ -2537,7 +2540,7 @@ function openMenu(tab){
       +(document.fullscreenEnabled?optRow('Start in fullscreen','Goes fullscreen on your first click, tap or key press.',cyc('fsStart',SET.fsStart?'ON':'OFF')):'')
       +(document.fullscreenEnabled?optRow('Fullscreen','In Chrome/Edge, tap ESC for the menu and hold ESC to leave fullscreen. F11 also works.',`<button data-cmd="fs">${document.fullscreenElement?'ON':'OFF'}</button>`):'');
   }else if(tab==='controls'){
-    h=`<h2>CONTROLS</h2>`+optRow('Time','Flow: the world moves only while you move or act; stand still and it freezes. Real-time: the world runs on its own clock.',cyc('mode',SET.mode==='rt'?'REAL-TIME':'FLOW'))+optRow('Turn sensitivity','Mouse, touch drag and controller turn speed.',slider('look',25,300))+`<div class="keys">
+    h=`<h2>CONTROLS</h2>`+optRow('Time','Flow: the world moves only while you move or act; stand still and it freezes. Real-time: the world runs on its own clock.',cyc('mode',SET.mode==='rt'?'REAL-TIME':'FLOW'))+optRow('Look spring','On: looking up or down resists more the further you tilt, and the view eases back to level when you let go. Off: the view stays where you leave it.',cyc('lspring',SET.lspring?'ON':'OFF'))+optRow('Turn sensitivity','Mouse, touch drag and controller turn speed.',slider('look',25,300))+`<div class="keys">
       <b>W / S</b><span>Walk forward and back</span><b>A / D</b><span>Turn (strafe in real-time)</span><b>MOUSE</b><span>Turn (the cursor only appears in menus)</span><b>ARROWS</b><span>Walk and turn</span>
       <b>LEFT CLICK / SPACE</b><span>Attack (hold to keep swinging)</span><b>RIGHT CLICK / R</b><span>Cast readied spell</span><b>1-9 / WHEEL</b><span>Hotbar: 1 drinks a potion, 2 sneaks, 3+ ready a spell (press again to cast)</span><b>E</b><span>Use: open doors, talk, craft, take stairs (also F, ENTER)</span>
       <b>R</b><span>Cast readied spell</span><b>X</b><span>Sneak</span><b>C</b><span>Pick up</span><b>H</b><span>Drink potion</span>
@@ -2629,6 +2632,7 @@ function cycleSet(k){
   else if(k==='layout')SET.layout=nxt(LAYOUTS,SET.layout);
   else if(k==='flash')SET.flash=SET.flash?0:1;
   else if(k==='shake')SET.shake=SET.shake?0:1;
+  else if(k==='lspring'){SET.lspring=SET.lspring?0:1;if(G&&G.P&&!SET.lspring)G.P.lr=clamp(G.P.pitch||0,-PITCH_MAX,PITCH_MAX)}
   else if(k==='mini')SET.mini=SET.mini?0:1;
   else if(k==='dyn'){SET.dyn=SET.dyn===0?1:0;DYN.k=1}
   else if(k==='fsStart')SET.fsStart=SET.fsStart?0:1;

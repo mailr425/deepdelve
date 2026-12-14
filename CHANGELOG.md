@@ -17,6 +17,11 @@ code is the first commit (`c54559b`). From v0.17 on, every build is a commit, so
 
 ## Builds in the repo
 
+### v0.39: Look spring is an option, crosshair steps aside (Dec 14)
+- **Look spring is now an option, off by default.** Drag up or down to look, and the view stays where you leave it, up to the same limit as before. Turn the spring on in Options → Controls → Look spring: tilting then resists more the further you go, and the view eases back to level when you let go. With the spring off, the controller's right stick moves the view up and down at a steady rate instead of springing.
+- **The crosshair hides while a USE card is showing** (door, stairs, merchant, station), so it no longer sits on top of the card in the middle of the screen.
+- *Why:* playtest feedback from the user. The spring should be a choice, not the default, and the crosshair cluttered the use card.
+
 ### v0.38: Smoother fights with small monsters (Dec 14)
 - **No freeze on small kills.** Before, every kill froze the world for about a tenth of a second and shook the camera. Rats (6 HP) and spiders (9 HP) usually die in one hit, so fighting them meant a freeze and a shake on nearly every swing, which felt like a frame-rate drop. Now kills of foes under 10 HP give only a light shake. Tougher foes get a slightly shorter freeze, and bosses keep the full one. Critical hits only freeze on tough foes that survive the hit.
 - **New option:** Options → Video → Hit-stop & shake turns the freeze and camera shake off.

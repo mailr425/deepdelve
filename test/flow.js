@@ -54,15 +54,21 @@ let fails=0;const ok=(c,msg)=>{console.log((c?'PASS ':'FAIL ')+msg);if(!c)fails+
   // no vertical look
   await pg.mouse.move(400,300);await pg.mouse.down();await pg.mouse.move(400,120,{steps:6});await pg.mouse.up();
   // vertical look with a graduated spring: a drag tilts the view (never past PITCH_MAX), and it eases back to level after
+  {const fr=await pg.evaluate(`(()=>{const def=SET.lspring;const P=G.P;P.lr=0;LOOK.t=-1e9;IN.pitch=.3;let now=1e7;rtUpdate(1/60,now);const a=P.pitch;
+     for(let i=0;i<60;i++){now+=1000/60;rtUpdate(1/60,now)}const b=P.pitch;IN.pitch=3;rtUpdate(1/60,now+=16);return{def,a,b,c:P.pitch,max:PITCH_MAX}})()`);
+   ok(!fr.def&&Math.abs(fr.a-.3)<1e-9&&fr.b===fr.a&&Math.abs(fr.c)===fr.max,'look spring is off by default: the view stays where you leave it, up to the limit');
+   await pg.evaluate('SET.lspring=1');}
   {const tl=await pg.evaluate(`(()=>{const P=G.P;P.lr=0;LOOK.v=0;LOOK.t=-1e9;IN.pitch=3;let now=1e7;rtUpdate(1/60,now);const a=P.pitch;
      LOOK.t=-1e9;const tr=[];for(let i=0;i<60;i++){now+=1000/60;rtUpdate(1/60,now);tr.push(P.pitch)}return{a,max:PITCH_MAX,mid:tr[8],end:tr[59],mono:tr.every((v,i)=>!i||Math.abs(v)<=Math.abs(tr[i-1])+1e-9)}})()`);
    ok(Math.abs(tl.a)>.3&&Math.abs(tl.a)<tl.max,'a big drag tilts the view but stops short of the limit ('+tl.a.toFixed(3)+')');
-   ok(tl.mono&&Math.abs(tl.mid)<Math.abs(tl.a)&&Math.abs(tl.end)<3e-3,'let go and it springs back to level, no overshoot ('+tl.mid.toFixed(3)+' -> '+tl.end.toFixed(4)+')')}
+   ok(tl.mono&&Math.abs(tl.mid)<Math.abs(tl.a)&&Math.abs(tl.end)<3e-3,'let go and it springs back to level, no overshoot ('+tl.mid.toFixed(3)+' -> '+tl.end.toFixed(4)+')');await pg.evaluate('SET.lspring=0;G.P.lr=0')}
   // secondary button: CAST with nothing in front, the door's label in front of a door
   const sec=await pg.evaluate(`(()=>{G.mons=[];hud();const a=$('seclbl').textContent;const P=G.P;let found=null;
     for(let i=0;i<G.map.length&&!found;i++)if(G.map[i]===DOOR){const x=i%MW,y=i/MW|0;for(let k=0;k<4;k++){const px=x-DX[k],py=y-DY[k];if(passable(cell(px,py))&&!solid(cell(px,py))){found={px,py,k};break}}}
     if(!found)return{a,skip:true};P.x=found.px;P.y=found.py;P.dir=found.k;syncPos(true);hud();return{a,b:$('seclbl').textContent,use:$('secbtn').classList.contains('use')}})()`);
   ok(/CAST|^[A-Z]/.test(sec.a)&&(sec.skip||(sec.b==='OPEN'&&sec.use)),'secondary button: '+sec.a+' -> '+(sec.b||'(no door)'));
+  if(!sec.skip){const xh=await pg.evaluate(`(()=>{const P=G.P;P.a=P.dir*Math.PI/2;render(performance.now());const on=$('xhair').style.visibility;P.a+=Math.PI;P.dir=(P.dir+2)%4;render(performance.now());return{on,off:$('xhair').style.visibility,t:!!lookTarget()}})()`);
+   ok(xh.on==='hidden'&&(xh.t||xh.off===''),'the crosshair hides while a USE card is showing ('+JSON.stringify(xh)+')')}
   // pages: the pack slot is last on the hotbar and opens the menu; swipes, tabs and keys move between pages
   ok(await pg.evaluate("[...document.querySelectorAll('#hotbar .hs')].pop().classList.contains('pk')"),'the pack button ends the hotbar');
   await pg.evaluate("[...document.querySelectorAll('#hotbar .hs')].pop().click()");await pg.waitForTimeout(300);

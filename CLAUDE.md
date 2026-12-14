@@ -78,7 +78,7 @@ Facing codes are 0=N, 1=E, 2=S, 3=W, with `DX=[0,1,0,-1]` and `DY=[-1,0,1,0]`.
 - `WT` is the world clock (ms). Monster timers (`m.wind`, `m.cd`, `m.wT`, `m.atkT`) and the render's lunge/glow use
   it, never `performance.now()`. `monUpdate(dtw, WT)` and `G.clock` → `worldTick()` advance only by `dtw`.
 - No strafing in flow: A/D, the stick's sideways push and the left stick turn.
-- Vertical look (v0.37): a graduated spring. Input adds to the raw tilt `P.lr`; the view uses `P.pitch=PITCH_MAX*tanh(lr/PITCH_MAX)`
+- Vertical look: free by default (`P.pitch=P.lr`, clamped to ±`PITCH_MAX`). `SET.lspring` (Options → Controls → Look spring, off by default since v0.39) turns on the graduated spring (v0.37): Input adds to the raw tilt `P.lr`; the view uses `P.pitch=PITCH_MAX*tanh(lr/PITCH_MAX)`
   (the horizon `HZ` moves by `P.pitch*F`). Once released (finger up, mouse still for `LOOKREST` ms, right stick centred)
   `spring()` (critically damped, rate `LOOKW`) eases it back to 0. The right stick sets a target tilt instead.
 - Head bob: `P.bob` advances π per tile walked; `CAMB.y` dips the horizon and `CAMB.x` sways the camera (`BOBY`, `BOBX`);
@@ -112,7 +112,7 @@ Facing codes are 0=N, 1=E, 2=S, 3=W, with `DX=[0,1,0,-1]` and `DY=[-1,0,1,0]`.
   spells fly along the crosshair ray (`lineMons`).
 - Hit feedback: `shake(amp,ms)` on taking damage, and hit-stop (`hitStop(ms)` sets `HS`, world frozen ~70-160 ms) on kills and crits of foes with 10+ base HP and bosses only (small one-hit kills felt like lag, v0.38). `SET.shake` turns both off.
 - Minimap: corner map in the modern HUD (`SET.mini`, TAB toggles). M opens and closes the full map.
-- Look info (`lookTarget`, `drawLookInfo`): a name card (station + craft skill, merchant name + wares, door, stairs,
+- Look info (`lookTarget`, `drawLookInfo`; `#xhair` hides while a card shows): a name card (station + craft skill, merchant name + wares, door, stairs,
   gate) above the [E] prompt, and the name + health bar of the foe under the crosshair at the top of the view.
 - Player attacks use per-weapon cooldowns (`weaponCD`, about one tick). Nothing happens on collision: doors, NPCs,
   stations, the gate and stairs are used with USE (E key, B on a controller, the USE button, or tapping the
