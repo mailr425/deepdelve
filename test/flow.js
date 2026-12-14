@@ -1,0 +1,92 @@
+// Flow-mode check (the default since v0.36): time moves only when you move or act, sneak costs, the secondary
+// button, the pack menu pages, the first-time hint, then a bot plays from floor 1.
+// Usage: node test/flow.js [seconds]   (uses the Playwright that ships with Node; no install step here)
+const {chromium}=require('playwright');
+const path=require('path');
+const GAME='file://'+path.resolve(__dirname,'..','index.html');
+const secs=+(process.argv[2]||60);
+let fails=0;const ok=(c,msg)=>{console.log((c?'PASS ':'FAIL ')+msg);if(!c)fails++};
+(async()=>{
+  const b=await chromium.launch();
+  const pg=await b.newPage({viewport:{width:800,height:600}});
+  const errors=[];pg.on('pageerror',e=>errors.push(String(e)));pg.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
+  await pg.goto(GAME);
+  // an old save's settings: the retired grid mode becomes flow
+  await pg.evaluate("localStorage.clear();localStorage.setItem('deepdelve_settings',JSON.stringify({res:'retro',fsStart:0,mode:'turn',pad:1,invy:1}))");
+  await pg.reload();await pg.waitForTimeout(400);
+  ok(await pg.evaluate("SET.mode==='flow'&&FLOW()&&SET.pad===undefined&&SET.invy===undefined"),'old turn-based settings load as flow');
+  await pg.click('[data-cmd=newslot]');await pg.waitForTimeout(600);
+  await pg.evaluate('hideAll();startRun(1);G.mons.forEach(m=>{m.sleep=1;m.awake=false})');await pg.waitForTimeout(300);
+  ok(await pg.evaluate("document.body.classList.contains('hint')"),'the first-time hint shows');
+  // standing still: the world clock stops
+  let s=await pg.evaluate('[WT,G.turn]');await pg.waitForTimeout(1200);let t=await pg.evaluate('[WT,G.turn]');
+  ok(s[0]===t[0]&&s[1]===t[1],'standing still freezes the world');
+  // turning is free
+  s=await pg.evaluate('[WT,G.P.a]');await pg.keyboard.down('ArrowRight');await pg.waitForTimeout(500);await pg.keyboard.up('ArrowRight');
+  t=await pg.evaluate('[WT,G.P.a]');ok(t[0]===s[0]&&Math.abs(t[1]-s[1])>.2,'turning costs no time ('+(t[0]-s[0])+' ms, '+(t[1]-s[1]).toFixed(2)+' rad)');
+  await pg.keyboard.down('d');await pg.waitForTimeout(300);await pg.keyboard.up('d');
+  ok(await pg.evaluate('[WT,G.P.a]').then(q=>q[0]===t[0]&&q[1]>t[1]+.1),'D turns (no strafing)');
+  // walking passes time at the real rate; sneaking walks at half speed, so twice the time per tile (fixed 60 fps inside the page)
+  const walk=await pg.evaluate(`(()=>{const P=G.P;G.mons=[];let best=0,bd=0;for(let d=0;d<4;d++){let k=0;while(k<20&&!solid(cell(P.x+DX[d]*(k+1),P.y+DY[d]*(k+1))))k++;if(k>best){best=k;bd=d}}
+    const run=(sn)=>{syncPos(true);P.dir=bd;P.a=bd*Math.PI/2;P.sneak=sn;const x=P.px,y=P.py,w=WT;KEYS.add('w');let now=1e7;
+      for(let i=0;i<30;i++){rtUpdate(1/60,now);now+=1000/60}KEYS.delete('w');const d=Math.hypot(P.px-x,P.py-y);P.x=Math.floor(x);P.y=Math.floor(y);return{d,w:WT-w}};
+    const a=run(false),c=run(true);P.sneak=false;syncPos(true);return{best,a,c}})()`);
+  ok(walk.best<2||(Math.abs(walk.a.w-500)<20&&walk.a.d>1.1),'walking half a second passes half a second ('+walk.a.w.toFixed(0)+' ms, '+walk.a.d.toFixed(2)+' tiles)');
+  ok(walk.best<2||Math.abs((walk.c.w/walk.c.d)/(walk.a.w/walk.a.d)-2)<.15,'sneaking takes twice the world time per tile ('+(walk.c.w/walk.c.d).toFixed(0)+' vs '+(walk.a.w/walk.a.d).toFixed(0)+' ms/tile)');
+  // a swing lets a moment pass, scaled by weapon speed
+  s=await pg.evaluate('WT');await pg.evaluate('atkReady=0;ACT.atk()');await pg.waitForFunction('FLOWB<=0',null,{timeout:25000});await pg.waitForTimeout(100);t=await pg.evaluate('[WT,weaponCD()]');
+  ok(Math.abs(t[0]-s-t[1])<40,'a swing passes '+(t[0]-s).toFixed(0)+' ms (weapon: '+t[1].toFixed(0)+')');
+  // a monster's wind-up freezes when you stand still
+  const fr=await pg.evaluate(`(()=>{const P=G.P;let d=-1;for(let k=0;k<4;k++)if(!solid(cell(P.x+DX[k],P.y+DY[k]))){d=k;break}
+    G.mons=G.mons.slice(0,0);startRun.toString;return d})()`);
+  await pg.evaluate(`(()=>{startRun(1);G.mons.forEach(m=>{m.sleep=1;m.awake=false})})()`);await pg.waitForTimeout(300);
+  const mon=await pg.evaluate(`(()=>{const P=G.P;syncPos(true);let d=-1;for(let k=0;k<4;k++)if(!solid(cell(P.x+DX[k],P.y+DY[k]))&&!monAt(P.x+DX[k],P.y+DY[k])){d=k;break}
+    const m=G.mons.find(m=>!m.boss);G.mons=[m];m.x=P.x+DX[d];m.y=P.y+DY[d];m.px=m.x+.5;m.py=m.y+.5;m.awake=true;m.sleep=0;m.hp=999;m.maxhp=999;m.cd=0;
+    P.dir=d;P.a=d*Math.PI/2;P.hp=999;window._m=m;let now=1e7;FLOWB=50;for(let i=0;i<6;i++){rtUpdate(1/60,now);now+=1000/60}return{wind:m.wind,hp:P.hp}})()`);
+  ok(mon.wind>0,'an adjacent monster starts its wind-up');
+  await pg.waitForTimeout(1200);
+  ok(await pg.evaluate('_m.wind>0&&G.P.hp===999'),'standing still, the blow never lands');
+  // sneak: refused while hunted; attacking from sneak reveals you; dodge and block are halved
+  ok(await pg.evaluate('(toggleSneak(),!G.P.sneak)'),'cannot sneak while a monster is hunting you');
+  const sn=await pg.evaluate(`(()=>{const P=G.P,m=_m;m.awake=false;const d0=dodgeCh();toggleSneak();const on=P.sneak,d1=dodgeCh();atkReady=0;ACT.atk();return{on,d0,d1,after:P.sneak}})()`);
+  ok(sn.on&&!sn.after,'attacking from sneak gives you away');
+  ok(sn.d0===0||Math.abs(sn.d1-sn.d0/2)<1e-9,'dodge is halved while sneaking ('+sn.d0.toFixed(3)+' -> '+sn.d1.toFixed(3)+')');
+  // no vertical look
+  await pg.mouse.move(400,300);await pg.mouse.down();await pg.mouse.move(400,120,{steps:6});await pg.mouse.up();
+  ok(await pg.evaluate('!G.P.pitch'),'dragging up and down does not tilt the view');
+  // secondary button: CAST with nothing in front, the door's label in front of a door
+  const sec=await pg.evaluate(`(()=>{G.mons=[];hud();const a=$('seclbl').textContent;const P=G.P;let found=null;
+    for(let i=0;i<G.map.length&&!found;i++)if(G.map[i]===DOOR){const x=i%MW,y=i/MW|0;for(let k=0;k<4;k++){const px=x-DX[k],py=y-DY[k];if(passable(cell(px,py))&&!solid(cell(px,py))){found={px,py,k};break}}}
+    if(!found)return{a,skip:true};P.x=found.px;P.y=found.py;P.dir=found.k;syncPos(true);hud();return{a,b:$('seclbl').textContent,use:$('secbtn').classList.contains('use')}})()`);
+  ok(/CAST|^[A-Z]/.test(sec.a)&&(sec.skip||(sec.b==='OPEN'&&sec.use)),'secondary button: '+sec.a+' -> '+(sec.b||'(no door)'));
+  // pages: the pack slot is last on the hotbar and opens the menu; swipes, tabs and keys move between pages
+  ok(await pg.evaluate("[...document.querySelectorAll('#hotbar .hs')].pop().classList.contains('pk')"),'the pack button ends the hotbar');
+  await pg.evaluate("[...document.querySelectorAll('#hotbar .hs')].pop().click()");await pg.waitForTimeout(300);
+  ok(await pg.evaluate("pageOf()==='inv'&&document.querySelectorAll('#bagbox .pgtabs button').length===6"),'it opens the pack page with 6 tabs');
+  const seq=[];for(let i=0;i<6;i++){await pg.mouse.move(600,120);await pg.mouse.down();await pg.mouse.move(420,125,{steps:5});await pg.mouse.up();await pg.waitForTimeout(250);seq.push(await pg.evaluate('pageOf()'))}
+  ok(seq.join()==='skills,spells,map,log,opts,inv','swiping left walks through every page ('+seq.join(' > ')+')');
+  await pg.keyboard.press('q');await pg.waitForTimeout(200);ok(await pg.evaluate("pageOf()==='opts'"),'Q flips back a page');
+  await pg.evaluate("document.querySelector('#menubox .pgtabs [data-p=map]').click()");await pg.waitForTimeout(200);
+  ok(await pg.evaluate("pageOf()==='map'"),'tapping a tab jumps to it (map stays open)');
+  await pg.keyboard.press('m');await pg.waitForTimeout(200);ok(await pg.evaluate("!pageOf()&&playing()"),'M closes the map page');
+  await pg.keyboard.press('k');await pg.waitForTimeout(200);ok(await pg.evaluate("pageOf()==='skills'"),'K opens the hero page');
+  await pg.keyboard.press('Escape');await pg.waitForTimeout(200);
+  // the hint goes once you have walked a few tiles
+  await pg.evaluate('HINT.walk=5');await pg.waitForTimeout(1800);
+  ok(await pg.evaluate("!document.body.classList.contains('hint')&&SET.hinted===1"),'the hint fades after walking and stays gone');
+  // real time still works
+  await pg.evaluate("SET.mode='rt';applyVideo()");s=await pg.evaluate('WT');await pg.waitForTimeout(800);t=await pg.evaluate('WT');
+  ok(t-s>50,'real-time mode runs the clock on its own ('+(t-s).toFixed(0)+' ms, overlay '+await pg.evaluate("(document.querySelector('.ov.show')||{}).id")+')');await pg.evaluate("SET.mode='flow';applyVideo()");
+  // the bot run
+  await pg.evaluate('hideAll();startRun(1)');await pg.waitForTimeout(300);
+  await pg.addScriptTag({path:path.join(__dirname,'rtbot.js')});
+  for(let i=0;i<Math.max(1,secs/5|0);i++){
+    await pg.waitForTimeout(5000);
+    const st=await pg.evaluate('[BOT.on,G&&G.depth,G&&G.P.hp,G&&G.kills,H&&H.lvl,H&&H.potions,G&&G.turn]');
+    console.log(`${String((i+1)*5).padStart(4)}s alive=${st[0]} floor=${st[1]} hp=${st[2]} kills=${st[3]} lvl=${st[4]} potions=${st[5]} ticks=${st[6]}`);
+    if(!st[0])break}
+  console.log(JSON.stringify(await pg.evaluate('BOT.log')));
+  ok(errors.length===0,'no JavaScript errors'+(errors.length?': '+errors.slice(0,5).join(' | '):''));
+  await b.close();
+  console.log(fails?`${fails} FAILED`:'ALL PASSED');process.exit(fails?1:0);
+})();

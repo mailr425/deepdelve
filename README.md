@@ -8,8 +8,9 @@ needed. The whole game is `index.html`.
 Double-click **`play.bat`**. The game opens fullscreen through Microsoft Edge (F11 leaves fullscreen), with no tabs
 or address bar. You can also just open `index.html` in any browser.
 
-Keyboard (turn-based, the default): W/S or UP/DOWN step forward and back, A/D or LEFT/RIGHT turn, SPACE or a click on the view attacks,
-E uses doors, people and stairs. On a phone: swipe the view (swipe and hold to keep walking). Options → Controls → Combat switches to real time.
+Time only moves when you move or act (flow, the default): stand still and the dungeon freezes. Keyboard: W/S walk, A/D or
+the mouse turn, SPACE or a click attacks, E uses doors, people and stairs, I/K/M/L open the menu pages. On a phone: the stick
+bottom-left walks, drag the view to turn, tap to strike. Options → Controls → Time switches to real time.
 
 Saves stay in the browser on each device. Your iPhone saves don't carry over to the PC, and saves
 from `play.bat` are separate from saves on the hosted version below.

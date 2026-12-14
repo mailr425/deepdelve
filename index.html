@@ -47,10 +47,6 @@ img,canvas{image-rendering:pixelated;image-rendering:crisp-edges}
 .stick{display:block;width:172px;height:121px;position:relative;touch-action:none;flex:none}
 .stick::before{content:'';position:absolute;left:50%;top:50%;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;background:rgba(0,0,0,.35);border:3px solid #5a4630;box-shadow:inset 0 0 0 3px rgba(0,0,0,.4)}
 #knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:#6a5238;border:3px solid #a8865a;box-shadow:0 3px 0 #2a1e14;pointer-events:none}
-.dpad{display:none;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,58px);gap:5px;flex:none;touch-action:none}
-.dpad [data-a=fwd]{grid-area:1/2}.dpad [data-a=tl]{grid-area:2/1}.dpad [data-a=back]{grid-area:2/2}.dpad [data-a=tr]{grid-area:2/3}.dpad button{padding:0;min-height:0;display:flex;align-items:center;justify-content:center}.dpad svg{width:30px;height:30px;fill:#e8dcc0;pointer-events:none}
-body.tb .stick{display:none}body.tb.pad .dpad{display:grid}
-body.tb:not(.pad) #controls .acts{margin-left:auto} /* no pad: action buttons stay on the right; the left is free for swipes */
 .acts{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,58px);gap:5px;flex:1;max-width:186px}
 button.cst{background:#2c2050;box-shadow:inset 2px 2px 0 #6a50a8,inset -2px -2px 0 #140c28}
 button.cst.on{box-shadow:inset 2px 2px 0 #140c28,inset -2px -2px 0 #6a50a8}
@@ -167,10 +163,40 @@ body.imm.touch #tinfo{top:calc(44px + env(safe-area-inset-top));right:calc(14px 
 body.imm.touch #cmpwrap{top:calc(10px + env(safe-area-inset-top))}
 body.imm.touch #controls{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px + env(safe-area-inset-right))}
 body.imm #ihud{display:flex;position:absolute;left:0;right:0;bottom:calc(12px*var(--u,1));flex-direction:column;align-items:center;gap:calc(4px*var(--u,1));pointer-events:none;font-family:var(--px);font-size:calc(10px*var(--u,1));text-shadow:1px 1px 0 #000}
-body.imm.touch #ihud{bottom:150px}
+body.imm.touch #ihud{bottom:calc(166px + env(safe-area-inset-bottom));transform:scale(var(--hz,1));transform-origin:50% 100%}
 body.imm.touch.landscape #mapwrap{top:calc(92px + env(safe-area-inset-top))}
-body.imm.touch.landscape .dpad{grid-template-columns:repeat(3,50px);grid-template-rows:repeat(2,50px)}
-body.imm.touch.landscape .acts{grid-template-rows:repeat(2,50px);max-width:162px}body.imm.touch.landscape .stick{width:150px}
+/* phones and tablets: a fixed stick bottom-left and two round buttons bottom-right, like a handheld console */
+body:not(.imm) .acts [data-a=sec]{display:none}
+body.imm.touch .stick{width:150px;height:140px}
+body.imm.touch .stick::before{width:124px;height:124px;margin:-62px 0 0 -62px;background:radial-gradient(circle,rgba(0,0,0,.25) 40%,rgba(0,0,0,.5));border:3px solid #8a6c48;box-shadow:inset 0 0 0 3px rgba(0,0,0,.45),0 0 0 2px rgba(0,0,0,.5)}
+body.imm.touch .stick::after{content:'';position:absolute;left:50%;top:50%;width:94px;height:94px;margin:-47px 0 0 -47px;pointer-events:none;opacity:.55;
+  background:conic-gradient(from -20deg,#d8c090 0 40deg,transparent 0 90deg,#d8c090 0 130deg,transparent 0 180deg,#d8c090 0 220deg,transparent 0 270deg,#d8c090 0 310deg,transparent 0);
+  -webkit-mask:radial-gradient(circle,transparent 39px,#000 40px 46px,transparent 47px);mask:radial-gradient(circle,transparent 39px,#000 40px 46px,transparent 47px)}
+body.imm.touch #knob{width:58px;height:58px;margin:-29px 0 0 -29px}
+body.imm.touch .acts{display:block;position:relative;width:164px;height:140px;max-width:none;flex:none}
+body.imm.touch .acts>button{display:none}
+body.imm.touch .acts>[data-a=atk],body.imm.touch .acts>[data-a=sec]{display:flex;position:absolute;border-radius:50%;gap:2px;opacity:.92;font-size:9px;border-width:3px}
+body.imm.touch .acts>[data-a=atk]{right:0;bottom:4px;width:96px;height:96px;font-size:11px}
+body.imm.touch .acts>[data-a=sec]{left:0;top:0;width:68px;height:68px}
+body.imm.touch .acts>[data-a=sec].use{background:#5a4618;box-shadow:inset 2px 2px 0 #a8863a,inset -2px -2px 0 #2a1e08;color:#ffe9a8}
+body.imm.touch .acts>button img{transform:scale(.8)}
+body.imm.touch .acts .badge{top:6px;right:auto;left:50%;transform:translateX(-50%)}
+.pgtabs{display:flex;gap:3px;margin:-4px 0 10px;flex-wrap:nowrap;overflow:hidden}
+.pgtabs button{flex:1;min-width:0;min-height:40px;padding:4px 2px;font-size:9px;background:#241a12}
+.pgtabs button.cur{background:#5a4630;color:#ffd36a;box-shadow:inset 0 -3px 0 #ffd36a}
+.ov .box{touch-action:pan-y}
+.box.pgL{animation:pgL .18s ease-out}.box.pgR{animation:pgR .18s ease-out}
+@keyframes pgL{from{transform:translateX(40px);opacity:.3}}@keyframes pgR{from{transform:translateX(-40px);opacity:.3}}
+#hint{display:none;position:absolute;inset:0;pointer-events:none;z-index:4;font-family:var(--px);color:#ffe9a8;text-shadow:2px 2px 0 #000;transition:opacity 1s;opacity:0}
+body.hint #hint{display:block}body.hint.hinton #hint{opacity:1}
+#hint>div{position:absolute;font-size:12px;line-height:1.7;text-align:center;background:rgba(10,7,4,.6);border:2px solid #8a6c48;padding:8px 12px}
+#hint .hl{left:calc(16px + env(safe-area-inset-left));top:30%}
+#hint .hr{right:calc(16px + env(safe-area-inset-right));top:48%}
+@media (max-height:700px){#hint>div{font-size:10px;padding:5px 8px}}
+#hint .hc{left:50%;top:62%;transform:translateX(-50%);white-space:nowrap}
+body.touch #hint .hc,body:not(.touch) #hint .hl,body:not(.touch) #hint .hr{display:none}
+body.landscape #hint .hl{top:34%}body.landscape #hint .hr{top:34%;right:calc(160px + env(safe-area-inset-right))}
+body.imm.touch.landscape .stick{width:140px;height:130px}body.imm.touch.landscape .acts{height:130px}
 body.imm.touch.landscape #ihud{bottom:calc(8px + env(safe-area-inset-bottom));transform:scale(var(--hz,1));transform-origin:50% 100%}
 #ibars{display:flex;align-items:center;gap:calc(6px*var(--u,1))}
 #ibars .bar{width:calc(150px*var(--u,1));height:calc(14px*var(--u,1));margin:0;border-width:calc(2px*var(--u,1))}
@@ -182,6 +208,7 @@ body.imm.touch.landscape #ihud{bottom:calc(8px + env(safe-area-inset-bottom));tr
 #hotbar{display:flex;gap:calc(2px*var(--u,1));pointer-events:auto}
 #hotbar .hs,.hand .hb{width:calc(44px*var(--u,1));height:calc(44px*var(--u,1));min-height:0;background:rgba(18,12,8,.74);border:calc(2px*var(--u,1)) solid #000;box-shadow:inset 2px 2px 0 rgba(255,255,255,.1),inset -2px -2px 0 rgba(0,0,0,.4);position:relative;padding:0}
 #hotbar .hs.sel{border-color:#ffd36a;box-shadow:0 0 0 2px #ffd36a}
+#hotbar .hs.pk{background:rgba(60,44,24,.85);border-color:#8a6c48}#hotbar .hs.pk .n{color:#ffd36a}
 #hotbar .hs.on{background:rgba(26,42,72,.9);border-color:#4a6aa8;box-shadow:0 0 0 2px #9cc4f0}
 #hotbar .hs img,.hand img{width:calc(32px*var(--u,1));height:calc(32px*var(--u,1));image-rendering:pixelated}
 #hotbar .hs .n,.hand .n{position:absolute;right:calc(2px*var(--u,1));bottom:calc(1px*var(--u,1));color:#fff;font-size:calc(10px*var(--u,1));text-shadow:1px 1px 0 #000}
@@ -224,15 +251,16 @@ body.imm #lockhint.on{display:block;position:absolute;left:50%;top:58%;transform
     <div id="cmpwrap"><canvas id="cmp" width="300" height="24"></canvas></div>
     <div id="tinfo"></div>
     <div id="lockhint">CLICK TO PLAY</div>
+    <div id="hint"><div class="hl">STICK: WALK<br>PUSH SIDEWAYS TO TURN</div><div class="hr">DRAG HERE TO TURN<br>TAP TO STRIKE</div><div class="hc">W/S WALK · A/D OR MOUSE TURN · CLICK STRIKE<br>TIME ONLY MOVES WHEN YOU DO</div></div>
     <div id="ihud"><div id="ibars"><div class="bar" id="ihp"><i></i><span></span></div><span id="ilv">1</span><div class="bar" id="imp"><i></i><span></span></div></div><div id="ixp"><i></i></div><div id="irow"><div class="hand" id="iwpn"></div><div id="hotbar"></div><div class="hand" id="ispell"></div></div></div>
   </div>
   <div id="side" class="panel">
     <div id="log" class="panel"></div>
     <div id="controls" class="panel">
       <div class="stick" id="stick"><div id="knob"></div></div>
-      <div class="dpad" id="dpad"><button data-a="tl" aria-label="Turn left"><svg viewBox="0 0 24 24"><path d="M9 4 3 9l6 5v-3h5a4 4 0 0 1 4 4v5h3v-5a7 7 0 0 0-7-7H9z"/></svg></button><button data-a="fwd" aria-label="Forward"><svg viewBox="0 0 24 24"><path d="M12 3 3 13h6v8h6v-8h6z"/></svg></button><button data-a="tr" aria-label="Turn right"><svg viewBox="0 0 24 24"><path d="M15 4l6 5-6 5v-3h-5a4 4 0 0 0-4 4v5H3v-5a7 7 0 0 1 7-7h5z"/></svg></button><button data-a="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M12 21 3 11h6V3h6v8h6z"/></svg></button></div>
       <div class="acts">
         <button data-a="atk" class="atk"><img data-i="atk">ATTACK<span class="badge" id="atkc"></span></button>
+        <button data-a="sec" class="cst" id="secbtn"><img id="secico" data-i="cast"><span id="seclbl">CAST</span></button>
         <button data-a="cast" class="cst"><img id="castico" data-i="cast"><span id="castlbl">CAST</span><span class="badge info" id="castc"></span></button>
         <button data-a="use"><img id="useico" data-i="wait"><span id="uselbl">WAIT</span></button>
         <button data-a="pot"><img data-i="pot">POTION<span class="badge" id="potc">2</span></button>
@@ -250,7 +278,7 @@ body.imm #lockhint.on{display:block;position:absolute;left:50%;top:58%;transform
   <p class="dim" id="offline" style="font-size:10px"></p>
   <h3>CHOOSE YOUR HERO</h3><div id="slots"></div>
   <button class="wide" data-cmd="menu">OPTIONS</button><button class="wide" data-cmd="exitgame">QUIT GAME</button>
-  <p class="dim" style="font-size:20px;margin-top:14px">Swipe the view to move: up steps forward, down steps back, left and right turn. Swipe and hold to keep walking (WASD and the arrow keys on a PC). Monsters move only when you do. Tap the view or press ATTACK to strike the foe in front of you. Each floor's stairs are sealed by a guardian. Gold buys permanent power at camp.</p>
+  <p class="dim" style="font-size:20px;margin-top:14px">Walk with the stick (WASD on a PC); drag the view to turn. Time only moves when you do: stand still and the dungeon freezes, so take a breath and plan. Tap the view or press ATTACK to strike. Each floor's stairs are sealed by a guardian. Gold buys permanent power at camp.</p>
 </div></div>
 <div class="ov" id="menuov"><div class="box panel" id="menubox"></div></div>
 <div class="ov" id="campov"><div class="box panel" id="campbox"></div></div>
@@ -261,10 +289,10 @@ body.imm #lockhint.on{display:block;position:absolute;left:50%;top:58%;transform
 <div class="ov" id="npcov"><div class="box panel" id="npcbox"></div></div>
 <div class="ov" id="castov"><div class="box panel" id="castbox"></div></div>
 <div class="ov" id="charov"><div class="box panel" id="charbox"></div></div>
-<div class="ov" id="mapov"><div class="box panel"><h2>MAP</h2><canvas id="bigmap"></canvas><p class="dim">Tap to close</p></div></div>
+<div class="ov" id="mapov"><div class="box panel"><h2>MAP</h2><canvas id="bigmap"></canvas><p class="dim">Tap the map to close</p></div></div>
 
 <script>
-const VERSION='0.35'; // bump with each CHANGELOG.md entry
+const VERSION='0.36'; // bump with each CHANGELOG.md entry
 "use strict";
 const $=id=>document.getElementById(id);
 const MW=33,MH=33;
@@ -646,8 +674,10 @@ const dmgBonus=()=>Math.floor(H.lvl/3);
 const armorVal=()=>{let v=(H.shield?H.shield.a:0)+affSum('sturdy')+affSum('ward');for(const g of armorPieces())v+=g.a*(.7+eff(g.at)*.006);
   if(has('metal_25'))v+=Math.round(2*armShare('metal'));v+=(curBuff()||{}).armor||0;return Math.round(v)};
 const dodgeCh=()=>{let c=eff('dodge')*.003*(1-.25*armShare('leather')-.65*armShare('metal'))+affSum('fox')/100;
-  if(has('dodge_25'))c+=.08;if(has('leather_25')&&armShare('leather')>=.5)c+=.05;if(has('martial_25')&&H.weapon.wt==='martial')c+=.1;c+=wprop(H.weapon).dodge||0;if(isGi(H.eq.chest))c+=.06;if(disc())c+=.08;return Math.min(.6,c)};
-const blockCh=()=>H.shield?Math.min(.65,H.shield.b+eff('block')*.0025+(has('block_25')?.1:0)):0;
+  if(has('dodge_25'))c+=.08;if(has('leather_25')&&armShare('leather')>=.5)c+=.05;if(has('martial_25')&&H.weapon.wt==='martial')c+=.1;c+=wprop(H.weapon).dodge||0;if(isGi(H.eq.chest))c+=.06;if(disc())c+=.08;return Math.min(.6,c)*snk()};
+const blockCh=()=>H.shield?Math.min(.65,H.shield.b+eff('block')*.0025+(has('block_25')?.1:0))*snk():0;
+// Sneaking costs: half speed (so twice the world time per tile), and dodge and block are halved while crouched.
+const snk=()=>G&&G.P&&G.P.sneak?.5:1;
 const spellPow=sc=>(1+eff(sc)*.012)*(1+affSum('blessed')/100)*(1+((wprop(H.weapon).sp||{})[sc]||0));
 const stealthVal=()=>eff('stealth')+affSum('shadow')+((curBuff()||{}).stealth||0)-Math.round(25*armShare('metal'));
 const goldMul=()=>(1+.15*H.up.for)*(1+((curBuff()||{}).gold||0));
@@ -763,10 +793,14 @@ function die(){
    <button class="wide gold" data-cmd="camp">RETURN TO CAMP</button>`;
   updateMusic();setTimeout(()=>show('deadov'),700);
 }
-// Real time: player actions don't end a turn; the world ticks on its own clock (RT.tick).
-// Turn-based (SET.mode 'turn', the default): every action that takes time ends a turn and the world ticks once.
-const TB=()=>SET.mode!=='rt';
-function endTurn(){if(!G)return;if(TB()&&!G.dead)worldTick();if(G){hud();dirty=true}}
+// Time. Flow (SET.mode 'flow', the default): the world moves only while you move or act; stand still and it freezes,
+// mid-swing included. Walking passes time at the real rate; turning is free; each action owes a burst of world time
+// (FLOWB, ms: a swing = weaponCD, a spell = 1.1 ticks, a potion or door = .7 ticks) that plays out at the real rate.
+// Real time (SET.mode 'rt'): the world runs on its own clock. Either way monsters use the world clock WT (ms).
+const FLOW=()=>SET.mode!=='rt';
+let WT=0,FLOWB=0;
+function spend(ms){if(FLOW())FLOWB=Math.max(FLOWB,ms)}
+function endTurn(){if(!G)return;spend(RT.tick*.7);hud();dirty=true}
 function worldTick(){
   const P=G.P;G.turn++;
   monstersAct();
@@ -797,7 +831,10 @@ function tryMove(rel){
   P.x=nx;P.y=ny;if(!P.sneak)SFX.step();onEnter();endTurn();if(G&&!G.dead&&P.sneak)endTurn();
 }
 const mname=m=>m.boss?MONS[m.t].boss:MONS[m.t].n;
-function toggleSneak(){if(G.camp)return;const P=G.P;P.sneak=!P.sneak;log(P.sneak?(armShare('metal')>=.5?'You crouch, but your metal armor clanks. Sneaking is much harder in metal.':'You crouch and move slowly and silently.'):'You stand up.',P.sneak?'info':'');hud();dirty=true}
+// A monster that is awake, close and can see you is hunting you: you can't slip into the shadows until you break its sight.
+function hunted(){const P=G.P,px=P.px??P.x+.5,py=P.py??P.y+.5;return G.mons.some(m=>m.awake&&Math.hypot((m.px??m.x+.5)-px,(m.py??m.y+.5)-py)<8&&los(m.x,m.y,P.x,P.y))}
+function unSneak(){const P=G.P;if(!P.sneak)return;P.sneak=false;log('You strike from the shadows and give yourself away.','info');hbSig='';hud()}
+function toggleSneak(){if(G.camp)return;const P=G.P;if(!P.sneak&&hunted()){log('Something is hunting you. Break its line of sight before you hide.','bad');return}P.sneak=!P.sneak;log(P.sneak?(armShare('metal')>=.5?'You crouch, but your metal armor clanks. Sneaking is much harder in metal.':'You crouch and move slowly and silently.'):'You stand up.',P.sneak?'info':'');hud();dirty=true}
 function bump(d){FX.bump={d,t:performance.now()};SFX.bump();dirty=true}
 function onEnter(){
   const P=G.P;for(const it of itemsAt(P.x,P.y)){pickup(it);G.items.splice(G.items.indexOf(it),1)}
@@ -864,7 +901,6 @@ function lineMons(range){const P=G.P,fx=Math.sin(P.a),fy=-Math.cos(P.a),out=[];
   return out.sort((a,b)=>a.d-b.d)}
 // Melee: the closest foe within reach that the crosshair is roughly pointing at.
 function meleeTarget(range=1.45){const P=G.P;let best=null,bs=1e9;
-  if(TB()&&range<=1.45)return monAt(P.x+DX[P.dir],P.y+DY[P.dir])||null; // turn-based: the foe in the tile you face
   for(const m of G.mons){const dx=(m.px??m.x+.5)-P.px,dy=(m.py??m.y+.5)-P.py,dd=Math.hypot(dx,dy);if(dd>range)continue;
     const df=Math.abs((((Math.atan2(dx,-dy)-P.a)%(2*Math.PI))+3*Math.PI)%(2*Math.PI)-Math.PI);if(df>1)continue;
     const sc=dd+df*.8;if(sc<bs){bs=sc;best=m}}
@@ -920,7 +956,7 @@ function attack(){
   if(ranged&&has('ranged_50')&&Math.random()<.2&&G.mons.includes(first)){log('Volley!','good');strike(first,true)}
   if(wt==='thrown'&&has('thrown_25')&&Math.random()<.3){const l=lineMons(W.range).filter(x=>x.m!==first);if(l.length){log('Ricochet!','good');strike(l[0].m,true)}}
   if(wt==='axe'&&has('axe_50')){for(const c of G.mons.slice())if(c!==first&&Math.hypot((c.px??c.x+.5)-P.px,(c.py??c.y+.5)-P.py)<1.6)strike(c,false,.5)}
-  endTurn();
+  unSneak();endTurn();
 }
 function heal(h){const P=G.P;h=Math.min(maxHP()-P.hp,h);P.hp+=h;float('+'+h+' HP','#9ee080');return h}
 function cast(id){
@@ -937,7 +973,7 @@ function cast(id){
     if(x===P.x&&y===P.y){log('There is no room to blink.');return}P.x=x;P.y=y;onEnter();log('You blink forward.','info')}
   else{
     const l=lineMons(id==='thorn'?1:5);if(!l.length){log('No target in sight.');return}
-    const m=l[0].m;m.awake=true;FX.bolt={c:S.c,sz:.16,t:performance.now(),d:l[0].d};
+    const m=l[0].m;m.awake=true;unSneak();FX.bolt={c:S.c,sz:.16,t:performance.now(),d:l[0].d};
     if(id==='entangle'){addSt(m,'root',Math.round((3+sk('nature')/25)*(has('nature_50')?2:1)));log(`Roots seize the ${mname(m)}!`,'good')}
     else{
       let d={smite:ri(6,10),missile:ri(4,8),frost:ri(6,12),thorn:ri(4,8)}[id];
@@ -1035,30 +1071,13 @@ function monstersAct(){
       else m.lost=0;
     }
     if(st.stun>0){st.stun--;continue}
-    if(TB()){ // turn-based: step one tile along the shortest path, or attack when next to you
-      if(st.root>0){st.root--;if(di===1){monAttack(m);if(P.hp<=0)return}continue}
-      if(st.slow>0){st.slow--;if(G.turn%2)continue}
-      face(m,P.x,P.y);
-      if(di===1){monAttack(m);if(P.hp<=0)return;continue}
-      if(M.slow&&G.turn%2)continue;
-      if(di<0||di>16)continue;
-      let best=null;
-      for(let k=0;k<4;k++){const nx=m.x+DX[k],ny=m.y+DY[k],nd=d[idx(nx,ny)];
-        if(nd<0||nd>=di||monAt(nx,ny)||(nx===P.x&&ny===P.y))continue;
-        if(cell(nx,ny)===DOOR&&!M.opens)continue;
-        if(m.boss&&Math.abs(nx-m.hx)+Math.abs(ny-m.hy)>6)continue;
-        if(!best||nd<best.nd||(nd===best.nd&&Math.random()<.5))best={nx,ny,nd}}
-      if(!best)continue;
-      if(cell(best.nx,best.ny)===DOOR){G.map[idx(best.nx,best.ny)]=ODOOR;if(G.seen[idx(best.nx,best.ny)])log('You hear a door creak open...','bad')}
-      else{m.f=best.nx>m.x?1:best.nx<m.x?3:best.ny>m.y?2:0;m.x=best.nx;m.y=best.ny}
-      continue}
     // Movement and attacks happen every frame in monUpdate; the tick only counts status effects down.
     if(st.root>0)st.root--;
     if(st.slow>0)st.slow--;
   }
 }
 function monAttack(m){
-  const P=G.P,M=MONS[m.t];m.atkT=performance.now();
+  const P=G.P,M=MONS[m.t];m.atkT=WT;
   const ang=Math.atan2((m.px??m.x+.5)-P.px,-((m.py??m.y+.5)-P.py)),rel=Math.round(((((ang-P.a)%(2*Math.PI))+2*Math.PI)%(2*Math.PI))/(Math.PI/2))%4,side=['','from the right','from behind','from the left'][rel];
   train('dodge',.5);
   if(Math.random()<dodgeCh()){log(`You dodge the ${mname(m)}'s attack!`,'good');float('DODGE','#9cc4f0');
@@ -1097,8 +1116,10 @@ const RES=[['retro','RETRO',120],['classic','CLASSIC',160],['sharp','SHARP',240]
 const RES_CAP=640*1000;   // max rendered pixels per frame (keeps big/4K screens smooth)
 const UIS=[[0,'AUTO'],[1,'100%'],[1.5,'150%'],[2,'200%']];
 const LAYOUTS=[['auto','AUTO'],['tall','PORTRAIT'],['wide','WIDE']];
-const SET={mode:'turn',pad:0,mini:1,res:matchMedia('(pointer:coarse)').matches?'hd':'native',fsStart:1,hud:'imm',fov:.74,look:1,invy:0,bright:1,ui:0,layout:'auto',flash:1,master:.9,music:.7,sfx:.8};
+const SET={mode:'flow',mini:1,res:matchMedia('(pointer:coarse)').matches?'hd':'native',fsStart:1,hud:'imm',fov:.74,look:1,bright:1,ui:0,layout:'auto',flash:1,master:.9,music:.7,sfx:.8};
 try{Object.assign(SET,JSON.parse(localStorage.getItem(SET_KEY)||'{}'))}catch(e){}
+if(SET.mode!=='rt')SET.mode='flow'; // v0.36: the grid turn-based mode became flow
+delete SET.pad;delete SET.invy;
 function saveSet(){try{localStorage.setItem(SET_KEY,JSON.stringify(SET))}catch(e){}}
 const uiScale=()=>SET.ui||(()=>{const k=Math.min(innerWidth/400,innerHeight/600);return k>=2?2:k>=1.5?1.5:1})();
 function applyVideo(){
@@ -1107,8 +1128,7 @@ function applyVideo(){
   document.body.classList.toggle('imm',SET.hud!=='classic');
   document.body.classList.toggle('mini',!!SET.mini);
   document.body.classList.toggle('touch',matchMedia('(pointer:coarse)').matches);
-  document.body.classList.toggle('tb',SET.mode!=='rt');
-  document.body.classList.toggle('pad',!!SET.pad);
+  document.body.classList.toggle('flow',SET.mode!=='rt');
   document.body.classList.toggle('landscape',innerWidth>innerHeight*1.05);
   if(typeof hbSig!=='undefined'){hbSig='';cmpA=null}if(G)hud();
   document.documentElement.style.setProperty('--ui',uiScale());document.documentElement.style.setProperty('--u',uiScale());
@@ -1297,8 +1317,10 @@ window.addEventListener('resize',()=>applyVideo());
 // Phone/tablet landscape: bars and hotbar sit at the bottom centre, between the move pad and the action buttons;
 // shrink them if that gap is too narrow.
 function fitHud(){const ih=$('ihud'),B=document.body;if(!ih)return;
-  if(!(B.classList.contains('landscape')&&B.classList.contains('touch')&&B.classList.contains('imm'))){ih.style.removeProperty('--hz');ih.style.bottom='';return}
-  const mv=[$('dpad'),$('stick')].find(e=>e.offsetWidth),acts=document.querySelector('#controls .acts');if(!acts||!acts.offsetWidth)return;
+  if(!(B.classList.contains('touch')&&B.classList.contains('imm'))){ih.style.removeProperty('--hz');ih.style.bottom='';return}
+  if(!B.classList.contains('landscape')){ // portrait: the HUD sits above the controls; shrink it to the screen's width if needed
+    const need=Math.max($('irow').offsetWidth,$('ibars').offsetWidth,1);ih.style.setProperty('--hz',Math.min(1,(innerWidth-10)/need).toFixed(3));ih.style.bottom='';return}
+  const mv=[$('stick')].find(e=>e.offsetWidth),acts=document.querySelector('#controls .acts');if(!acts||!acts.offsetWidth)return;
   const L=mv?mv.getBoundingClientRect().right:12,R=acts.getBoundingClientRect().left,c=innerWidth/2,half=Math.min(c-L,R-c)-10;
   const need=Math.max($('irow').offsetWidth,$('ibars').offsetWidth,1);
   const k=Math.min(1,2*half/need);  // too narrow to fit at a readable size (small phones): sit just above the buttons instead
@@ -1327,7 +1349,7 @@ const SKY_EL=1.5;let SKYU=new Int32Array(0);
 function shp(col,L,x,y){const q=(L*NL+BAY[((y&3)<<2)|(x&3)])|0;if(q<=0)return BLACK;if(q>=NL)return col;const m=LEVM[q];
   return((255<<24)|((((col>>>16)&255)*m>>8)<<16)|((((col>>>8)&255)*m>>8)<<8)|((col&255)*m>>8))>>>0}
 function render(now){
-  const P=G.P,F=Math.min(VW,VH*1.1)*RW/VW*(.5/Math.tan((SET.fov||.74)*Math.PI/3.6)),half=RW/2,HZ=RH/2+(P.pitch||0)*F-(SET.mode!=='rt'?TBS.bobY*RH:0);LF=G.camp?.07+Math.sin(now/170)*.004:.155;
+  const P=G.P,F=Math.min(VW,VH*1.1)*RW/VW*(.5/Math.tan((SET.fov||.74)*Math.PI/3.6)),half=RW/2,HZ=RH/2-CAMB.y*RH;LF=G.camp?.07+Math.sin(now/170)*.004:.155;
   const fx=Math.sin(cam.a),fy=-Math.cos(cam.a),rx=Math.cos(cam.a),ry=Math.sin(cam.a);
   let bx=0,by=0;
   if(FX.bump){const k=(now-FX.bump.t)/220;if(k<1){const a=Math.sin(k*Math.PI)*.07;bx=DX[FX.bump.d]*a;by=DY[FX.bump.d]*a}else FX.bump=null}
@@ -1384,10 +1406,10 @@ function render(now){
   if(G.corpses){const nowD=Date.now();for(const c of G.corpses){if(nowD<c.t)continue;const M=MONS.find(x=>x.s===c.s);if(!M)continue;const ct=corpseTex(c.s,!!c.b,c.f||'');
     spr.push({x:c.x+.5,y:c.y+.5,tex:ct.tex,sz:Math.min(1.1,M.sz*(c.b?1.3:1))*ct.k,wmul:ct.wm,lift:0,hp:1,flip:!!c.fl,corpse:1})}}
   let boss=null;
-  for(const m of G.mons){const M=MONS[m.t],lunge=m.wind?-.25*Math.min(1,(now-m.wT)/300):m.atkT&&now-m.atkT<240?Math.sin((now-m.atkT)/240*Math.PI):0;
+  for(const m of G.mons){const M=MONS[m.t],lunge=m.wind?-.25*Math.min(1,(WT-m.wT)/300):m.atkT&&WT-m.atkT<240?Math.sin((WT-m.atkT)/240*Math.PI):0;
     spr.push({x:m.vx+.5-fx*lunge*.25,y:m.vy+.5-fy*lunge*.25,tex:(f=>m.boss?bossTex(M.s,f):MONTEX[M.s][f])((()=>{const idl=m.sleep?0:((Math.floor(now/480)+m.x+m.y)&1),mf=m.f||0,front=!m.sleep&&(m.awake||M.s==='rat'||(DX[mf]*(P.x-m.x)+DY[mf]*(P.y-m.y))>0);
       if(m.wind||(m.atkT&&now-m.atkT<320))return'_a';return front?(idl?'_i':''):(idl?'_bi':'_b')})()),flip:M.s==='rat'&&(DX[m.f||0]*rx+DY[m.f||0]*ry)>0,sz:Math.min(1.1,M.sz*(m.boss?1.3:1))*(1+lunge*.08),
-      flash:m.hitT&&now-m.hitT<160,warn:m.wind?Math.round(70+60*Math.sin((now-m.wT)/50)):0,lift:M.float?.1+Math.sin(now/400+m.x)*.03:0,hp:m.boss?1:m.hp/m.maxhp});
+      flash:m.hitT&&now-m.hitT<160,warn:m.wind?Math.round(70+60*Math.sin((WT-m.wT)/50)):0,lift:M.float?.1+Math.sin(now/400+m.x)*.03:0,hp:m.boss?1:m.hp/m.maxhp});
     if(m.sleep){const zl=Math.min(1.1,M.sz)+.04+((Math.floor(now/600)+m.x)&1)*.05;spr.push({x:m.vx+.5,y:m.vy+.5,tex:TEX.zz,sz:.13,lift:zl,hp:1})}}
   if(FX.bolt){const k=(now-FX.bolt.t)/180;if(k<1){const dd=.45+k*(FX.bolt.d-.45);
     spr.push({x:P.px+fx*dd,y:P.py+fy*dd,tex:orbTex(FX.bolt.c),sz:FX.bolt.sz,lift:.42,hp:1,glow:1})}else FX.bolt=null}
@@ -1452,16 +1474,17 @@ function frame(now){
     if(document.body.classList.contains('imm')){drawCompass();
       if((now/1000|0)!==(G._lt||0)){G._lt=now/1000|0;drawLog()}
       if(SET.mini&&(now/250|0)!==(G._mt||0)){G._mt=now/250|0;drawMap($('mini'),15,true)}
-      const lh=$('lockhint'),want=!TB()&&!isTouch()&&playing()&&!locked();if(lh.classList.contains('on')!==want)lh.classList.toggle('on',want)}
+      const lh=$('lockhint'),want=!isTouch()&&playing()&&!locked();if(lh.classList.contains('on')!==want)lh.classList.toggle('on',want)}
+    // first-time hint: how to walk, turn and strike; fades once you have walked a few tiles
+    if(!SET.hinted){const B=document.body,on=playing()&&HINT.walk<3;if(HINT.walk>=3){SET.hinted=1;saveSet();setTimeout(()=>B.classList.remove('hint'),1200)}else if(on&&!B.classList.contains('hint')){B.classList.add('hint');requestAnimationFrame(()=>B.classList.add('hinton'))}if(!on)B.classList.remove('hinton')}
     if(!G)return requestAnimationFrame(frame);
-    {const sw=SET.mode!=='rt'?TBS.sway:0;cam.x=G.P.px-.5+Math.cos(G.P.a)*sw;cam.y=G.P.py-.5+Math.sin(G.P.a)*sw;cam.a=G.P.a}
+    {const sw=CAMB.x;cam.x=G.P.px-.5+Math.cos(G.P.a)*sw;cam.y=G.P.py-.5+Math.sin(G.P.a)*sw;cam.a=G.P.a}
     // monsters walk smoothly between tiles at the pace of the world clock
-    const gs=dt*1000/(RT.tick*.8),tbm=SET.mode!=='rt',ez=1-Math.exp(-dt*9);
-    // turn-based: monsters ease out (fast start, soft stop), at least a tile per TBSTEP
-    const glide=(o,key,tgt)=>{const df=tgt-o[key],ad=Math.abs(df);if(ad<.002)o[key]=tgt;else{o[key]+=Math.sign(df)*Math.min(ad,ad>1.5?ad:tbm?Math.max(ad*ez,dt*1000/TBSTEP*.6):gs);moving=true}};
+    const gs=dt*1000/(RT.tick*.8);
+    const glide=(o,key,tgt)=>{const df=tgt-o[key],ad=Math.abs(df);if(ad<.002)o[key]=tgt;else{o[key]+=Math.sign(df)*Math.min(ad,ad>1.5?ad:gs);moving=true}};
     for(const m of G.mons)if(m.px==null){glide(m,'vx',m.x);glide(m,'vy',m.y)}
     const af=Math.floor(now/480);if(af!==animF){animF=af;if(G.mons.some(m=>Math.abs(m.x-P.x)+Math.abs(m.y-P.y)<9))dirty=true}
-    const busy=G.mons.some(m=>m.wind||(m.awake&&Math.abs(m.x-P.x)+Math.abs(m.y-P.y)<14)||(m.sleep&&Math.abs(m.x-P.x)+Math.abs(m.y-P.y)<8&&((now/600|0)!==(last/600|0)))||(m.hitT&&now-m.hitT<200)||(m.atkT&&now-m.atkT<340)||(MONS[m.t].float&&Math.abs(m.x-P.x)+Math.abs(m.y-P.y)<9));
+    const busy=G.mons.some(m=>m.wind||(m.awake&&Math.abs(m.x-P.x)+Math.abs(m.y-P.y)<14)||(m.sleep&&Math.abs(m.x-P.x)+Math.abs(m.y-P.y)<8&&((now/600|0)!==(last/600|0)))||(m.hitT&&now-m.hitT<200)||(m.atkT&&WT-m.atkT<340)||(MONS[m.t].float&&Math.abs(m.x-P.x)+Math.abs(m.y-P.y)<9));
     if(G.camp&&((now/170|0)!==(last/170|0)||true)&&(now/170|0)!==(G._lf||0)){G._lf=now/170|0;dirty=true}
     if(moving||dirty||busy||FX.bump||fxActive(now)){dirty=false;if(render(now))dirty=true}
   }
@@ -1475,6 +1498,8 @@ function hud(){
   $('xpfill').style.width=(100*H.xp/xpNext(H.lvl))+'%';$('mpfill').style.width=(100*clamp(P.mp/maxMP(),0,1))+'%';$('ppc').textContent=H.pp?H.pp:'';$('atkc').textContent=H.weapon.maxAmmo?(H.weapon.ammo??H.weapon.maxAmmo):'';$('lvl').textContent='LV '+H.lvl;
   $('floor').textContent=G.camp?'CAMP':'FLOOR '+G.depth;$('gold').textContent=G.camp?H.bank:P.gold;$('sneakbtn').style.display=G.camp?'none':'';$('potc').textContent=H.potions;
   const u=useMode();setIcon($('useico'),u[0]);$('uselbl').textContent=u[1];
+  {const r=SPELLS.find(x=>x.id===H.ready&&sk(x.s)>=x.req),use=u[2]!=='wait';$('secbtn').classList.toggle('use',use); // USE when something is in front, else CAST
+   setIcon($('secico'),use?u[0]:r?'sp_'+r.s:'cast');$('seclbl').textContent=use?u[1]:r?r.sn:'CAST'}
   $('compass').textContent='NESW'[P.dir];$('sneakbtn').classList.toggle('act',!!P.sneak);{const r=SPELLS.find(x=>x.id===H.ready);if(r){setIcon($('castico'),'sp_'+r.s);$('castlbl').textContent=r.sn;$('castc').textContent=spellCost(r)}else{setIcon($('castico'),'cast');$('castlbl').textContent='CAST';$('castc').textContent=''}}
   const b=G.mons.find(m=>m.boss&&m.awake&&Math.abs(m.x-P.x)+Math.abs(m.y-P.y)<=10);
   if(b){$('bossbar').style.display='block';$('bossname').textContent=MONS[b.t].boss.toUpperCase();$('bossfill').style.width=(100*Math.max(0,b.hp)/b.maxhp)+'%'}
@@ -1484,7 +1509,7 @@ function hud(){
   updateMusic();
 }
 // Immersive HUD: bars, level, XP, gold/floor and the hotbar (rebuilt only when its contents change).
-function hotbarSlots(){const sl=[{k:'pot'}];if(!G||!G.camp)sl.push({k:'sn'});if(!G||!G.camp)for(const S of SPELLS)if(sk(S.s)>=S.req)sl.push({k:'sp',S});return sl.slice(0,9)}
+function hotbarSlots(){const sl=[{k:'pot'}];if(!G||!G.camp)sl.push({k:'sn'});if(!G||!G.camp)for(const S of SPELLS)if(sk(S.s)>=S.req)sl.push({k:'sp',S});return sl.slice(0,8).concat({k:'pk'})} // the pack (all menu pages) is always last
 let hbSig='';
 function immHud(){
   const P=G.P,mh=maxHP(),mm=maxMP();
@@ -1492,7 +1517,7 @@ function immHud(){
   $('imp').firstChild.style.width=(100*clamp(P.mp/mm,0,1))+'%';$('imp').lastChild.textContent=`${P.mp}/${mm}`;
   $('ilv').textContent=H.lvl;$('ixp').firstChild.style.width=(100*H.xp/xpNext(H.lvl))+'%';
   $('tinfo').innerHTML=`${G.camp?'CAMP':'FLOOR '+G.depth}<br><b>${G.camp?H.bank:P.gold} G</b>${H.pp?`<br><span class="good">PERK POINT${H.pp>1?'S':''}: ${H.pp}</span>`:''}${P.sneak?'<br><span class="info">SNEAKING</span>':''}`;
-  const sl=hotbarSlots(),sig=JSON.stringify([gearIcon(H.weapon),H.weapon.ammo,H.potions,H.ready,P.mp,!!P.sneak,sl.map(x=>x.S?x.S.id:x.k)]);
+  const sl=hotbarSlots(),sig=JSON.stringify([gearIcon(H.weapon),H.weapon.ammo,H.potions,H.ready,P.mp,!!P.sneak,H.pp,sl.map(x=>x.S?x.S.id:x.k)]);
   if(sig===hbSig)return;hbSig=sig;
   const rs=SPELLS.find(x=>x.id===H.ready&&sk(x.s)>=x.req),wa=H.weapon.maxAmmo?(H.weapon.ammo??H.weapon.maxAmmo):'';
   $('iwpn').innerHTML=`<button class="hb" data-cmd="hand" data-h="w"><img src="${gearIcon(H.weapon)}"><span class="n">${wa}</span></button><div class="cap">${gname(H.weapon)}</div>`;
@@ -1501,11 +1526,13 @@ function immHud(){
   $('hotbar').innerHTML=sl.map((x,i)=>{let img,n='',cls='';
     if(x.k==='pot'){img=ICON.pot.u;n=H.potions}
     else if(x.k==='sn'){img=ICON.eye.u;if(P.sneak)cls='on'}
+    else if(x.k==='pk'){img=ICON.bag.u;n=H.pp?'+'+H.pp:'';cls='pk'}
     else{img=ICON['sp_'+x.S.s].u;n=spellCost(x.S);if(H.ready===x.S.id)cls='sel';if(P.mp<spellCost(x.S))cls+=' dim'}
-    return`<button class="hs ${cls}" data-cmd="hb" data-i="${i}"><span class="k">${i+1}</span><img src="${img}"><span class="n">${n}</span></button>`}).join('');fitHud()}
+    return`<button class="hs ${cls}" data-cmd="hb" data-i="${i}"><span class="k">${x.k==='pk'?'I':i+1}</span><img src="${img}"><span class="n">${n}</span></button>`}).join('');fitHud()}
 function hotbarUse(i){const x=hotbarSlots()[i];if(!x||!G||!playing())return;audio();
   if(x.k==='pot')ACT.pot();
   else if(x.k==='sn')ACT.sneak();
+  else if(x.k==='pk')goPage('inv');
   else if(x.k==='sp'){if(H.ready===x.S.id)ACT.cast();else{H.ready=x.S.id;log(`${x.S.n} readied. Right-click or R to cast.`,'info');hud()}}}
 // Compass strip (Skyrim-style): cardinal points scroll with your view; stairs and an awake guardian are marked.
 let cmpA=null;
@@ -1550,9 +1577,25 @@ function renderSlots(){let h='';
       <button data-cmd="play" data-s="${i}" class="gold">PLAY</button><button data-cmd="del" data-s="${i}" style="${arm?'background:#6a1a12':''}">${arm?'SURE?':'DEL'}</button></div>`}
   $('slots').innerHTML=h}
 function showTitle(){hideAll();renderSlots();drawLog();$('bossbar').style.display='none';show('titleov');updateMusic()}
-function show(id){ovT=performance.now();$(id).classList.add('show');if(document.pointerLockElement)try{document.exitPointerLock()}catch(e){}}
+function show(id){ovT=performance.now();$(id).classList.add('show');if(document.pointerLockElement)try{document.exitPointerLock()}catch(e){}addStrip()}
+// ---- Menu pages: Pack, Hero, Spells, Map, Log and Options are one menu. A tab strip sits on top; swipe left or right
+// (not inside the backpack grid or the paperdoll, which drag items), Q/E or the arrows on a PC, LB/RB on a controller.
+const PAGES=[['inv','PACK','bagov'],['skills','HERO','bagov'],['spells','SPELLS','castov'],['map','MAP','mapov'],['log','LOG','logov'],['opts','OPTIONS','menuov']];
+function pageOf(){if(!G||G.dead)return null;for(const[k,,ov] of PAGES)if($(ov).classList.contains('show'))return ov==='bagov'?invTab:k;return null}
+function addStrip(){const c=pageOf();if(!c)return;const box=$(PAGES.find(p=>p[0]===c)[2]).querySelector('.box');
+  const old=box.querySelector(':scope>.pgtabs');if(old)old.remove();
+  box.insertAdjacentHTML('afterbegin',`<div class="pgtabs">${PAGES.map(([k,n])=>`<button data-cmd="page" data-p="${k}" class="${k===c?'cur':''}">${n}${k==='skills'&&H.pp?' +'+H.pp:''}</button>`).join('')}</div>`)}
+function goPage(k,d){if(!G)return;for(const[,,ov] of PAGES)$(ov).classList.remove('show');
+  if(k==='inv'||k==='skills'){invTab=k;openBag()}else if(k==='spells')openCast();else if(k==='map')openMap();else if(k==='log')openLog();else openMenu('main');
+  const box=$(PAGES.find(p=>p[0]===k)[2]).querySelector('.box');box.classList.remove('pgL','pgR');if(d){void box.offsetWidth;box.classList.add(d>0?'pgL':'pgR')}}
+function flipPage(d){const c=pageOf();if(!c)return false;const i=PAGES.findIndex(p=>p[0]===c);goPage(PAGES[(i+d+PAGES.length)%PAGES.length][0],d);return true}
+{let sw=null,just=0;
+  document.addEventListener('pointerdown',e=>{sw=null;if(!pageOf()||e.target.closest('.bag,.doll,.slot,.it,input,textarea'))return;sw={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now()}},true);
+  document.addEventListener('pointerup',e=>{const s0=sw;sw=null;if(!s0||e.pointerId!==s0.id)return;const dx=e.clientX-s0.x,dy=e.clientY-s0.y;
+    if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&performance.now()-s0.t<800&&flipPage(dx<0?1:-1))just=performance.now()},true);
+  document.addEventListener('click',e=>{if(performance.now()-just<400){e.stopPropagation();e.preventDefault()}},true)}
 function hideAll(){document.querySelectorAll('.ov').forEach(o=>o.classList.remove('show'))}
-function openMap(){drawMap($('bigmap'),MW,false);show('mapov')}
+function openMap(){drawMap($('bigmap'),MW,false);if($('mapov').classList.contains('show'))addStrip();else show('mapov')}
 function openStairs(){
   $('stairbox').innerHTML=`<h2>THE WAY DOWN</h2><p>The guardian is dead. Darker halls wait below.</p>
    <button class="wide gold" data-cmd="descend">DESCEND TO FLOOR ${G.depth+1}</button>
@@ -1646,7 +1689,7 @@ function invCard(){const sel=invSel,g=sel?(sel.from==='bag'?H.bag[sel.i]:slotIte
 function openBag(){
   if(invTab==='skills'){const box=$('bagbox');box.classList.add('inv');
     box.innerHTML=`<div class="inv">${invTabs()}<div class="iskills">${skillsHTML()}</div><div class="invbtns"><button class="gold" data-cmd="close">CLOSE</button></div></div>`;
-    if(!$('bagov').classList.contains('show'))show('bagov');fitInv();return}
+    if(!$('bagov').classList.contains('show'))show('bagov');else addStrip();fitInv();return}
   const c=Math.max(26,Math.min(38,Math.floor((innerWidth/uiScale()-60)/10)));
   let h=`<div class="inv" style="--c:${c}px">${invTabs()}<div class="invgrid"><div class="doll"><canvas id="avatar" width="34" height="60"></canvas>`;
   for(const k of DOLLSLOTS){const g=slotItem(k),sel=invSel&&invSel.from==='slot'&&invSel.slot===k;
@@ -1658,9 +1701,9 @@ function openBag(){
   h+=`</div><div id="icardw">${invCard()}</div>`;
   h+=`<div class="imats"><h3 style="margin:8px 0 2px">${G&&!G.camp?'MATERIALS CARRIED':'MATERIALS'}</h3>${G&&!G.camp?matsSummary(G.P.mats||{}):matsSummary()}</div></div></div>`;
   h+=`<div class="invbtns"><button class="gold" data-cmd="close">CLOSE</button></div></div>`;
-  const box=$('bagbox');box.classList.add('inv');box.innerHTML=h;if(!$('bagov').classList.contains('show'))show('bagov');
+  const box=$('bagbox');box.classList.add('inv');box.innerHTML=h;if(!$('bagov').classList.contains('show'))show('bagov');else addStrip();
   drawAvatar($('avatar'));fitInv()}
-const invTabs=()=>`<h2 style="margin:0 0 8px">${H.name.toUpperCase()} · LEVEL ${H.lvl}</h2><div class="itabs"><button data-cmd="itab" data-t="inv" class="${invTab==='inv'?'cur':''}">INVENTORY</button><button data-cmd="itab" data-t="skills" class="${invTab==='skills'?'cur':''}">SKILLS &amp; PERKS${H.pp?` <span class="good">(${H.pp})</span>`:''}</button></div>`;
+const invTabs=()=>`<h2 style="margin:0 0 8px">${H.name.toUpperCase()} · LEVEL ${H.lvl}</h2>${G&&!G.dead?'':`<div class="itabs"><button data-cmd="itab" data-t="inv" class="${invTab==='inv'?'cur':''}">INVENTORY</button><button data-cmd="itab" data-t="skills" class="${invTab==='skills'?'cur':''}">SKILLS &amp; PERKS${H.pp?` <span class="good">(${H.pp})</span>`:''}</button></div>`}`;
 // Size the inventory to fit the screen without scrolling (shrinks below the UI scale if needed).
 function fitInv(){const box=$('bagbox');if(!box.classList.contains('inv'))return;const ui=uiScale();
   document.body.classList.toggle('landscape',innerWidth>innerHeight*1.05);
@@ -1743,7 +1786,7 @@ function openCast(){
     for(const S of SPELLS.filter(x=>x.s===sc)){const known=sk(sc)>=S.req,c=spellCost(S);
       h+=`<div class="line"><span class="t" style="${known?'':'opacity:.45'}"><span style="color:${S.c}">${S.n}</span><br><small>${known?S.d:`Learn at ${SKILLS[sc]} ${S.req}`}</small></span>${known?`<button data-cmd="castsp" data-sp="${S.id}" ${P.mp<c?'disabled':''}>CAST<span class="info">${c} MP</span></button>`:''}</div>`}}
   h+=`<button class="wide gold" data-cmd="close">CLOSE</button>`;
-  $('castbox').innerHTML=h;if(!$('castov').classList.contains('show'))show('castov');
+  $('castbox').innerHTML=h;if(!$('castov').classList.contains('show'))show('castov');else addStrip();
 }
 let charOpen={};
 // Skills & perks live in a tab of the inventory window (openChar switches to it).
@@ -2094,6 +2137,7 @@ const STEX={
 
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-cmd]');if(!b||b.disabled)return;
+  if(b.dataset.cmd==='page'&&performance.now()-ovT>120){const c0=pageOf(),i0=PAGES.findIndex(p=>p[0]===c0),i1=PAGES.findIndex(p=>p[0]===b.dataset.p);goPage(b.dataset.p,i1-i0);return} // tabs: quick flips allowed
   if(performance.now()-ovT<350)return;
   audio();const c=b.dataset.cmd;
   if(c==='play'){curSlot=+b.dataset.s;const s=load();if(!s)return;H=ensureSkills(fixNames(migrateHero(s.H)));campFloor=H.waypoint;if(H.migrated){const r=H.migrated;delete H.migrated;save();if(!s.G){enterCamp(`${H.name} returns. The camp has new trainers: skills now grow as you use them, and you have ${H.pp} perk points to spend. Your Might and Toughness training was refunded (${r} gold).`,true);return}}if(s.G){hideAll();resume(s.G)}else enterCamp(`Welcome back, ${H.name}.`,false);return}
@@ -2150,7 +2194,7 @@ document.addEventListener('click',e=>{
   if(c==='empower'){const id=b.dataset.sp,r=(H.spEmp[id]||0),cost=Math.max(1,Math.round((2+r*2)*(has('spellcraft_25')?.75:1)));if(matCount('dust')<cost)return;H.mats.dust-=cost;H.spEmp[id]=r+1;train('spellcraft',4+r*2);SFX.cast();save();hud();openStation('lectern',`${SPELLS.find(x=>x.id===id).n} is now rank ${r+1}.`);return}
 
 });
-$('mapov').addEventListener('click',()=>{if(performance.now()-ovT>=350)$('mapov').classList.remove('show')});
+$('mapov').addEventListener('click',e=>{if(!e.target.closest('.pgtabs')&&performance.now()-ovT>=350)$('mapov').classList.remove('show')});
 $('charov').addEventListener('click',e=>{if(e.target.id==='charov'&&performance.now()-ovT>=350)$('charov').classList.remove('show')});
 $('castov').addEventListener('click',e=>{if(e.target.id==='castov'&&performance.now()-ovT>=350)$('castov').classList.remove('show')});
 function resume(g){if(g.camp){G=null;return enterCamp(`Welcome back, ${H.name}.`,!H.camp)}G=Object.assign({dead:false},g);ensureBlood();for(const it of G.items){it.anim=0;it.h=0}const P0=G.P;if(P0.mp==null)P0.mp=maxMP();P0.ward=P0.ward||0;P0.regen=P0.regen||0;for(const m of G.mons){m.vx=m.x;m.vy=m.y}
@@ -2160,14 +2204,14 @@ function resume(g){if(g.camp){G=null;return enterCamp(`Welcome back, ${H.name}.`
 const overlayOpen=()=>document.querySelector('.ov.show');
 const playing=()=>G&&!G.dead&&!overlayOpen();
 const ACT={fwd:()=>tryMove(0),back:()=>tryMove(2),sl:()=>tryMove(3),sr:()=>tryMove(1),tl:()=>turn(-1),tr:()=>turn(1),
-  atk:()=>rtAttack(),use:useAction,pot:quaff,bag:()=>{invTab='inv';openBag()},map:openMap,cast:()=>{const r=SPELLS.find(x=>x.id===H.ready);if(r&&sk(r.s)>=r.req)cast(r.id);else openCast()},pick:openCast,char:openChar,sneak:toggleSneak,log:openLog};
+  atk:()=>rtAttack(),use:useAction,pot:quaff,bag:()=>{invTab='inv';openBag()},map:openMap,cast:()=>{const r=SPELLS.find(x=>x.id===H.ready);if(r&&sk(r.s)>=r.req)cast(r.id);else openCast()},pick:openCast,char:openChar,sec:()=>{if(useMode()[2]!=='wait')useAction();else ACT.cast()},sneak:toggleSneak,log:openLog};
 const REPEAT={fwd:210,back:210,sl:210,sr:210,tl:280,tr:280,atk:110};
 document.querySelectorAll('[data-a]').forEach(b=>{
   const a=b.dataset.a;let rt=null,rv=null;
   const stop=()=>{clearTimeout(rt);clearInterval(rv);rt=rv=null;b.classList.remove('on')};
-  if(a==='cast'){let lp=null,fired=false;
+  if(a==='cast'||a==='sec'){let lp=null,fired=false;
     b.addEventListener('pointerdown',e=>{e.preventDefault();audio();b.classList.add('on');fired=false;if(!playing())return;lp=setTimeout(()=>{fired=true;lp=null;b.classList.remove('on');openCast()},420)});
-    b.addEventListener('pointerup',()=>{b.classList.remove('on');if(lp){clearTimeout(lp);lp=null;if(!fired&&playing())ACT.cast()}});
+    b.addEventListener('pointerup',()=>{b.classList.remove('on');if(lp){clearTimeout(lp);lp=null;if(!fired&&playing())ACT[a]()}});
     ['pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>{if(lp){clearTimeout(lp);lp=null}b.classList.remove('on')}));
     b.addEventListener('contextmenu',e=>e.preventDefault());return}
   b.addEventListener('pointerdown',e=>{e.preventDefault();audio();b.classList.add('on');if(!playing())return;ACT[a]();
@@ -2180,29 +2224,21 @@ const VIEWEL=$('view'),locked=()=>document.pointerLockElement===VIEWEL;
 VIEWEL.addEventListener('pointerdown',e=>{if(e.target.closest('#sneakbtn')||e.target.closest('#hotbar'))return;e.preventDefault();audio();
   if(e.target.closest('#mapwrap')||e.target.closest('#cmpwrap')){if(playing())openMap();return}
   if(locked()){if(playing()){if(e.button===0){mouseAtk=true;rtAttack()}else if(e.button===2)ACT.cast()}return}
-  if(TB()&&e.button===2){if(playing())ACT.cast();return}
   drag={id:e.pointerId,x:e.clientX,y:e.clientY,lx:e.clientX,moved:0,t:performance.now(),mouse:e.pointerType==='mouse'};
   try{VIEWEL.setPointerCapture(e.pointerId)}catch(err){}});
-VIEWEL.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id||(drag.mouse&&!TB()))return;
-  if(TB()){drag.moved=Math.max(drag.moved,Math.hypot(e.clientX-drag.x,e.clientY-drag.y));if(!playing())return;
-    const sx=e.clientX-drag.x,sy=e.clientY-drag.y;if(Math.max(Math.abs(sx),Math.abs(sy))<SWIPE)return;
-    const a=Math.abs(sx)>Math.abs(sy)?(sx<0?'tl':'tr'):(sy<0?'fwd':'back');
-    if(a===drag.act)return;
-    if(drag.act&&(a==='tl'||a==='tr'))return; // once walking, a sideways wobble doesn't turn you
-    drag.act=a;IN.sw=(a==='fwd'||a==='back')?a:null;TBS.hk=a;TBS.ht=performance.now();audio();ACT[a]();return}const dx=e.clientX-drag.lx,dy=e.clientY-(drag.ly??drag.y);drag.lx=e.clientX;drag.ly=e.clientY;
-  drag.moved=Math.max(drag.moved,Math.hypot(e.clientX-drag.x,e.clientY-drag.y));if(playing()&&drag.moved>8){IN.look+=dx*.0065*(SET.look||1);IN.pitch-=dy*.0045*(SET.look||1)}});
-VIEWEL.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;IN.sw=null;if(!playing())return;
-  if(TB()){IN.sw=null; // swipes already acted while the finger moved; a tap attacks or uses
-    if(!d.act&&d.moved<12)tapView();return}
+VIEWEL.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id||drag.mouse)return;
+  const dx=e.clientX-drag.lx;drag.lx=e.clientX;
+  drag.moved=Math.max(drag.moved,Math.hypot(e.clientX-drag.x,e.clientY-drag.y));if(playing()&&drag.moved>8)IN.look+=dx*.0065*(SET.look||1)});
+VIEWEL.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;if(!playing())return;
   if(d.mouse){tryLock();return}
   if(d.moved<10&&performance.now()-d.t<400)tapView()});
-VIEWEL.addEventListener('pointercancel',()=>{drag=null;IN.sw=null});
+VIEWEL.addEventListener('pointercancel',()=>{drag=null});
 document.addEventListener('mouseup',()=>mouseAtk=false);
-document.addEventListener('mousemove',e=>{if(locked()&&playing()){IN.look+=e.movementX*.0026*(SET.look||1);IN.pitch-=e.movementY*.0026*(SET.look||1)}});
+document.addEventListener('mousemove',e=>{if(locked()&&playing()){IN.look+=e.movementX*.0026*(SET.look||1)}});
 let wasLocked=false;
 const isTouch=()=>document.body.classList.contains('touch');
 // On PCs the cursor only exists in menus: any click or key while playing captures the mouse again.
-function tryLock(){if(TB()||isTouch()||!G||!playing()||locked()||!VIEWEL.requestPointerLock)return;try{const r=VIEWEL.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(err){}}
+function tryLock(){if(isTouch()||!G||!playing()||locked()||!VIEWEL.requestPointerLock)return;try{const r=VIEWEL.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(err){}}
 VIEWEL.addEventListener('contextmenu',e=>e.preventDefault());
 VIEWEL.addEventListener('wheel',e=>{if(!locked()||!playing())return;e.preventDefault();const sp=hotbarSlots().filter(x=>x.k==='sp');if(!sp.length)return;
   let i=sp.findIndex(x=>x.S.id===H.ready);i=(i+(e.deltaY>0?1:-1)+sp.length)%sp.length;H.ready=sp[i].S.id;hud()},{passive:false});
@@ -2228,15 +2264,14 @@ document.addEventListener('keydown',e=>{
     if(open.length){open.forEach(o=>o.classList.remove('show'));return}
     openMenu('main');return}
   const k=e.key.toLowerCase();if(MOVEKEYS.includes(k)||k===' '){KEYS.add(k);if(playing())e.preventDefault();
-    if(TB()&&!e.repeat&&playing()){const a={w:'fwd',arrowup:'fwd',s:'back',arrowdown:'back',a:'tl',d:'tr',arrowleft:'tl',arrowright:'tr',' ':'atk'}[k];
-      audio();TBS.hk=a;TBS.ht=performance.now();ACT[a]();return} // acts (or queues) now; held keys repeat after TBHOLD
     if(k!==' '||e.repeat)return}
-  if((k==='i'||k==='k')&&!e.repeat&&$('bagov').classList.contains('show')){const want=k==='i'?'inv':'skills';if(invTab===want)$('bagov').classList.remove('show');else{invTab=want;openBag()}return}
-  if(k==='m'&&!e.repeat&&$('mapov').classList.contains('show')){$('mapov').classList.remove('show');return}
+  {const pk={i:'inv',k:'skills',m:'map',l:'log'}[k],c=pageOf(),inp=e.target.closest&&e.target.closest('input,textarea');
+   if(pk&&!e.repeat&&!inp&&(c||playing())){if(c===pk)for(const[,,ov] of PAGES)$(ov).classList.remove('show');else{audio();goPage(pk)}return}
+   if(c&&!inp&&['q','e','arrowleft','arrowright'].includes(k)){e.preventDefault();if(!e.repeat)flipPage(k==='q'||k==='arrowleft'?-1:1);return}}
   if(k==='tab'){e.preventDefault();if(!e.repeat&&playing()){SET.mini=SET.mini?0:1;saveSet();applyVideo()}return}
   if(k==='p'&&!e.repeat&&(playing()||$('menuov').classList.contains('show'))){if($('menuov').classList.contains('show'))$('menuov').classList.remove('show');else openMenu('main');return}
   if(!playing())return;audio();
-  if(/^[1-9]$/.test(k)){hotbarUse(+k-1);return}
+  if(/^[1-9]$/.test(k)){if((hotbarSlots()[+k-1]||{}).k!=='pk')hotbarUse(+k-1);return}
   const m={' ':'atk',e:'use',f:'use',enter:'use',h:'pot',i:'bag',m:'map',l:'log',c:'pick',r:'cast',x:'sneak',k:'char'};
   if(m[k]){e.preventDefault();ACT[m[k]]()}});
 
@@ -2252,9 +2287,10 @@ document.addEventListener('click',e=>{if(!e.target.closest('#view'))tryLock()});
 // keep working. The world (monsters, regen) advances every RT.tick ms while no menu is open.
 const RT={tick:700,speed:2.5,turn:2.6,rad:.22};
 const MOVEKEYS=['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'];
-const SWIPE=30; // px a finger must travel before a swipe turns or steps
-const KEYS=new Set(),IN={sw:null,sx:0,sy:0,gx:0,gy:0,gt:0,gp:0,look:0,pitch:0};
-const PITCH_MAX=.55;
+const KEYS=new Set(),IN={sx:0,sy:0,gx:0,gy:0,gt:0,look:0},HINT={walk:0};
+// Head bob, forward or back: each tile the view sways out to one side and dips, then returns to centre; the next tile
+// sways to the other side (a saunter). P.bob advances pi per tile walked and settles at rest. The weapon follows it.
+const BOBY=.012,BOBX=.035,CAMB={x:0,y:0}; // dip (share of view height), sideways sway (tiles)
 let mouseAtk=false,bumpT=0,needRelease=false,wasOv=false,atkReady=0,castReady=0,swingT=-1e4;
 function syncPos(angle){const P=G.P;P.px=P.x+.5;P.py=P.y+.5;if(angle||P.a==null)P.a=P.dir*Math.PI/2;P._tx=P.x;P._ty=P.y}
 const blockedCell=(x,y)=>solid(cell(x,y))||!!npcAt(x,y);
@@ -2266,25 +2302,28 @@ function hitAt(px,py,ox,oy){const r=RT.rad;
   for(const m of G.mons){if(m.px==null)continue;const dn=Math.hypot(px-m.px,py-m.py);if(dn<MON.gap&&dn<Math.hypot(ox-m.px,oy-m.py))return[m.x,m.y]}
   return null}
 function rtUpdate(dt,now){
-  const P=G.P;if(P.px==null||(!TB()&&(P.x!==P._tx||P.y!==P._ty)))syncPos(P.px==null); // turn mode: tbUpdate glides (or snaps after a teleport)
+  const P=G.P;if(P.px==null||P.x!==P._tx||P.y!==P._ty)syncPos(P.px==null);
   const ov=!playing();if(wasOv&&!ov)needRelease=true;wasOv=ov;
-  if(ov){IN.look=IN.pitch=0;return false}
-  if(TB())return tbUpdate(dt,now);
-  if(TBS.g){TBS.g=null;for(const m of G.mons)m.wind=0}
-  const K=k=>KEYS.has(k)?1:0;
-  const turn=IN.look+(K('arrowright')-K('arrowleft')+IN.gt)*RT.turn*dt;IN.look=0;
+  if(ov){IN.look=0;return false}
+  const fl=FLOW(),K=k=>KEYS.has(k)?1:0,dz=v=>Math.sign(v)*Math.max(0,Math.abs(v)-.3)/.7;
+  P.pitch=0;
+  // flow: no strafing; A/D, the stick's sideways push and LB/RB turn
+  const tl=K('arrowright')-K('arrowleft')+IN.gt+(fl?K('d')-K('a')+dz(IN.sx)+IN.gx:0);
+  const turn=IN.look+tl*RT.turn*dt;IN.look=0;
   P.a+=turn;
-  const pd=(IN.pitch+IN.gp*RT.turn*.6*dt)*(SET.invy?-1:1);IN.pitch=0;
-  if(pd)P.pitch=clamp((P.pitch||0)+pd,-PITCH_MAX,PITCH_MAX);
-  let f=(K('w')||K('arrowup'))-(K('s')||K('arrowdown'))-IN.sy-IN.gy,sd=K('d')-K('a')+IN.sx+IN.gx;
+  let f=(K('w')||K('arrowup'))-(K('s')||K('arrowdown'))-IN.sy-IN.gy,sd=fl?0:K('d')-K('a')+IN.sx+IN.gx;
   const len=Math.hypot(f,sd);if(len>1){f/=len;sd/=len}
   const moving=len>.05;if(!moving)needRelease=false;
+  const spd=RT.speed*(P.sneak?.5:1);let walked=0;
   if(moving){
-    const sp=RT.speed*(P.sneak?.5:1)*dt,fx=Math.sin(P.a),fy=-Math.cos(P.a),rx=Math.cos(P.a),ry=Math.sin(P.a);
+    const sp=spd*dt,fx=Math.sin(P.a),fy=-Math.cos(P.a),rx=Math.cos(P.a),ry=Math.sin(P.a);
     const dx=(fx*f+rx*sd)*sp,dy=(fy*f+ry*sd)*sp,ox=P.px,oy=P.py;let hit=hitAt(P.px+dx,P.py,ox,oy);if(!hit)P.px+=dx;
-    const h2=hitAt(P.px,P.py+dy,P.px,oy);if(!h2)P.py+=dy;hit=hit||h2;
-    P.bob=(P.bob||0)+dt*Math.min(1,len)*10;
+    const h2=hitAt(P.px,P.py+dy,P.px,oy);if(!h2)P.py+=dy;
+    walked=Math.hypot(P.px-ox,P.py-oy);if(walked>.5)walked=0; // a teleport is not a walk
   }
+  if(walked>1e-5){P.bob=(P.bob||0)+walked*Math.PI;HINT.walk+=walked}
+  else{const b=P.bob||0,r=Math.round(b/Math.PI)*Math.PI;P.bob=r+(b-r)*Math.exp(-dt*12)}
+  CAMB.y=Math.abs(Math.sin(P.bob))*BOBY;CAMB.x=Math.sin(P.bob)*BOBX;
   const nd=((Math.round(P.a/(Math.PI/2))%4)+4)%4,tx=Math.floor(P.px),ty=Math.floor(P.py);let ch=false;
   if(nd!==P.dir){P.dir=nd;P.turns=nd;ch=true}
   if(tx!==P.x||ty!==P.y){P.x=tx;P.y=ty;P._tx=tx;P._ty=ty;if(!P.sneak)SFX.step();onEnter();if(!G)return true;updateSeen();ch=true}
@@ -2292,85 +2331,26 @@ function rtUpdate(dt,now){
   if((KEYS.has(' ')||mouseAtk)&&now>=atkReady)rtAttack();
   if(!G||G.dead)return true;
   if(now<HS)return true;
-  monUpdate(dt,now);if(!G||G.dead)return true;
-  G.clock=(G.clock||0)+dt*1000;
+  // world time this frame: real time, or in flow only as much as you walked (at your current pace) or an action owes
+  let dtw=dt;
+  if(fl){const b=Math.min(FLOWB,dt*1000);FLOWB-=b;dtw=Math.min(dt,Math.max(walked/spd,b/1000))}
+  if(dtw<=0)return moving||turn!==0;
+  WT+=dtw*1000;
+  monUpdate(dtw,WT);if(!G||G.dead)return true;
+  G.clock=(G.clock||0)+dtw*1000;
   while(G&&!G.dead&&G.clock>=RT.tick){G.clock-=RT.tick;worldTick()}
-  return moving||turn!==0||pd!==0}
-// ---- Turn-based play: the hero steps one tile and turns 90 degrees at a time (with a short glide), and every
-// action that takes time (step, attack, spell, potion, door, wait) ends a turn: the monsters then take theirs.
-// Turning is free. A press made while the glide is still running is queued, so quick taps are never lost.
-// Walking: the camera accelerates (TBACC) up to a cruising speed (TBV), and brakes (TBDEC) only as much as the distance
-// left needs. A step in the same direction may start TBNEXT tiles before arrival: the target moves a tile further and the
-// speed never drops, so walking several tiles is one smooth glide. Anything else (a turn, a step another way, an attack)
-// waits until the camera has settled (TBREST). Turning is a critically damped spring (smooth ease in and out).
-const TBV=2.7,TBACC=16,TBDEC=12,TBNEXT=.45,TBREST=.06,TBWA=12,TBNEXTA=.15,TBATK=260; // tiles/s, tiles/s², tiles/s², tiles, tiles, 1/s, radians, ms
-const TBSTEP=330; // ms a monster takes to glide one tile
-// Head bob, forward or back: each tile the view sways out to one side and dips, then returns to centre; the next tile
-// sways to the other side (a saunter, not a loop). The weapon follows the same path.
-const TBBOB=.012,TBSWAY=.035; // dip (share of view height), sideways sway (tiles)
-const TBS={g:null,q:null,lock:0,moving:false,hk:null,ht:0,vx:0,vy:0,va:0,bobY:0,sway:0};
-// Exact step of a critically damped spring: error e (value minus target) and velocity v after dt seconds.
-function tbSpring(e,v,w,dt){const f=v+w*e,x=Math.exp(-w*dt);return[(e+f*dt)*x,(v-w*f*dt)*x]}
-const TBHOLD=300; // ms a key or stick must be held before it starts repeating (so one slow press is one step)
-const tbBusy=()=>TBS.moving||performance.now()<TBS.lock;
-function tbSync(){const P=G.P;TBS.vx=TBS.vy=TBS.va=0;P.bob=0;P.px=P.x+.5;P.py=P.y+.5;P.a=P.dir*Math.PI/2;P.ta=P.a;P.pitch=0;P._tx=P.x;P._ty=P.y;
-  for(const m of G.mons){m.wind=0;delete m.px;delete m.py;m.vx=m.x;m.vy=m.y}}
-function tbHeld(){const K=k=>KEYS.has(k);
-  if(K('w')||K('arrowup')||IN.gy<-.5||IN.sw==='fwd')return'fwd';if(K('s')||K('arrowdown')||IN.gy>.5||IN.sw==='back')return'back';
-  if(K('arrowleft')||K('a')||IN.gt<-.5||IN.gx<-.5)return'tl';if(K('arrowright')||K('d')||IN.gt>.5||IN.gx>.5)return'tr';
-  if(K(' '))return'atk';return null}
-function tbAct(a){const P=G.P;
-  if(a==='tl'||a==='tr'){const d=a==='tl'?-1:1;P.dir=(P.dir+d+4)%4;P.turns=P.dir;P.ta=(P.ta??P.a)+d*Math.PI/2;TBS.moving=true;hud();dirty=true;return}
-  const rel={fwd:0,sr:1,back:2,sl:3}[a],d=(P.dir+rel)%4;
-  if(!G.camp&&rel===0&&monAt(P.x+DX[d],P.y+DY[d]))return tbAttack();
-  const ox=P.x,oy=P.y;tryMove(rel);if(G&&(G.P.x!==ox||G.P.y!==oy))TBS.moving=true}
-function tbAttack(){if(!G)return;if(G.camp){attack();return}swingT=performance.now();TBS.lock=swingT+TBATK;attack();dirty=true}
-function tbUpdate(dt,now){
-  const P=G.P;if(TBS.g!==G){TBS.g=G;TBS.q=null;tbSync()}
-  IN.look=IN.pitch=0;if(P.pitch)P.pitch=0;if(P.ta==null)P.ta=P.a;
-  let moving=false,turning=false;const tx=P.x+.5,ty=P.y+.5;
-  if(Math.hypot(tx-P.px,ty-P.py)>2.2){P.px=tx;P.py=ty;TBS.vx=TBS.vy=0}  // teleported (blink, stairs): snap
-  const ox=P.px,oy=P.py;
-  {let ex=tx-P.px,ey=ty-P.py,dist=Math.hypot(ex,ey);
-   if(dist<.004&&Math.hypot(TBS.vx,TBS.vy)<.4){P.px=tx;P.py=ty;TBS.vx=TBS.vy=0}
-   else{const want=Math.min(TBV,Math.sqrt(2*TBDEC*dist)),wx=dist>1e-6?ex/dist*want:0,wy=dist>1e-6?ey/dist*want:0;
-     let dvx=wx-TBS.vx,dvy=wy-TBS.vy;const dv=Math.hypot(dvx,dvy),cap=(Math.hypot(wx,wy)<Math.hypot(TBS.vx,TBS.vy)?TBDEC:TBACC)*dt;
-     if(dv>cap){dvx*=cap/dv;dvy*=cap/dv}TBS.vx+=dvx;TBS.vy+=dvy;
-     let mx=TBS.vx*dt,my=TBS.vy*dt;if(mx*ex+my*ey>dist*dist){mx=ex;my=ey}  // never overshoot the tile centre
-     P.px+=mx;P.py+=my;moving=true}}
-  {let e=P.a-P.ta,v=TBS.va;
-   if(Math.abs(e)<.004&&Math.abs(v)<.1){P.a=P.ta;TBS.va=0}
-   else{[e,v]=tbSpring(e,v,TBWA,dt);P.a=P.ta+e;TBS.va=v;moving=true;turning=Math.abs(e)>TBNEXTA}}
-  const left=Math.hypot(tx-P.px,ty-P.py),settled=!turning&&left<TBREST;
-  // a step the same way we're already gliding may start early, so the glide carries on into the next tile
-  const canGo=a=>{if(settled)return true;if(turning||(a!=='fwd'&&a!=='back')||left>TBNEXT)return false;
-    const d=(P.dir+(a==='back'?2:0))%4;return DX[d]*(tx-P.px)+DY[d]*(ty-P.py)>0};
-  {const d=Math.hypot(P.px-ox,P.py-oy);if(d<.5)P.bob=(P.bob||0)+d*Math.PI;
-   if(d<1e-5){const r=Math.round((P.bob||0)/Math.PI)*Math.PI;P.bob=r+((P.bob||0)-r)*Math.exp(-dt*14)} // at rest: settle to a neutral pose
-   TBS.bobY=Math.abs(Math.sin(P.bob||0))*TBBOB;TBS.sway=Math.sin(P.bob||0)*TBSWAY}
-  P._tx=P.x;P._ty=P.y;TBS.moving=!settled;
-  if(now>=TBS.lock&&!G.dead){
-    const h=tbHeld();let a=TBS.q;
-    if(!h)TBS.hk=null;
-    else if(!a){if(h!==TBS.hk){if(canGo(h)){TBS.hk=h;TBS.ht=now;a=h}}else if(now-TBS.ht>=TBHOLD)a=h}
-    if(a&&ACT[a]&&canGo(a)){TBS.q=null;TBS.moving=false;ACT[a]()}}
-  return moving}
+  return true}
 function bumpInto(cx,cy,now){const P=G.P;
   if(cx!==P.x+DX[P.dir]||cy!==P.y+DY[P.dir])return;
   bumpT=now+650;
   if(monAt(cx,cy)){rtAttack();return}
   const m=useMode()[2];if(m==='npc'||m==='gate'||m==='open')useAction()}
 const weaponCD=()=>RT.tick*({dagger:.8,martial:.75,axe:1.15,blunt:1.1,bow:1.1}[H.weapon.wt]||1);
-function rtAttack(){if(TB())return ACT.atk();const now=performance.now();if(!G||now<atkReady)return;
+function rtAttack(){const now=performance.now();if(!G||now<atkReady)return;
   if(G.camp){attack();return}
-  atkReady=now+weaponCD();swingT=now;attack();dirty=true}
+  atkReady=now+weaponCD();swingT=now;attack();spend(weaponCD());dirty=true}
 {const oc=ACT.cast;ACT.cast=()=>{const now=performance.now();
-  if(TB()){if(tbBusy()){TBS.q='cast';return}TBS.lock=now+TBATK;return oc()}
-  if(now<castReady)return;castReady=now+RT.tick*1.1;oc()}}
-// Turn-based routing: moves, attacks, potions and USE go through the glide gate (queued while busy).
-for(const a of['fwd','back','sl','sr','tl','tr','atk','use','pot']){const rt=ACT[a];
-  ACT[a]=()=>{if(!TB()||!G)return rt();if(tbBusy()){TBS.q=a;return}
-    if(a==='atk')return tbAttack();if(a==='use'||a==='pot'){TBS.lock=performance.now()+120;return rt()}tbAct(a)}}
+  if(now<castReady)return;castReady=now+RT.tick*1.1;const mp=G&&G.P.mp;oc();if(G&&G.P.mp!==mp)spend(RT.tick*1.1)}}
 // ---- Monsters in real time: they move freely (m.px/m.py; m.x/m.y is the tile under them), steer along the
 // shortest path or straight at you when close, and telegraph attacks: a wind-up (raised weapon, red glow, growl)
 // before the blow lands. Step out of reach during the wind-up and the attack whiffs.
@@ -2391,6 +2371,7 @@ function monUpdate(dt,now){
   for(const m of G.mons.slice()){
     if(!G.mons.includes(m))continue;
     if(m.px==null){m.px=m.x+.5;m.py=m.y+.5}
+    if(m.wind>now+3000)m.wind=0;if(m.cd>now+5000)m.cd=0;
     const M=MONS[m.t],st=m.st||{},dx=P.px-m.px,dy=P.py-m.py,dist=Math.hypot(dx,dy);
     if(m.wind){m.f=Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0);
       if(now>=m.wind){m.wind=0;m.cd=now+RT.tick*(M.slow?1.9:1.35)*(m.boss?.9:1);
@@ -2460,7 +2441,7 @@ function weaponCanvas(t){let c=WPC.get(t);if(!c){c=document.createElement('canva
 function drawWeapon(now){
   if(!G||G.camp||!H||!H.weapon)return false;
   const c=weaponCanvas(gearIconTex(H.weapon).tex),sz=Math.round(Math.min(VW,VH)*.5),k=(now-swingT)/300,P=G.P;
-  const tbm=SET.mode!=='rt',bob=tbm?Math.abs(Math.sin(P.bob||0))*sz*.04:Math.sin(P.bob||0)*sz*.035,bx=tbm?Math.sin(P.bob||0)*sz*.045:Math.cos((P.bob||0)*.5)*sz*.03,ranged=!!wprop(H.weapon).range;
+  const bob=Math.abs(Math.sin(P.bob||0))*sz*.04,bx=Math.sin(P.bob||0)*sz*.045,ranged=!!wprop(H.weapon).range;
   let ang=-.25,ox=0,oy=0;
   if(k<1){const sw=Math.sin(Math.min(1,k*1.4)*Math.PI);if(ranged){oy=sw*sz*.12;ox=sw*sz*.05}else{ang=-.25-sw*1.25;ox=-sw*sz*.42;oy=-sw*sz*.06}}
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(VW*.84+ox+bx,VH+sz*.34+oy+Math.abs(bob));ctx.rotate(ang);
@@ -2500,22 +2481,22 @@ function openMenu(tab){
       +(document.fullscreenEnabled?optRow('Start in fullscreen','Goes fullscreen on your first click, tap or key press.',cyc('fsStart',SET.fsStart?'ON':'OFF')):'')
       +(document.fullscreenEnabled?optRow('Fullscreen','In Chrome/Edge, tap ESC for the menu and hold ESC to leave fullscreen. F11 also works.',`<button data-cmd="fs">${document.fullscreenElement?'ON':'OFF'}</button>`):'');
   }else if(tab==='controls'){
-    h=`<h2>CONTROLS</h2>`+optRow('Combat','Turn-based: you step tile by tile and monsters act only when you do. Real-time: free movement on a clock.',cyc('mode',SET.mode==='rt'?'REAL-TIME':'TURN-BASED'))+(SET.mode!=='rt'?optRow('Arrow pad','On-screen movement buttons. Off: swipe the view to move (swipe and hold to keep walking).',cyc('pad',SET.pad?'ON':'OFF')):'')+optRow('Look sensitivity','Mouse, touch drag and controller look speed.',slider('look',25,300))+optRow('Invert up/down look','',cyc('invy',SET.invy?'ON':'OFF'))+`<div class="keys">
-      <b>W A S D</b><span>Move and strafe</span><b>MOUSE</b><span>Look around (the cursor only appears in menus)</span><b>ARROWS</b><span>Move and turn</span>
+    h=`<h2>CONTROLS</h2>`+optRow('Time','Flow: the world moves only while you move or act; stand still and it freezes. Real-time: the world runs on its own clock.',cyc('mode',SET.mode==='rt'?'REAL-TIME':'FLOW'))+optRow('Turn sensitivity','Mouse, touch drag and controller turn speed.',slider('look',25,300))+`<div class="keys">
+      <b>W / S</b><span>Walk forward and back</span><b>A / D</b><span>Turn (strafe in real-time)</span><b>MOUSE</b><span>Turn (the cursor only appears in menus)</span><b>ARROWS</b><span>Walk and turn</span>
       <b>LEFT CLICK / SPACE</b><span>Attack (hold to keep swinging)</span><b>RIGHT CLICK / R</b><span>Cast readied spell</span><b>1-9 / WHEEL</b><span>Hotbar: 1 drinks a potion, 2 sneaks, 3+ ready a spell (press again to cast)</span><b>E</b><span>Use: open doors, talk, craft, take stairs (also F, ENTER)</span>
       <b>R</b><span>Cast readied spell</span><b>X</b><span>Sneak</span><b>C</b><span>Pick up</span><b>H</b><span>Drink potion</span>
-      <b>I</b><span>Inventory (press again to close)</span><b>K</b><span>Skills &amp; perks (press again to close)</span><b>M</b><span>Map (press again to close)</span><b>TAB</b><span>Corner minimap on/off</span><b>L</b><span>Log</span><b>ESC / P</b><span>This menu</span></div>
-      <p class="dim" style="font-size:18px;text-align:left">${TB()?'Turn-based: W/S and UP/DOWN step forward and back; A/D, LEFT/RIGHT and LB/RB turn. Turning is free; every step, attack, spell or potion lets the monsters act once. WAIT (E with nothing in front) passes a turn. Touch: swipe the view up or down to step, left or right to turn; swipe up (or down) and hold to keep walking; tap the view to strike the foe in front. An on-screen arrow pad can be switched on above.':'Touch: the stick moves you; drag the view to look around; tap the view or press ATTACK to strike; the USE button opens doors, talks and takes stairs.'}</p>`;
+      <b>I / K / M / L</b><span>Pack, hero, map and log pages (press again to close)</span><b>Q / E</b><span>Previous / next page while the menu is open</span><b>TAB</b><span>Corner minimap on/off</span><b>ESC / P</b><span>This menu</span></div>
+      <p class="dim" style="font-size:18px;text-align:left">Touch: the stick bottom-left walks (push it sideways to turn); drag anywhere on the view to turn; tap the view or ATTACK to strike. The small button is USE when a door, person or stairs is in front of you, and CAST otherwise (hold it for your spells). The pack button at the end of the hotbar opens the menu: swipe left or right through its pages.${SET.mode!=='rt'?' Flow: stand still and time stops. Each swing lets a moment pass (quick weapons, a short one). Sneaking halves your speed, so the world gets twice the time per step.':''}</p>`;
   }
   else if(tab==='saves')h=savesHTML();
   if(tab==='controls')h+=`<h3>CONTROLLER</h3><div class="keys">
-      <b>L-STICK</b><span>Move and strafe</span><b>R-STICK</b><span>Look around</span><b>D-PAD</b><span>Move and turn</span><b>LB / RB</b><span>Strafe</span><b>A</b><span>Attack</span><b>B</b><span>Use: doors, people, stairs</span>
+      <b>L-STICK</b><span>Walk (sideways turns)</span><b>R-STICK</b><span>Turn</span><b>D-PAD</b><span>Walk and turn</span><b>LB / RB</b><span>Turn; flip menu pages</span><b>A</b><span>Attack</span><b>B</b><span>Use: doors, people, stairs</span>
       <b>X</b><span>Cast readied spell</span><b>Y</b><span>Pack</span><b>RT</b><span>Drink potion</span><b>LT</b><span>Sneak</span>
       <b>BACK / VIEW</b><span>Map</span><b>L3 / R3</b><span>Spells / character</span><b>START</b><span>This menu</span></div>
       <p class="dim" style="font-size:18px;text-align:left">In menus: d-pad to move, A to choose, B to go back. PlayStation: A=Cross, B=Circle, X=Square, Y=Triangle.</p>`;
   if(tab!=='main'&&!(tab==='saves'&&SV.mode!=='list'))h+=`<button class="wide gold" data-cmd="mtab" data-t="main">BACK</button>`;
   $('menubox').innerHTML=h;
-  if(!$('menuov').classList.contains('show'))show('menuov');
+  if(!$('menuov').classList.contains('show'))show('menuov');else addStrip();
 }
 // ================= SAVE TRANSFER =================
 // A save code is DDSAVE1:<z|p>:<base64> of the slot's JSON (z = gzip-compressed). Copy, share or
@@ -2591,12 +2572,10 @@ function cycleSet(k){
   else if(k==='ui')SET.ui=nxt(UIS,SET.ui);
   else if(k==='layout')SET.layout=nxt(LAYOUTS,SET.layout);
   else if(k==='flash')SET.flash=SET.flash?0:1;
-  else if(k==='invy')SET.invy=SET.invy?0:1;
   else if(k==='mini')SET.mini=SET.mini?0:1;
   else if(k==='fsStart')SET.fsStart=SET.fsStart?0:1;
   else if(k==='hud')SET.hud=SET.hud==='classic'?'imm':'classic';
-  else if(k==='pad')SET.pad=SET.pad?0:1;
-  else if(k==='mode'){SET.mode=SET.mode==='rt'?'turn':'rt';if(G)log(SET.mode==='rt'?'Real-time play: the world moves on its own clock.':'Turn-based play: the world moves only when you act.','info')}
+  else if(k==='mode'){SET.mode=SET.mode==='rt'?'flow':'rt';FLOWB=0;if(G)log(SET.mode==='rt'?'Real-time play: the world moves on its own clock.':'Flow play: the world moves only when you move or act.','info')}
   saveSet();applyVideo();openMenu(menuTab);
 }
 // In fullscreen, Chrome/Edge can hand Escape to the game (Keyboard Lock API): a tap opens the menu,
@@ -2637,15 +2616,16 @@ function padLoop(now){
     if(st[i]&&!padPrev[i]){padNext[i]=now+380;padPress(i)}
     else if(st[i]&&(PAD_REP[i]||i===0)&&now>=padNext[i]){padNext[i]=now+(REPEAT[PAD_REP[i]]||220);padPress(i,true)}}
   const ov=!!topOverlay(),dz=v=>Math.abs(v)<.2?0:v;
-  if(ov){IN.gx=IN.gy=IN.gt=IN.gp=0}else{
+  if(ov){IN.gx=IN.gy=IN.gt=0}else{
     IN.gx=dz(ax[0]||0)+(st[5]?1:0)-(st[4]?1:0);IN.gy=dz(ax[1]||0)+(b12(gp,12)?-1:0)+(b12(gp,13)?1:0);
-    IN.gt=dz(ax[2]||0)*(SET.look||1)+(b12(gp,15)?1:0)-(b12(gp,14)?1:0);IN.gp=-dz(ax[3]||0)*(SET.look||1)}
+    IN.gt=dz(ax[2]||0)*(SET.look||1)+(b12(gp,15)?1:0)-(b12(gp,14)?1:0)}
   padPrev=st;requestAnimationFrame(padLoop)}
 const b12=(gp,i)=>!!(gp.buttons[i]&&(gp.buttons[i].pressed||gp.buttons[i].value>.5));
 function padPress(i,rep){
   audio();const ov=topOverlay();
   if(i===9){if($('menuov').classList.contains('show'))$('menuov').classList.remove('show');else openMenu('main');return}
   if(ov){
+    if((i===4||i===5)&&!rep&&flipPage(i===5?1:-1))return;
     if(rep&&!PAD_DIR[i])return;
     if(i===8&&ov.id==='mapov'){ov.classList.remove('show');return}
     if(i===1){if(ov.id==='menuov')document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));else if(ov.id!=='titleov'&&ov.id!=='deadov')ov.classList.remove('show');return}

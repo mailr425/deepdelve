@@ -17,6 +17,21 @@ code is the first commit (`c54559b`). From v0.17 on, every build is a commit, so
 
 ## Builds in the repo
 
+### v0.36: Time moves when you move (Dec 14)
+- **Flow time** replaces the grid turn-based mode, and it's the new default. You walk and turn freely, but the dungeon only moves while you do. Stand still and everything freezes, a monster's raised weapon included. Walking passes time at the normal rate. Turning is free. Each swing lets a moment pass, scaled by the weapon: daggers and fists are quick, axes and maces slow. Spells, potions and doors each take a moment too. Options → Controls → Time switches to plain real time. Old settings saved as turn-based load as flow.
+- **Sneaking has costs now.** You move at half speed, so the world gets twice the time per tile. Attacking from the shadows gives you away (the first strike still gets the sneak bonus). You can't start sneaking while a monster is hunting you; break its line of sight first. Dodge and block are halved while you're crouched.
+- **No looking up or down.** Dragging and the mouse only turn you.
+- **Console-style controls on phones and tablets.**
+  - A fixed stick bottom-left: push to walk, push sideways to turn.
+  - Bottom-right, a big ATTACK button and a smaller one that shows USE (OPEN, TALK, EXIT...) when something usable is in front of you, and your readied spell otherwise. Hold it for the spell list.
+  - Drag anywhere on the view to turn; tap to strike. WAIT, POTION, HERO and PACK buttons are gone from the corners.
+  - A/D and the controller's left stick turn too (no strafing in flow).
+- **One menu with pages.** A pack button at the end of the hotbar opens Pack, Hero, Spells, Map, Log and Options as pages of one menu. Swipe left or right between them (not inside the backpack grid or paperdoll, which keep drag and drop), or tap the tabs on top. On a PC, I/K/M/L open a page and Q/E or the arrows flip; on a controller, LB/RB.
+- **First-time hint** showing how to walk, turn and strike. It fades once you've walked a few tiles and doesn't come back.
+- Monster wind-ups and cooldowns now run on a world clock. In real-time mode, closing a menu in the middle of a wind-up no longer lands the blow at once.
+- `test/flow.js` replaces `test/turnbased.js` and `test/tbbot.js`.
+- *Why:* playtest feedback. It wasn't obvious how to move, turning tile by tile felt rigid, looking up and down wasn't needed, and sneaking had no downside, so it was always on. The corners were cluttered.
+
 ### v0.35: Swipe to move, smooth walking (Dec 7)
 - The on-screen arrow pad is gone by default; the whole view takes swipes. A swipe acts as soon as your finger has moved far enough (about 30 px), not when you lift it.
 - Swipe up and hold to keep walking forward, swipe down and hold to keep walking back; lift your finger to stop. A left or right swipe turns once, even if you hold it.
@@ -182,6 +197,8 @@ code is the first commit (`c54559b`). From v0.17 on, every build is a commit, so
 - **Commit small, one feature per commit.** Every bad change is then one `git revert` away. We record commit hashes here, because pushing tags through the sandbox proxy failed.
 
 ### Browser and engine gotchas
+- **Headless Chrome can drop to a few frames a second under load.** The game clamps each frame to 0.1 s, so a clock that runs on frames loses time. Tests should wait for a condition (for example "the action's time has played out") or step the update loop with a fixed dt inside the page, not sleep a fixed time and expect a number.
+- **Keep game timers on a game clock, not the wall clock.** Monster wind-ups used `performance.now()`, so they kept counting while a menu was open. One world clock (`WT`) fixed real time and made flow time possible.
 - **CSS `zoom` breaks click targets** on positioned elements. Scale with `calc(px * var(--u))` instead.
 - **Fullscreen and Keyboard Lock need a user gesture.** Escape only stays with the game in Chrome/Edge when fullscreen is entered from inside the page with `navigator.keyboard.lock`. F11 fullscreen can't keep it.
 - **Sample skies by view angle, not by screen row.** Row-based sampling skewed when looking up and down, and clamping made streaks.

@@ -57,7 +57,7 @@ The script is split by `// ===== SECTION =====` headers. Search for the header t
 | GEAR ICONS | `gearIconTex`: procedural item icons |
 | CAMP | `CAMP_MAP`, `enterCamp`, NPC visitors (`MERCH`, `EVENTS`), trainer, stash |
 | MATERIALS & CRAFTING | `MATCAT`, `STATIONS`, `ELIXIRS`, `craftGear`, salvage, enchant, spellcraft |
-| INPUT | Buttons, swipes, keys; the `ovT` guard that stops taps falling through overlays |
+| INPUT | Buttons, stick, view drag, keys; menu pages (`PAGES`, `goPage`); the `ovT` guard that stops taps falling through overlays |
 | REAL-TIME MOVEMENT | `RT` (tick, speed, turn rate, collision radius), `rtUpdate` (free movement, collision, world clock), `rtAttack` (weapon cooldowns, auto-aim at adjacent foes), `drawWeapon` (weapon in view) |
 | SETTINGS | `SET` (saved as `deepdelve_settings`): resolution preset, brightness, UI scale, layout, flashes, volumes; `applyVideo`, `applyAudio`, audio buses `BUS.mus` / `BUS.sfx` |
 | MAIN MENU / OPTIONS | Escape menu: `openMenu(tab)` with main, sound, video, controls and saves tabs |
@@ -67,23 +67,28 @@ The script is split by `// ===== SECTION =====` headers. Search for the header t
 
 Facing codes are 0=N, 1=E, 2=S, 3=W, with `DX=[0,1,0,-1]` and `DY=[-1,0,1,0]`.
 
-## Turn-based mode (the default since v0.29)
+## Flow time (the default since v0.36)
 
-- `SET.mode` is `'turn'` (default) or `'rt'`; `TB()` tells which. Options → Controls → Combat toggles it, even mid-floor.
-- `endTurn()` runs one `worldTick()` in turn mode; every action that takes time already calls it (step via `tryMove`,
-  `attack`, `cast`, `quaff`, `useAction`). Turning is free. In turn mode `monstersAct` also moves monsters one tile or
-  attacks when adjacent (no wind-ups), and `monUpdate` (free movement) is not run; monsters have no `m.px/m.py`.
-- No strafing in turn mode (A/D and LB/RB turn). `tbUpdate` (called from `rtUpdate`) moves `P.px/P.py` to the tile centre
-  (speed controller, below) and `P.a` to `P.ta` with a critically damped spring (`tbSpring`, rate `TBWA`). Head bob: `P.bob` advances π per tile walked,
-  `TBS.bobY` shifts the horizon in `render` and `TBS.sway` moves the camera sideways
-  (`TBBOB`, `TBSWAY`); `drawWeapon` follows the same path. Monsters ease to their tile (`TBSTEP`). `TBS` holds the input queue and lock;
-  `TBHOLD` is how long a key must be held before it repeats. `ACT.fwd/back/sl/sr/tl/tr/atk/use/pot/cast` are wrapped so a press during a glide is queued.
-- `meleeTarget()` returns the foe in the tile you face. No pointer lock; the view takes swipes and taps.
-- Touch: swipes on the view act as soon as the finger travels `SWIPE` px (in `pointermove`); a vertical swipe held down
-  sets `IN.sw` so `tbHeld` keeps walking; turn swipes don't repeat. The optional `#dpad` (inverted T, `SET.pad`, off by
-  default; `body.pad`) replaces `#stick` when on. Walking uses a speed controller (`TBV`, `TBACC`, `TBDEC`): a step the same
-  way may start `TBNEXT` tiles early (`canGo` in `tbUpdate`), so several tiles are one glide; other actions wait for `TBREST`.
-- Check: `node test/turnbased.js 90` (real key presses, queueing, swipes, then a bot plays from floor 1).
+- `SET.mode` is `'flow'` (default) or `'rt'`; `FLOW()` tells which. Options → Controls → Time toggles it. Old `'turn'`
+  settings load as flow (the grid turn-based mode of v0.29-v0.35 was retired; see CHANGELOG).
+- Movement is the free real-time movement below, but in flow the world only advances while you move or act. `rtUpdate`
+  computes the world time `dtw` for each frame: the distance walked divided by your current speed (sneaking halves the
+  speed, so twice the time per tile), or a burst owed by an action (`FLOWB`, ms, set with `spend(ms)`: a swing =
+  `weaponCD()`, a spell = 1.1 ticks, anything that calls `endTurn()` = .7 ticks). Turning is free.
+- `WT` is the world clock (ms). Monster timers (`m.wind`, `m.cd`, `m.wT`, `m.atkT`) and the render's lunge/glow use
+  it, never `performance.now()`. `monUpdate(dtw, WT)` and `G.clock` → `worldTick()` advance only by `dtw`.
+- No strafing in flow: A/D, the stick's sideways push and the left stick turn. No vertical look anywhere (`P.pitch` is 0).
+- Head bob: `P.bob` advances π per tile walked; `CAMB.y` dips the horizon and `CAMB.x` sways the camera (`BOBY`, `BOBX`);
+  it settles at rest. `drawWeapon` follows the same path.
+- Sneak costs: half speed; `unSneak()` after any attack or offensive spell; `toggleSneak` refuses while `hunted()`;
+  `dodgeCh`/`blockCh` × `snk()` (.5 while sneaking).
+- Touch: fixed `#stick` bottom-left; `.acts` shows only ATTACK and `#secbtn` (`ACT.sec`: USE when `useMode()` isn't
+  'wait', else cast; hold = spell list) in the modern HUD. Dragging the view turns; a tap is `tapView`.
+- Menu pages: `PAGES` (inv, skills, spells, map, log, opts) over `bagov`/`castov`/`mapov`/`logov`/`menuov`. `show()` and
+  each opener call `addStrip()` (tab strip); `goPage(k)`, `flipPage(d)`, `pageOf()`. Swipes start anywhere in an open page
+  except `.bag/.doll/.slot/.it`/inputs. The hotbar's last slot (`k:'pk'`) opens the pack.
+- First-time hint `#hint` (`body.hint`) until `HINT.walk` reaches 3 tiles, then `SET.hinted=1`.
+- Check: `node test/flow.js 60` (time model, sneak, secondary button, pages, hint, then the real-time bot `rtbot.js`).
 
 ## Real-time model (`SET.mode='rt'`)
 
@@ -113,7 +118,6 @@ Facing codes are 0=N, 1=E, 2=S, 3=W, with `DX=[0,1,0,-1]` and `DY=[-1,0,1,0]`.
   mouse wheel cycles spells, right-click casts). `body.touch` (coarse pointer) shows the stick and action buttons
   over the view; on PCs the cursor only exists in menus (`tryLock` re-captures the mouse after any click/key while
   playing). `SET.hud='classic'` restores the original panel layout.
-- Look up/down is a y-shear: the horizon `HZ` moves by `P.pitch*F` (clamped to `PITCH_MAX`).
 - Escape: in fullscreen started from the menu, Chrome/Edge's Keyboard Lock passes Escape to the game
   (hold Escape to leave fullscreen). Opening any overlay releases pointer lock (`show()`).
 
