@@ -17,6 +17,13 @@ code is the first commit (`c54559b`). From v0.17 on, every build is a commit, so
 
 ## Builds in the repo
 
+### v0.38: Smoother fights with small monsters (Dec 14)
+- **No freeze on small kills.** Before, every kill froze the world for about a tenth of a second and shook the camera. Rats (6 HP) and spiders (9 HP) usually die in one hit, so fighting them meant a freeze and a shake on nearly every swing, which felt like a frame-rate drop. Now kills of foes under 10 HP give only a light shake. Tougher foes get a slightly shorter freeze, and bosses keep the full one. Critical hits only freeze on tough foes that survive the hit.
+- **New option:** Options → Video → Hit-stop & shake turns the freeze and camera shake off.
+- **Less garbage per sound.** Noise-based sounds (hits, swings, kills) reuse cached buffers instead of making a new one every time. The monster blood and corpse textures for a floor are built when the floor loads, not at the first kill, so the first kill no longer hitches.
+- **Sprite drawing** uses one object shape for every sprite, so the browser can optimize the loop.
+- *Why:* the user found the frame drop happened most with rats, less with spiders, and not noticeably with goblins. Measuring showed that drawing a rat costs the same as drawing a spider or goblin. The order matched how often each one dies in one hit (rat 6 HP, spider 9, goblin 11): the "drop" was the kill freeze firing on almost every swing.
+
 ### v0.37: Look up and down again, one menu window, faster drawing (Dec 14)
 - **Vertical look is back, with a graduated spring.** Drag the view (or move the mouse, or the right stick) to look up or down. The further you tilt, the more it resists. When you let go, the view eases back to level without overshooting: lift your finger, rest the mouse for about half a second, or centre the stick.
 - **Every menu page is the same window.** Pack, Hero, Spells, Map, Log and Options all have the same size, with the tab strip pinned on top. A big footer shows "‹ previous page", **CLOSE** and "next page ›", so it's obvious you can swipe. Tapping anywhere outside the window closes it, on every page. The Pack page scales to fit the window in landscape.
@@ -195,6 +202,7 @@ code is the first commit (`c54559b`). From v0.17 on, every build is a commit, so
 ## Lessons learned
 
 ### Process
+- **"It lags when X is on screen" may be feel, not frames.** Measure the per-type draw cost before optimizing art. A short freeze-frame (hit-stop) that fires on every swing reads as a frame drop. Effects meant for rare, big moments should scale with how big the moment is.
 - **A playtest bot pays for itself.** It caught the late-game ease in v15 and the floor-1 death spike after the real-time switch, both before a human hit them.
 - **Keep the old mode behind a switch when trying a big mechanic change.** v0.29 put turn-based play back as a setting instead of replacing real time, so both can be compared on the same build and the gear, inventory and look-info work from v0.19-v0.28 carried over untouched.
 - **Check that an animation actually animates, not just where it ends.** v0.29's test checked that a step *ended* centred on the next tile, which a snap passes too. A frame-by-frame trace of one step found the snap. The turn-based test now also checks the head bob in the middle of a step.

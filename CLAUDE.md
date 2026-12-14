@@ -110,7 +110,7 @@ Facing codes are 0=N, 1=E, 2=S, 3=W, with `DX=[0,1,0,-1]` and `DY=[-1,0,1,0]`.
   noticing/waking/losing track and status-effect countdowns.
 - Aiming: melee hits the foe nearest the crosshair within reach (`meleeTarget`); bows, thrown weapons and bolt
   spells fly along the crosshair ray (`lineMons`).
-- Hit feedback: `shake(amp,ms)` on taking damage, and hit-stop (`HS`, world frozen ~70-160 ms) on crits and kills.
+- Hit feedback: `shake(amp,ms)` on taking damage, and hit-stop (`hitStop(ms)` sets `HS`, world frozen ~70-160 ms) on kills and crits of foes with 10+ base HP and bosses only (small one-hit kills felt like lag, v0.38). `SET.shake` turns both off.
 - Minimap: corner map in the modern HUD (`SET.mini`, TAB toggles). M opens and closes the full map.
 - Look info (`lookTarget`, `drawLookInfo`): a name card (station + craft skill, merchant name + wares, door, stairs,
   gate) above the [E] prompt, and the name + health bar of the foe under the crosshair at the top of the view.
