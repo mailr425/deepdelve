@@ -17,6 +17,16 @@ code is the first commit (`c54559b`). From v0.17 on, every build is a commit, so
 
 ## Builds in the repo
 
+### v0.47: Trunelro's camp tutorial (Dec 14)
+- **Trunelro meets new heroes at camp.** The first time a new hero reaches camp (after clearing floor 1, or after falling there), Trunelro waits by the fire. His card leads the way and his talks fill in the rest:
+  - **The pack:** open it and swipe to the HERO page, where skills and perks live.
+  - **Crafting:** tell him what you'd like to make (weapons and metal armor, leather, cloth, or bows and staves) and he gives you 10 fine materials for it. Then craft something at that workbench.
+  - **Merchants:** he gives you enough gold for a piece of gear (a weaponsmith and an armorer are always visiting this time). Buy something.
+  - **Farewell:** a word on the trainer, quartermaster, stash and gate, and a promise: he has heard of a town that needs a delver and will open a way from camp. Then he vanishes in blue light.
+- "I know my way around camp" skips it. Old saves never see it.
+- **The weapon and spell boxes beside the hotbar are gone** in landscape and on PCs (phones in portrait already hid them). ATTACK, the CAST button, the spell-book slot and the mouse cover them.
+- *Why:* the user asked for a camp tutorial built around the UI, crafting and vendors, where the hero tells Trunelro what materials they want and gets gold for a piece of gear. The town portal and town tutorial come next.
+
 ### v0.46: Right stick at the bottom, one spell-book slot (Dec 14)
 - **On phones the right stick and the ATTACK/USE buttons swapped places.** The right stick now sits in the bottom-right corner, level with the left stick, and ATTACK and USE (or CAST) sit above it. In landscape the two buttons sit side by side so they stay clear of the minimap.
 - **The hotbar has one spell slot, the spell book.** It shows the readied spell. Tapping it (or pressing 3) opens the book, where READY picks the spell you'll cast with the CAST button, the spell box, R or right-click. The book no longer casts spells itself.
@@ -259,6 +269,7 @@ code is the first commit (`c54559b`). From v0.17 on, every build is a commit, so
 ## Lessons learned
 
 ### Process
+- **Tests that skip steps can make errors the game never would.** The tutorial test sent a hero to the title screen without leaving camp, so camp kept drawing visitors for a hero who had none. Copy the game's own path (Quit clears the floor first), and guard cheap lookups anyway.
 - **A test that counts how far something moved in wall-clock time is flaky in headless Chrome.** "Turning costs no time" asked for a 0.2 rad turn in half a second and sometimes got 0.1 when the machine was busy. Check the rule (no world time passed), with a loose threshold on the amount.
 - **Names clash in a single file.** The intro's state was first called `IN`, which is already the input object: the whole script failed to load. Search for a short name before adding it.
 - **Run tests from the scratchpad.** v0.42 committed two screenshots because a test ran from the repo folder and wrote them there.

@@ -199,7 +199,7 @@ body.imm.touch.landscape.mini #mini{width:calc(92px*var(--u,1));height:calc(92px
 body.imm.touch.landscape.mini #tinfo{top:calc(110px*var(--u,1) + env(safe-area-inset-top))}
 /* portrait phones: the HUD sits left of the ATTACK/USE buttons; the hotbar wraps, and the weapon/spell boxes (the same as ATTACK and the round cast button) hide */
 body.imm.touch:not(.landscape) #ihud{right:calc(150px + env(safe-area-inset-right))}
-body.imm.touch:not(.landscape) #iwpn,body.imm.touch:not(.landscape) #ispell{display:none}
+#iwpn,#ispell{display:none}
 body.imm.touch:not(.landscape) #hotbar{flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 162px)}
 body.imm.touch:not(.landscape) #ibars .bar{width:calc((100vw - 212px) / 2)}
 body.imm.touch:not(.landscape) #ixp{width:calc(100vw - 182px)}
@@ -348,7 +348,7 @@ body.imm #lockhint.on{display:block;position:absolute;left:50%;top:58%;transform
 <div class="ov" id="mapov"><div class="box panel"><h2>MAP</h2><canvas id="bigmap"></canvas><p class="dim">Tap the map to close</p></div></div>
 
 <script>
-const VERSION='0.46'; // bump with each CHANGELOG.md entry
+const VERSION='0.47'; // bump with each CHANGELOG.md entry
 "use strict";
 const $=id=>document.getElementById(id);
 const MW=33,MH=33;
@@ -817,7 +817,7 @@ function genFloor(depth,xChests=0){
 }
 
 // ================= FLOW =================
-function startRun(depth){
+function startRun(depth){tutHide();
   H.runs++;const buff=H.buff||null;H.buff=null;
   G={depth,turn:0,msgs:[],map:[],seen:[],mons:[],items:[],dead:false,sealed:true,kills:0,startDepth:depth,
      P:{x:0,y:0,dir:0,turns:0,hp:maxHP(),mp:maxMP(),gold:0,ward:0,regen:0,sw:0,sneak:false}};
@@ -1543,7 +1543,7 @@ function frame(now){
     if(FX.deaths.length)moving=true;
     const ease=(o,key,tgt)=>{const df=tgt-o[key];if(Math.abs(df)<.002)o[key]=tgt;else{o[key]+=df*k;moving=true}};
     if(rtUpdate(dt,now))moving=true;
-    if(G&&G.tut)tutTick(now);
+    if(G&&G.tut)tutTick(now);else if(G&&G.camp&&ctOn())ctTick(now);
     if(document.body.classList.contains('imm')){drawCompass();
       if((now/1000|0)!==(G._lt||0)){G._lt=now/1000|0;drawLog()}
       if(SET.mini&&(now/250|0)!==(G._mt||0)){G._mt=now/250|0;drawMap($('mini'),15,true)}
@@ -1600,8 +1600,8 @@ function immHud(){
   const sl=hotbarSlots(),sig=JSON.stringify([gearIcon(H.weapon),H.weapon.ammo,H.potions,H.ready,P.mp,!!P.sneak,H.pp,sl.map(x=>x.k),G.camp?0:hunted()]);
   if(sig===hbSig)return;hbSig=sig;
   const rs=SPELLS.find(x=>x.id===H.ready&&sk(x.s)>=x.req),wa=H.weapon.maxAmmo?(H.weapon.ammo??H.weapon.maxAmmo):'';
-  $('iwpn').innerHTML=`<button class="hb" data-cmd="hand" data-h="w"><img src="${gearIcon(H.weapon)}"><span class="n">${wa}</span></button><div class="cap">${gname(H.weapon)}</div>`;
-  $('ispell').innerHTML=rs?`<button class="hb" data-cmd="hand" data-h="s"><img src="${ICON['sp_'+rs.s].u}"><span class="n">${spellCost(rs)}</span></button><div class="cap" style="color:${rs.c}">${rs.n}</div>`
+  if(0)$('iwpn').innerHTML=`<button class="hb" data-cmd="hand" data-h="w"><img src="${gearIcon(H.weapon)}"><span class="n">${wa}</span></button><div class="cap">${gname(H.weapon)}</div>`;
+  if(0)$('ispell').innerHTML=rs?`<button class="hb" data-cmd="hand" data-h="s"><img src="${ICON['sp_'+rs.s].u}"><span class="n">${spellCost(rs)}</span></button><div class="cap" style="color:${rs.c}">${rs.n}</div>`
     :`<button class="hb" data-cmd="hand" data-h="s"></button><div class="cap dim">NO SPELL</div>`;
   $('hotbar').innerHTML=sl.map((x,i)=>{let img,n='',cls='';
     if(x.k==='pot'){img=ICON.pot.u;n=H.potions}
@@ -1948,8 +1948,8 @@ const curBuff=()=>(G&&!G.camp&&G.buff)||null;
 const stockGear=(kind,il,pref,rar)=>{for(let i=0;i<30;i++){const g=rollGear(il,rar?1:0);if(g.kind!==kind&&!(kind==='as'&&(g.kind==='a'||g.kind==='s')))continue;
   if(pref&&Math.random()<.5&&((g.kind==='w'&&g.wt!==pref)||(g.kind==='a'&&g.at!==pref)))continue;if(rar&&!g.rar)continue;return g}return rollGear(il)};
 const buyPrice=(g,type)=>Math.round(sellVal(g)*(type==='fence'?2.3:2.6));
-function newCampVisit(){
-  const mt=Object.keys(MERCH).sort(()=>Math.random()-.5).slice(0,2),et=pick(Object.keys(EVENTS)),il=Math.max(1,H.waypoint);
+function newCampVisit(force){
+  const mt=force||Object.keys(MERCH).sort(()=>Math.random()-.5).slice(0,2),et=pick(Object.keys(EVENTS)),il=Math.max(1,H.waypoint);
   const mk=t=>{const v={kind:'merchant',type:t,name:pick(VISNAMES),stock:[]};
     if(t==='weaponsmith')for(let i=0;i<5;i++)v.stock.push({g:stockGear('w',il,i<2?H.weapon.wt:null)});
     if(t==='armorer'){for(let i=0;i<4;i++)v.stock.push({g:stockGear('a',il,i<2?domArmor():null)});for(let i=0;i<2;i++)v.stock.push({g:stockGear('s',il)})}
@@ -1962,7 +1962,7 @@ function newCampVisit(){
   H.camp={vis,chosen:-1};
 }
 function enterCamp(msg,newVisit){tutHide();
-  hideAll();if(newVisit||!H.camp)newCampVisit();
+  hideAll();if(newVisit||!H.camp)newCampVisit(ctOn()?['weaponsmith','armorer']:null);
   campFloor=clamp(campFloor||H.waypoint,1,H.waypoint);
   const map=new Array(MW*MH).fill(WALL),npcs=[];let sx=0,sy=0;
   CAMP_MAP.forEach((r,y)=>[...r].forEach((ch,x)=>{const X=x+COX,Y=y+COY,i=idx(X,Y);
@@ -1971,6 +1971,7 @@ function enterCamp(msg,newVisit){tutHide();
     if(ch==='F')npcs.push({x:X,y:Y,k:'fire'});if(ch==='T')npcs.push({x:X,y:Y,k:'trainer'});if(ch==='Q')npcs.push({x:X,y:Y,k:'quartermaster'});
     if(STCH[ch])npcs.push({x:X,y:Y,k:STCH[ch]});
     if(ch==='S')npcs.push({x:X,y:Y,k:'stash'});
+    if(ch==='F'&&ctOn())npcs.push({x:X,y:Y+1,k:'trunelro'});
     if('123'.includes(ch)){const vi=+ch-1,v=H.camp.vis[vi];if(v&&(H.camp.chosen<0||H.camp.chosen===vi))npcs.push({x:X,y:Y,k:'visitor',vi})}}));
   G={camp:true,depth:0,turn:0,msgs:[],map,seen:new Array(MW*MH).fill(1),mons:[],items:[],npcs,dead:false,sealed:false,kills:0,
      P:{x:sx,y:sy-1,dir:0,turns:0,hp:maxHP(),mp:maxMP(),gold:0,ward:0,regen:0,sw:0,sneak:false}};
@@ -1978,15 +1979,15 @@ function enterCamp(msg,newVisit){tutHide();
   snapCam();FX.fade=performance.now();
   log(msg||`${H.name} rests at camp.`,'info');
   log('Face someone and press USE (E) to talk, or a workbench to craft. The gate at the far end leads down into the depths.','');
-  save();hud();updateMusic();
+  save();hud();updateMusic();if(ctOn()){CTS_SAID='';SFX.pick()}
 }
 const npcAt=(x,y)=>G&&G.npcs&&G.npcs.find(n=>n.x===x&&n.y===y);
 function npcTitle(n){if(n.k==='visitor'){const v=H.camp.vis[n.vi];return v.kind==='merchant'?`${v.name} the ${MERCH[v.type].n}`:`${v.name} the ${EVENTS[v.type].n}`}
-  return{trainer:'Hald the Trainer',quartermaster:'Oswin the Quartermaster',stash:'Your stash',fire:'The campfire'}[n.k]}
+  return{trainer:'Hald the Trainer',trunelro:'Trunelro the Great Wizard',quartermaster:'Oswin the Quartermaster',stash:'Your stash',fire:'The campfire'}[n.k]}
 function interact(n){
   if(n.k==='fire'){log('The fire crackles. You feel safe here.');return}
   if(STATIONS[n.k])return openStation(n.k);
-  ({trainer:openTrainer,quartermaster:openQuarter,stash:openStash,visitor:()=>openVisitor(n.vi)})[n.k]();
+  ({trainer:openTrainer,trunelro:openTrunelro,quartermaster:openQuarter,stash:openStash,visitor:()=>openVisitor(n.vi)})[n.k]();
 }
 let panelFn=null;
 function panel(html,fn){panelFn=fn;$('npcbox').innerHTML=html+`<button class="wide gold" data-cmd="close">LEAVE</button>`;if(!$('npcov').classList.contains('show'))show('npcov')}
@@ -2080,7 +2081,7 @@ function resolveEvent(vi,o){
 function buyFromVisitor(vi,i){
   const v=H.camp.vis[vi],s=v.stock[i];commitVisitor(vi);let msg='';
   if(s.g){const p=buyPrice(s.g,v.type);if(H.bank<p||(!isUpgrade(s.g)&&!bagFits(s.g)))return;H.bank-=p;const g=s.g;v.stock.splice(i,1);
-    if(isUpgrade(g)&&(g.kind!=='s'||!wprop(H.weapon).two)){equip(g,true);msg=`You buy and equip the ${g.n}.`}else{stash(g);msg=`You buy the ${g.n}. It's in your pack.`}}
+    if(ctOn())H.story.bought=1;if(isUpgrade(g)&&(g.kind!=='s'||!wprop(H.weapon).two)){equip(g,true);msg=`You buy and equip the ${g.n}.`}else{stash(g);msg=`You buy the ${g.n}. It's in your pack.`}}
   else if(s.pot){if(H.bank<15||H.potions>=POTION_MAX)return;H.bank-=15;H.potions++;msg='You buy a healing potion.'}
   else if(s.el){const E=ELIXIRS.find(e=>e.k===s.el),p=40+H.waypoint*8;if(H.bank<p)return;H.bank-=p;addBuff(E.k,E.v);v.stock.splice(i,1);msg=`You buy the ${E.n}: ${E.d}.`}
   else if(s.tome){const p=Math.round(80+sk(s.tome)*6);if(H.bank<p)return;H.bank-=p;H.sk[s.tome].lv=Math.min(100,sk(s.tome)+2);v.stock.splice(i,1);msg=`You study the tome. ${SKILLS[s.tome]} rises to ${sk(s.tome)}.`}
@@ -2117,7 +2118,7 @@ const FIRE=[makeTex(mirror(["","......o.",".....oo.","..o..oy.","..oo.oyo","...o
 function npcTex(n,now=0){
   if(n.k==='fire')return FIRE[(Math.floor(now/180))&1];
   if(n.k==='stash')return TEX.chest;if(STEX[n.k])return STEX[n.k];
-  const kind=n.k==='visitor'?(()=>{const v=H.camp.vis[n.vi];return v.kind==='merchant'?MERCH[v.type].npc:EVENTS[v.type].npc})():n.k;
+  const kind=n.k==='visitor'?(()=>{const v=H.camp&&H.camp.vis[n.vi];if(!v)return'sage';return v.kind==='merchant'?MERCH[v.type].npc:EVENTS[v.type].npc})():n.k;
   return npcFrames(kind)[((Math.floor(now/520)+n.x)&1)?'_i':'']}
 function gateTex(){const st=brickTex(31),d=new Uint32Array(1024);
   for(let y=0;y<32;y++)for(let x=0;x<32;x++){
@@ -2178,7 +2179,7 @@ function craftGear(st,i,ti){const S=STATIONS[st],[n,o,base]=S.r[i],k=matKey(S.ma
   const ov=overTier(S.sk,ti);H.mats[k]-=cost;const rr=Math.random(),rar=ov?0:rr<lv*.0025+(mw?.05:0)?2:rr<.08+lv*.006+(mw?.2:0)?1:0;
   const g=rollGear(0,0,Object.assign({},o,{ti,plus:Math.max(0,Math.floor(lv/25)+(mw?1:0)),rar}));
   if(ov){const pen=ov*2;if(g.kind==='w'){g.d=[Math.max(1,g.d[0]-pen),Math.max(2,g.d[1]-pen)]}else if(g.kind==='a')g.a=Math.max(.1,round1(g.a*(1-.2*ov)));else g.a=Math.max(1,g.a-ov);g.base+=' (crude)';nameGear(g)}
-  train(S.sk,4+ti*2.5+ov*3);stash(g);SFX.coin();save();return g}
+  train(S.sk,4+ti*2.5+ov*3);stash(g);if(ctOn())H.story.crafted=1;SFX.coin();save();return g}
 // --- camp panels
 const matLine=(k,need)=>`<span class="${matCount(k)>=need?'good':'bad'}">${need} ${matLabel(k)} (${matCount(k)})</span>`;
 function openStation(st,note){
@@ -2238,6 +2239,7 @@ document.addEventListener('click',e=>{
   if(c==='intronext'||c==='introtap'){introNext();return}
   if(c==='introgo'){introDone(false);return}
   if(c==='introskiptut'){introDone(true);return}
+  if(c==='ct'){ctCmd(b.dataset.o,b.dataset.m);return}
   if(c==='del'){const i=+b.dataset.s;if(delArm.s===i&&performance.now()-delArm.t<4000){try{localStorage.removeItem(slotKey(i))}catch(err){}delArm={s:-1,t:0}}else delArm={s:i,t:performance.now()};renderSlots();return}
   if(c==='title'){save();G=null;H=null;showTitle();return}
   if(c==='go'){hideAll();startRun(campFloor);return}
@@ -2417,6 +2419,58 @@ function tutSay(s,ms){TUT.shown=s;{const fc=$('tutface'),g=fc.getContext('2d');i
 function tutHide(){$('tut').classList.remove('on');document.body.classList.remove('tutsay','tut');clearTimeout(TSAY)}
 function finishTutorial(){const g=G.P.gold;H.bank+=g;H.story.tut=1;tutHide();SFX.stairs();save();
   startRun(1);tutSay('From here you walk alone, but I am never far. Find this floor\'s guardian and cut the knot. Clear it, and we will speak again at camp.',11000)}
+
+// The camp tutorial (v0.47): the first time a new hero reaches camp, Trunelro waits by the fire and walks them through the
+// pack, crafting (he gives fine materials for the craft they choose) and the merchants (he gives gold for one piece of gear).
+// H.story.ct is the step; talk steps move on when you talk to him (openTrunelro), the others when done() turns true.
+const ctOn=()=>!!(H&&H.story&&H.story.tut&&!H.story.camp);
+const CT_ST={forge:['ore','Weapons, metal armor and shields','The Forge stands left of the gate, at the far end of camp'],
+ tanner:['hide','Leather armor','The Tanning Rack stands against the left wall'],
+ loom:['cloth','Robes, gis and handwraps','The Loom stands right of the gate, at the far end of camp'],
+ fletcher:['wood','Bows and staves','The Woodworking Bench stands low on the left wall, by your stash']};
+const merchGone=()=>H.camp&&H.camp.chosen>=0&&H.camp.vis[H.camp.chosen].kind!=='merchant';
+const useKey=()=>isTouch()?'press USE':'press E';
+const CTS=[
+ {k:'meet',talk:1,t:()=>`Welcome home, delver! Come and sit with me by the fire: face me and ${useKey()}.`},
+ {k:'pack',t:()=>`First, your pack: ${isTouch()?'tap the chest at the end of your belt':'press I, or click the chest at the end of your belt'}. Then ${isTouch()?'swipe left':'press E'} to the HERO page, where your skills live.`,done:()=>pageOf()==='skills'},
+ {k:'back',talk:1,t:()=>`Every skill grows as you use it and earns perks at 25, 50, 75 and 100. Close the pack and come back to me (${useKey()}).`},
+ {k:'craft',t:()=>{const c=CT_ST[H.story.ctSt]||CT_ST.forge;return`${c[2]}. Face it, ${useKey()}, and craft something from the materials I gave you.`},done:()=>!!H.story.crafted},
+ {k:'back2',talk:1,t:()=>`Fine work! It waits in your pack: wear it if it suits you. Then come back to me (${useKey()}).`},
+ {k:'buy',t:()=>'Now spend that gold. Talk to a merchant and buy a piece of gear. Mind: trade with one visitor and the others move on.',done:()=>!!H.story.bought||merchGone()},
+ {k:'back3',talk:1,t:()=>`${H.story.bought?'A good choice.':'Ah, the merchants have moved on. No matter.'} Come, one last word by the fire (${useKey()}).`}];
+let CTS_SAID='';
+function ctTick(now){const st=H.story.ct||0,S=CTS[st];if(!S)return;
+  if(S.done&&S.done()){H.story.ct=st+1;save();SFX.pick();return}
+  if($('npcov').classList.contains('show'))return;
+  const t=S.t();if(t!==CTS_SAID||!$('tut').classList.contains('on')){CTS_SAID=t;tutSay(t)}}
+const trunFace=()=>`<img src="${texURL(npcFrames('trunelro')[''])}" style="width:72px;height:72px;image-rendering:pixelated;float:left;margin:0 10px 4px 0">`;
+function ctGold(){let need=0; // enough for the cheapest piece at either merchant
+  for(const v of(H.camp?H.camp.vis:[]))if(v.kind==='merchant'){let lo=1e9;for(const x of v.stock)if(x.g)lo=Math.min(lo,buyPrice(x.g,v.type));if(lo<1e9)need=Math.max(need,lo)}
+  return need?Math.ceil((need+10)/5)*5:80}
+function openTrunelro(){const st=ctOn()?(H.story.ct||0):-1;let h=`<h2>TRUNELRO</h2>${trunFace()}`;const say=t=>`<p style="text-align:left">${t}</p><div style="clear:both"></div>`;
+  if(st===0)h+=say('You cut your first knot, and walked home on your own feet. Well done! This is camp, the one safe place above the Labyrinth. Here you mend, trade, craft and train. Let me show you around.')
+    +`<button class="wide gold" data-cmd="ct" data-o="next">SHOW ME</button><button class="wide" data-cmd="ct" data-o="skip">I KNOW MY WAY AROUND CAMP</button>`;
+  else if(st===2){h+=say('Monsters drop materials when they die: ore, hides, cloth, wood, herbs and arcane dust. The workbenches around camp turn them into gear, and your crafting grows with every piece. Tell me what you would like to make, and I will give you some fine materials to start.');
+    for(const k in CT_ST){const [m,d]=CT_ST[k],mk=matKey(m,1);h+=`<div class="line"><img src="${matTex(mk).u}"><span class="t">${d}<br><small>${STATIONS[k].n} · 10 ${matLabel(mk)}</small></span><button data-cmd="ct" data-o="mat" data-m="${k}">CHOOSE</button></div>`}}
+  else if(st===4)h+=say('Visitors find their way to camp after every floor you clear: merchants, and stranger folk. Only one of them stays each time, so choose well. Here, take this gold, and buy yourself a piece of equipment.')
+    +`<button class="wide gold" data-cmd="ct" data-o="gold">TAKE THE GOLD<span class="coin"> +${ctGold()}G</span></button>`;
+  else if(st===6)h+=say('That is camp. Hald trains you, for gold. Oswin sells potions and buys your spare loot. The chest keeps gear safe even if you fall. And the gate leads down, to any floor whose guardian you have slain.')
+    +say('One thing more. I have heard whispers of a town above that needs a delver. When I have found it, I will open a way for you, right here by the fire.')
+    +`<button class="wide gold" data-cmd="ct" data-o="done">FAREWELL, TRUNELRO</button>`;
+  else if(st>=0)h+=say(CTS[st].t());
+  else h+=say('The Labyrinth waits, delver. I am never far.');
+  panel(h,openTrunelro)}
+function ctCmd(o,m){const st=H.story.ct||0,close=()=>$('npcov').classList.remove('show');
+  if(o==='next'&&st===0){H.story.ct=1}
+  else if(o==='skip'){H.story.camp=1;close();ctLeave();save();return}
+  else if(o==='mat'&&st===2&&CT_ST[m]){const k=matKey(CT_ST[m][0],1);H.mats=H.mats||{};H.mats[k]=(H.mats[k]||0)+10;H.story.ctSt=m;stTier[m]=1;H.story.ct=3;log(`Trunelro gives you 10 ${matLabel(k)}.`,'gold')}
+  else if(o==='gold'&&st===4){const g=ctGold();H.bank+=g;H.story.ct=5;SFX.coin();log(`Trunelro gives you ${g} gold.`,'gold')}
+  else if(o==='done'&&st===6){H.story.camp=1;close();save();hud();ctLeave();return}
+  else return;
+  SFX.pick();save();hud();close();CTS_SAID=''}
+function ctLeave(){tutHide();if(!G||!G.npcs)return;const n=G.npcs.find(n=>n.k==='trunelro');if(!n)return;
+  FX.deaths.push({x:n.x,y:n.y,tex:npcTex(n),sz:.95,t:performance.now(),float:true,dur:900,poof:1});G.npcs=G.npcs.filter(x=>x!==n);
+  log('Trunelro raises his staff and is gone in a swirl of blue light.','info')}
 
 // ================= INPUT =================
 const overlayOpen=()=>document.querySelector('.ov.show');
@@ -2650,7 +2704,7 @@ function lookTarget(){const P=G.P,um=useMode();if(um[2]==='wait')return null;
   if(um[2]==='npc'){const n=npcAt(fx,fy);if(n){const st=STATIONS[n.k];
     if(st){name=st.n;sub=st.sk?`${SKILLS[st.sk]||''} ${sk(st.sk)}`.trim():''}
     else{name=npcTitle(n);if(n.k==='visitor'){const v=H.camp.vis[n.vi];sub=v.kind==='merchant'?MERCH[v.type].d:(EVENTS[v.type].d||'')}
-      else sub={trainer:'Training and conditioning',quartermaster:'Potions; buys your spare gear',stash:'Safe storage, even if you die',fire:'Warm your hands'}[n.k]||''}}}
+      else sub={trainer:'Training and conditioning',trunelro:'Talk to him',quartermaster:'Potions; buys your spare gear',stash:'Safe storage, even if you die',fire:'Warm your hands'}[n.k]||''}}}
   else if(um[2]==='gate'){name='The Dungeon Gate';sub=`Descend to floor ${campFloor}`}
   else if(um[2]==='open'){name='Wooden Door'}
   else if(um[2]==='close'){name='Open Door'}

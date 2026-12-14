@@ -57,7 +57,7 @@ The script is split by `// ===== SECTION =====` headers. Search for the header t
 | GEAR ICONS | `gearIconTex`: procedural item icons |
 | CAMP | `CAMP_MAP`, `enterCamp`, NPC visitors (`MERCH`, `EVENTS`), trainer, stash |
 | MATERIALS & CRAFTING | `MATCAT`, `STATIONS`, `ELIXIRS`, `craftGear`, salvage, enchant, spellcraft |
-| STORY | New-hero path: `INTRO` cards (`openIntro`, `introDraw` procedural scenes, `introDone`), the Threshold tutorial floor (`THRESH` map, `TUTS` steps, `startTutorial`, `tutTick`, `tutSay` = Trunelro's card `#tut`, `finishTutorial`). `H.story` flags (`intro`, `tut`, `camp`); old saves count as done. Check: `node test/tutorial.js` |
+| STORY | New-hero path: `INTRO` cards (`openIntro`, `introDraw` procedural scenes, `introDone`), the Threshold tutorial floor (`THRESH` map, `TUTS` steps, `startTutorial`, `tutTick`, `tutSay` = Trunelro's card `#tut`, `finishTutorial`). Then the camp tutorial (`ctOn`, `CTS` steps saved in `H.story.ct`, Trunelro's talks `openTrunelro`/`ctCmd`, `CT_ST` material choices, `ctGold`; a weaponsmith and an armorer always visit while it runs). `H.story` flags (`intro`, `tut`, `camp`, `ct`, `ctSt`, `crafted`, `bought`); old saves count as done. Check: `node test/tutorial.js` |
 | INPUT | Buttons, stick, view drag, keys; menu pages (`PAGES`, `goPage`); the `ovT` guard that stops taps falling through overlays |
 | REAL-TIME MOVEMENT | `RT` (tick, speed, turn rate, collision radius), `rtUpdate` (free movement, collision, world clock), `rtAttack` (weapon cooldowns, auto-aim at adjacent foes), `drawWeapon` (weapon in view) |
 | SETTINGS | `SET` (saved as `deepdelve_settings`): resolution preset, auto resolution (`SET.dyn`, `DYN.k` scales RW/RH from the frame time; the screen canvas is capped at 2× DPR in `resize`), brightness, UI scale, layout, flashes, volumes; `applyVideo`, `applyAudio`, audio buses `BUS.mus` / `BUS.sfx` |
@@ -119,8 +119,8 @@ Facing codes are 0=N, 1=E, 2=S, 3=W, with `DX=[0,1,0,-1]` and `DY=[-1,0,1,0]`.
   stations, the gate and stairs are used with USE (E key, B on a controller, the USE button, or tapping the
   view). A prompt like `[E] OPEN` shows in the view when something is usable (`useMode`).
 - HUD: `body.imm` (default, `SET.hud`) is the modern full-screen layout: compass strip (`drawCompass`), crosshair,
-  fading notifications (the `#log` restyled), bars + XP, weapon box (left, tap = attack) and readied-spell box (right, tap = cast) around the
-  hotbar (`immHud`, `hotbarSlots`, `hotbarUse`; keys 1-9: 1 = potion, 2 = sneak (`k:'sn'`, lit while sneaking; the floating `#sneakbtn` is classic-HUD only), 3 = the spell book (`k:'sb'`, shows the readied spell; `openBook`; the book's READY = `readysp`). Spells can't be swapped while `hunted()` (`bookLocked`): the book won't open, READY is disabled, the wheel won't cycle;
+  fading notifications (the `#log` restyled), bars + XP, and the
+  hotbar (the weapon and spell boxes `#iwpn`/`#ispell` beside it are hidden since v0.47) (`immHud`, `hotbarSlots`, `hotbarUse`; keys 1-9: 1 = potion, 2 = sneak (`k:'sn'`, lit while sneaking; the floating `#sneakbtn` is classic-HUD only), 3 = the spell book (`k:'sb'`, shows the readied spell; `openBook`; the book's READY = `readysp`). Spells can't be swapped while `hunted()` (`bookLocked`): the book won't open, READY is disabled, the wheel won't cycle;
   mouse wheel cycles spells, right-click casts). `body.touch` (coarse pointer) shows the stick and action buttons
   over the view; on PCs the cursor only exists in menus (`tryLock` re-captures the mouse after any click/key while
   playing). `SET.hud='classic'` restores the original panel layout.
