@@ -183,6 +183,34 @@ body.imm.touch #knob{width:58px;height:58px;margin:-29px 0 0 -29px}
 #tutface{width:calc(48px*var(--u,1));height:calc(48px*var(--u,1));image-rendering:pixelated;flex:none;background:#0a0818;border:1px solid #3a2a6a}
 body.tutsay #log{visibility:hidden}
 body.imm:not(.touch) #tut{top:calc(44px*var(--u,1))}
+/* towns (v0.48): full-screen scene, text, topics, carried items */
+#townov{padding:0!important;background:#07060a;align-items:stretch;justify-content:stretch}
+#townbox{display:flex;flex-direction:column;width:100%;height:100%;padding-top:env(safe-area-inset-top)}
+#townscene{position:relative;width:min(100%,calc(56vh*1.6));aspect-ratio:16/10;margin:0 auto;flex:none}
+#towncv{width:100%;height:100%;image-rendering:pixelated;display:block}
+#townhs{position:absolute;inset:0}
+.ths{position:absolute;background:transparent!important;border:0!important;box-shadow:none!important;padding:0;min-height:0;cursor:pointer}
+.ths::after{content:'';position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:rgba(255,236,170,.6);box-shadow:0 0 6px #ffe9a8;animation:tpulse 1.8s ease-in-out infinite}
+.ths.tlk::after{background:rgba(200,176,255,.7);box-shadow:0 0 6px #c8b0ff}.ths.tgt::after{background:rgba(120,220,120,.8);box-shadow:0 0 8px #9ee080}
+@keyframes tpulse{50%{opacity:.25;transform:scale(.7)}}
+.tex{position:absolute;font-size:10px;padding:4px 8px;background:rgba(10,8,6,.72)!important;border:2px solid #8a6c48;color:#ffe9a8;min-height:40px}
+.texl{left:4px;bottom:6px}.texr{right:4px;bottom:6px}.texu{left:50%;top:4px;transform:translateX(-50%)}.texd{left:50%;bottom:4px;transform:translateX(-50%)}
+#towntoast{position:absolute;left:50%;top:8px;transform:translateX(-50%);background:rgba(20,40,20,.85);border:2px solid #9ee080;color:#d8ffd0;font-size:10px;padding:5px 9px;opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap}
+#towntoast.on{opacity:1}
+#townpanel{flex:1;display:flex;flex-direction:column;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));min-height:0;width:100%;max-width:820px;margin:0 auto}
+#towntxt{flex:1;min-height:60px;overflow:auto;background:#120e18;border:2px solid #3a2a6a;padding:8px 10px;font-size:18px;line-height:1.15;color:#ece4ff;text-align:left;white-space:pre-line}
+#townwho{display:block;color:#c8b0ff;font-weight:normal;font-size:10px;margin-bottom:4px}
+#townsay ul{margin:6px 0 0;padding-left:18px}#townsay li{margin-bottom:5px}.tgoal{color:#ffd36a;font-weight:normal}
+#townopts{display:flex;flex-direction:column;gap:4px;flex:none;max-height:40%;overflow:auto}#townopts button{min-height:44px;text-align:left;font-size:11px;padding:6px 10px}
+#townopts button.asked{color:#a898c8}#townopts button.bye{background:#241a12}
+#townbar{display:flex;gap:6px;align-items:center;flex:none}#townitems{display:flex;gap:4px;flex:1;align-items:center;min-width:0;overflow-x:auto}#townitems .dim{font-size:10px}
+.titm{width:48px;height:48px;min-height:48px;padding:4px;flex:none}.titm.sel{outline:3px solid #9ee080;outline-offset:-1px}.titm img{width:34px;height:34px;image-rendering:pixelated}
+#townbar>button{min-height:48px;font-size:10px;padding:4px 8px;flex:none}
+body.landscape #townbox{flex-direction:row;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+body.landscape #townscene{width:min(62vw,calc(100vh*1.6));align-self:center;margin:0}
+body.landscape #townpanel{padding-top:8px;max-width:none}
+body.landscape #townscene{width:min(56vw,calc(100vh*1.6))}body.landscape #towntxt{font-size:15px;padding:6px 8px}body.landscape #townopts button{min-height:40px;padding:4px 8px}body.landscape #townbar>button,body.landscape .titm{min-height:44px;height:44px}body.landscape #townpanel{gap:4px}
+.leg{color:#ff9a3a}.line img.r3{border-color:#ff8a2a}.slot.r3{border-color:#ff8a2a}.it.r3{background:rgba(80,36,10,.9)}
 /* the intro */
 #introov{background:#05040a}#introov .box{max-width:560px;text-align:center}
 #introcv{width:100%;aspect-ratio:16/10;image-rendering:pixelated;display:block;border:2px solid #3a2a6a;cursor:pointer}
@@ -336,6 +364,7 @@ body.imm #lockhint.on{display:block;position:absolute;left:50%;top:58%;transform
   <p class="dim" style="font-size:20px;margin-top:14px">Walk with the stick (WASD on a PC); drag the view to turn. Time only moves when you do: stand still and the dungeon freezes, so take a breath and plan. Tap the view or press ATTACK to strike. Each floor's stairs are sealed by a guardian. Gold buys permanent power at camp.</p>
 </div></div>
 <div class="ov" id="introov"><div class="box panel" id="introbox"><canvas id="introcv" width="160" height="100" data-cmd="introtap"></canvas><p id="introtxt" data-cmd="introtap"></p><div id="introdots"></div><div id="introbtns"></div></div></div>
+<div class="ov" id="townov"><div id="townbox"><div id="townscene"><canvas id="towncv" width="160" height="100"></canvas><div id="townhs"></div><div id="towntoast"></div></div><div id="townpanel"><div id="towntxt"><b id="townwho"></b><span id="townsay"></span></div><div id="townopts"></div><div id="townbar"><div id="townitems"></div><button data-cmd="tjournal">JOURNAL</button><button data-cmd="thint" class="cst">TRUNELRO</button><button data-cmd="menu" aria-label="Menu">☰</button></div></div></div></div>
 <div class="ov" id="menuov"><div class="box panel" id="menubox"></div></div>
 <div class="ov" id="campov"><div class="box panel" id="campbox"></div></div>
 <div class="ov" id="deadov"><div class="box panel" id="deadbox"></div></div>
@@ -348,7 +377,7 @@ body.imm #lockhint.on{display:block;position:absolute;left:50%;top:58%;transform
 <div class="ov" id="mapov"><div class="box panel"><h2>MAP</h2><canvas id="bigmap"></canvas><p class="dim">Tap the map to close</p></div></div>
 
 <script>
-const VERSION='0.47'; // bump with each CHANGELOG.md entry
+const VERSION='0.48'; // bump with each CHANGELOG.md entry
 "use strict";
 const $=id=>document.getElementById(id);
 const MW=33,MH=33;
@@ -589,7 +618,7 @@ const AFFIX={
       {k:'leech',n:'of Leeching',on:'w',v:t=>1+Math.floor(t/4)},{k:'ward',n:'of Warding',on:'asj',v:t=>1+Math.floor(t/3)}]};
 const AFFDESC={flame:v=>`+${v} fire dmg`,keen:v=>`+${v}% crit`,vicious:v=>`+${v}% dmg`,sturdy:v=>`+${v} armor`,shadow:v=>`+${v} stealth`,blessed:v=>`+${v}% spell power`,
  bear:v=>`+${v} max HP`,fox:v=>`+${v}% dodge`,owl:v=>`+${v} max mana`,leech:v=>`heal ${v} on hit`,ward:v=>`+${v} armor`};
-const RARNAME=['','Magic','Rare'],RARCLS=['','info','gold'];
+const RARNAME=['','Magic','Rare','Legendary'],RARCLS=['','info','gold','leg'];
 function pickTier(il){const eff=Math.min(il,13),pool=TIERS.filter(x=>x.t<=eff+1&&x.t>=eff-3);return{T:pick(pool.length?pool:TIERS.slice(-2)),over:Math.max(0,il-13)}}
 function rollGear(depth,bonus=0,o={}){
   const il=depth+bonus;let{T,over}=pickTier(il);if(o.ti!=null){T=TIERS[o.ti];over=0}
@@ -610,7 +639,7 @@ function rollGear(depth,bonus=0,o={}){
   nameGear(g);return g;
 }
 const affMul=g=>g.kind==='a'?SLOTDEF[g.sl||'chest'].am:g.kind==='j'?(g.jt==='ring'?.6:.8):1;
-function nameGear(g){const p=(g.aff||[]).map(a=>AFFIX.pre.find(x=>x.k===a.k)).find(Boolean),s=(g.aff||[]).map(a=>AFFIX.suf.find(x=>x.k===a.k)).find(Boolean);
+function nameGear(g){if(g.lname){g.n=`${g.lname} ${g.base}${g.plus?' +'+g.plus:''}`;return}const p=(g.aff||[]).map(a=>AFFIX.pre.find(x=>x.k===a.k)).find(Boolean),s=(g.aff||[]).map(a=>AFFIX.suf.find(x=>x.k===a.k)).find(Boolean);
   g.n=`${p?p.n+' ':''}${g.base}${g.plus?' +'+g.plus:''}${s?' '+s.n:''}`}
 const gearVal=g=>{if(!g)return 0;let v=g.kind==='w'?(g.d[0]+g.d[1])/2:g.kind==='a'?g.a:g.kind==='j'?2+(g.t||0)*.3:g.a+g.b*20;
   for(const a of g.aff||[])v+=a.k==='flame'?a.v:a.k==='vicious'?v*a.v/100:a.v*.25;return v};
@@ -700,7 +729,7 @@ const starterW=()=>({kind:'w',wt:'sword',base:'Rusty Shortsword',n:'Rusty Shorts
 const starterA=()=>({kind:'a',at:'cloth',base:'Patched Tunic',n:'Patched Tunic',a:1,t:0,plus:0,aff:[],rar:0,starter:1});
 const newHero=()=>({mats:{},spEmp:{},stash:[],ready:'missile',name:pick(HERO_NAMES),lvl:1,xp:0,weapon:starterW(),armor:starterA(),shield:null,bag:[],potions:1,bank:0,
   up:{vit:0,for:0},sk:newSkills(),perks:[],pp:0,waypoint:1,deepest:0,bosses:0,deaths:0,runs:0,kills:0,ver:2,story:{}});
-function ensureSkills(h){h.story=h.story||{intro:1,tut:1,camp:1};h.sk=h.sk||{};for(const k in SKILLS)if(!h.sk[k])h.sk[k]={lv:5,xp:0};h.mats=h.mats||{};h.spEmp=h.spEmp||{};return setupEq(h)}
+function ensureSkills(h){h.story=h.story||{intro:1,tut:1,camp:1,town:1};h.sk=h.sk||{};for(const k in SKILLS)if(!h.sk[k])h.sk[k]={lv:5,xp:0};h.mats=h.mats||{};h.spEmp=h.spEmp||{};h.renown=h.renown||0;return setupEq(h)}
 // Equipment slots (h.eq). Old saves had one suit of armor: it becomes the chest piece, and a matching
 // plain set of the same tier fills the other slots so the hero is not weaker. H.armor stays readable
 // (= the chest piece) for older code paths; it is not saved.
@@ -837,7 +866,7 @@ function enterFloor(){
   log(`Floor ${G.depth}. A powerful presence guards the stairs.`,'boss');
 }
 function descend(){G.depth++;SFX.stairs();hideAll();enterFloor()}
-function completeFloor(){const g=G.P.gold,d=G.depth;H.bank+=g;const mt=bankMats();G=null;campFloor=H.waypoint;SFX.stairs();
+function completeFloor(){const g=G.P.gold,d=G.depth;H.bank+=g;if(d>(H.bestClear||0)){H.bestClear=d;H.renown=(H.renown||0)+1}const mt=bankMats();G=null;campFloor=H.waypoint;SFX.stairs();
   enterCamp(`Floor ${d} cleared! You bank ${g} gold${mt?` and ${mt} materials`:''}. New visitors have arrived at camp.`,true)}
 function returnToCamp(){const g=G.P.gold;H.bank+=g;G=null;SFX.stairs();enterCamp(`You climb back to camp and bank ${g} gold.`,true)}
 function die(){
@@ -1055,7 +1084,7 @@ function quaff(){
 }
 function useMode(){
   const P=G.P;
-  if(G.camp){const fx=P.x+DX[P.dir],fy=P.y+DY[P.dir],n=npcAt(fx,fy);if(n)return['talk',n.k==='stash'?'OPEN':n.k==='fire'?'WARM':STATIONS[n.k]?'CRAFT':'TALK','npc'];if(cell(fx,fy)===GATE)return['down','ENTER','gate'];return['wait','WAIT','wait']}
+  if(G.camp){const fx=P.x+DX[P.dir],fy=P.y+DY[P.dir],n=npcAt(fx,fy);if(n)return['talk',n.k==='stash'?'OPEN':n.k==='portal'?'ENTER':n.k==='fire'?'WARM':STATIONS[n.k]?'CRAFT':'TALK','npc'];if(cell(fx,fy)===GATE)return['down','ENTER','gate'];return['wait','WAIT','wait']}
   if(cell(P.x,P.y)===STAIRS)return G.sealed?['sealed','SEALED','sealed']:['down','EXIT','down'];
   const fx=P.x+DX[P.dir],fy=P.y+DY[P.dir],t=cell(fx,fy);
   if(t===DOOR)return['open','OPEN','open'];
@@ -1678,7 +1707,7 @@ const closePages=()=>{for(const[,,ov] of PAGES)$(ov).classList.remove('show')};
 // Tapping outside the window closes it: menu pages, vendors and other visitors, stations, the stairs prompt, the options.
 // Not the title or death screens, which need a choice.
 document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{const ov=o.id;
-  if(e.target!==o||ov==='titleov'||ov==='deadov'||ov==='introov'||performance.now()-ovT<350)return;
+  if(e.target!==o||ov==='titleov'||ov==='deadov'||ov==='introov'||ov==='townov'||performance.now()-ovT<350)return;
   if(o.classList.contains('pg'))closePages();else o.classList.remove('show')}));
 function goPage(k,d){if(!G)return;for(const[,,ov] of PAGES)$(ov).classList.remove('show');
   if(k==='inv'||k==='skills'){invTab=k;openBag()}else if(k==='spells')openCast();else if(k==='map')openMap();else if(k==='log')openLog();else openMenu('main');
@@ -1892,7 +1921,7 @@ let charOpen={};
 function openChar(){invTab='skills';openBag()}
 function skillsHTML(){
   const inRun=!!G;
-  let h=`<p class="dim" style="margin:0 0 6px">Level ${H.lvl} · XP ${H.xp}/${xpNext(H.lvl)}<br>Deepest floor ${H.deepest} · Guardians slain ${H.bosses} · Deaths ${H.deaths}</p>
+  let h=`<p class="dim" style="margin:0 0 6px">Level ${H.lvl} · XP ${H.xp}/${xpNext(H.lvl)}<br>Deepest floor ${H.deepest} · Guardians slain ${H.bosses} · Deaths ${H.deaths}<br>Renown <span class="leg">${H.renown||0}</span></p>
    <div class="line"><span class="t">HP ${inRun?G.P.hp+'/':''}${maxHP()} · Mana ${inRun?G.P.mp+'/':''}${maxMP()}<br><small>Armor ${armorVal()} · Dodge ${Math.round(dodgeCh()*100)}% · Block ${Math.round(blockCh()*100)}% · Stealth ${Math.max(0,Math.round(stealthVal()))}</small></span></div>
    <div class="line"><span class="t">Perk points: <span class="coin">${H.pp}</span><br><small>Earn 1 every ${BAL.ppEvery} levels (next at level ${(Math.floor(H.lvl/BAL.ppEvery)+1)*BAL.ppEvery}). Skills improve as you use them, and each one unlocks perks at 25, 50, 75 and 100.</small></span></div>`;
   h+='<div class="skcols">';
@@ -1972,6 +2001,7 @@ function enterCamp(msg,newVisit){tutHide();
     if(STCH[ch])npcs.push({x:X,y:Y,k:STCH[ch]});
     if(ch==='S')npcs.push({x:X,y:Y,k:'stash'});
     if(ch==='F'&&ctOn())npcs.push({x:X,y:Y+1,k:'trunelro'});
+    if(ch==='F'&&!ctOn()&&H.story&&H.story.town==='open')npcs.push({x:X,y:Y+1,k:'portal'});
     if('123'.includes(ch)){const vi=+ch-1,v=H.camp.vis[vi];if(v&&(H.camp.chosen<0||H.camp.chosen===vi))npcs.push({x:X,y:Y,k:'visitor',vi})}}));
   G={camp:true,depth:0,turn:0,msgs:[],map,seen:new Array(MW*MH).fill(1),mons:[],items:[],npcs,dead:false,sealed:false,kills:0,
      P:{x:sx,y:sy-1,dir:0,turns:0,hp:maxHP(),mp:maxMP(),gold:0,ward:0,regen:0,sw:0,sneak:false}};
@@ -1980,14 +2010,15 @@ function enterCamp(msg,newVisit){tutHide();
   log(msg||`${H.name} rests at camp.`,'info');
   log('Face someone and press USE (E) to talk, or a workbench to craft. The gate at the far end leads down into the depths.','');
   save();hud();updateMusic();if(ctOn()){CTS_SAID='';SFX.pick()}
+  if(H.town)openTown(H.town.id); // a town visit is never left unfinished
 }
 const npcAt=(x,y)=>G&&G.npcs&&G.npcs.find(n=>n.x===x&&n.y===y);
 function npcTitle(n){if(n.k==='visitor'){const v=H.camp.vis[n.vi];return v.kind==='merchant'?`${v.name} the ${MERCH[v.type].n}`:`${v.name} the ${EVENTS[v.type].n}`}
-  return{trainer:'Hald the Trainer',trunelro:'Trunelro the Great Wizard',quartermaster:'Oswin the Quartermaster',stash:'Your stash',fire:'The campfire'}[n.k]}
+  return{trainer:'Hald the Trainer',trunelro:'Trunelro the Great Wizard',portal:"Trunelro's Portal",quartermaster:'Oswin the Quartermaster',stash:'Your stash',fire:'The campfire'}[n.k]}
 function interact(n){
   if(n.k==='fire'){log('The fire crackles. You feel safe here.');return}
   if(STATIONS[n.k])return openStation(n.k);
-  ({trainer:openTrainer,trunelro:openTrunelro,quartermaster:openQuarter,stash:openStash,visitor:()=>openVisitor(n.vi)})[n.k]();
+  ({trainer:openTrainer,trunelro:openTrunelro,portal:()=>openTown('millbrook'),quartermaster:openQuarter,stash:openStash,visitor:()=>openVisitor(n.vi)})[n.k]();
 }
 let panelFn=null;
 function panel(html,fn){panelFn=fn;$('npcbox').innerHTML=html+`<button class="wide gold" data-cmd="close">LEAVE</button>`;if(!$('npcov').classList.contains('show'))show('npcov')}
@@ -2108,6 +2139,10 @@ const NPCDEF={
  fortune:{pal:{h:'#6a2a5a',s:'#c89878',e:'#e0c040',m:'#8a3a4a',c:'#6a2a5a',d:'#e8c040',b:'#e8c040',p:'#3a1a3a'},ov:['robe']},
  sage:{pal:{h:'#e8e8e8',s:'#d8b090',e:'#1a1410',m:'#9a5a4a',c:'#2a4a8a',d:'#c8c8e8',b:'#6a4a2a',p:'#1a2a4a',r:'#f0f0f0'},ov:['robe','longbeard']},
  trunelro:{pal:{h:'#2a3a9a',s:'#d8b090',e:'#1a1410',m:'#9a5a4a',c:'#2a3a9a',d:'#e8c040',b:'#e8c040',p:'#1a2050',r:'#f4f4f4'},ov:['hat','robe','longbeard']},
+ maren:{pal:{h:'#c8c8d0',s:'#d8b090',e:'#1a1410',m:'#9a5a4a',c:'#3a6a4a',d:'#c8a040',b:'#6a4a2a',p:'#2a3a2a'},ov:['robe']},
+ bram:{pal:{h:'#d0a078',s:'#d8a880',e:'#1a1410',m:'#8a4a3a',c:'#e0d8c8',d:'#7a4a2a',b:'#7a4a2a',p:'#3a2a1a',r:'#5a3a1a'},ov:['bald','mustache']},
+ alda:{pal:{h:'#2a3a6a',s:'#e0c0a0',e:'#1a1410',m:'#9a5a4a',c:'#3a4a8a',d:'#e8e0d0',b:'#e8e0d0',p:'#2a3a6a'},ov:['robe']},
+ tobin:{pal:{h:'#c8c0b0',s:'#d0a890',e:'#1a1410',m:'#8a3ab8',c:'#d8d0c0',d:'#8a7a60',b:'#6a4a2a',p:'#6a5a4a',r:'#c8c0b0'},ov:['beard']},
  cartographer:{pal:{h:'#5a4020',s:'#e0b890',e:'#1a1410',m:'#9a5a4a',c:'#7a5a32',d:'#e8d8a0',b:'#4a3020',p:'#3a2a1a'},ov:[]}};
 const NPCTEX={};
 function npcFrames(kind){if(NPCTEX[kind])return NPCTEX[kind];const D=NPCDEF[kind],half=HUMAN.slice();
@@ -2117,9 +2152,12 @@ const FIRE=[makeTex(mirror(["","......o.",".....oo.","..o..oy.","..oo.oyo","...o
  makeTex(mirror(["",".......o","......oo","...o..oy","...oo.oy","..ooooyy","..oyoyyy",".ooyyyyw",".oyyywww",".oyywwww","..oyywww","...ooyyy",".bbkbbkb","bbkbbkbb",".kbbbbkk"]),{o:'#e8601c',y:'#ffc838',w:'#fff4c0',b:'#6a4020'})];
 function npcTex(n,now=0){
   if(n.k==='fire')return FIRE[(Math.floor(now/180))&1];
+  if(n.k==='portal')return PORTALTX[Math.floor(now/140)&3];
   if(n.k==='stash')return TEX.chest;if(STEX[n.k])return STEX[n.k];
   const kind=n.k==='visitor'?(()=>{const v=H.camp&&H.camp.vis[n.vi];if(!v)return'sage';return v.kind==='merchant'?MERCH[v.type].npc:EVENTS[v.type].npc})():n.k;
   return npcFrames(kind)[((Math.floor(now/520)+n.x)&1)?'_i':'']}
+const PORTALTX=[0,1,2,3].map(f=>{const w=20,h=30,d=new Uint32Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const dx=(x-9.5)/9.5,dy=(y-14.5)/14.5,r=Math.hypot(dx,dy);if(r>1)continue;
+  const a=Math.atan2(dy,dx),q=Math.sin(a*3+r*9-f*Math.PI/2);d[y*w+x]=r>.86?C(30,40,120):q>.3?C(168,208,255):q>-.2?C(74,106,216):C(30,50,144)}return{w,h,d}});
 function gateTex(){const st=brickTex(31),d=new Uint32Array(1024);
   for(let y=0;y<32;y++)for(let x=0;x<32;x++){
     const inside=x>=5&&x<=26&&y>=6,arch=y<10&&Math.hypot(x-15.5,(y-10)*1.3)>10.8;
@@ -2198,7 +2236,7 @@ function openStation(st,note){
     for(const E of ELIXIRS){const ok=lv>=15;h+=`<div class="line"><img src="${ICON.pot.u}"><span class="t" style="${ok?'':'opacity:.5'}">${E.n}<br><small>${ok?`${matLine('herb',3)} + ${matLine('dust',1)} · ${E.d}`:'Needs Alchemy 15'}</small></span>${ok?`<button data-cmd="brew" data-e="${E.k}" ${matCount('herb')<3||matCount('dust')<1?'disabled':''}>BREW</button>`:''}</div>`}}
   if(st==='enchant'){const dc=n=>Math.max(1,Math.round(n*(has('enchant_25')?.75:1)));
     h+=`<p class="dim" style="text-align:left">Imbue plain gear with a bonus (Enchanting 5), reroll a magic item's bonuses (15), or raise magic gear to rare (30). You have ${matCount('dust')} Arcane Dust.</p>`;
-    const items=[['weapon',H.weapon],['shield',H.shield],...EQSLOTS.map(k=>['eq_'+k,H.eq[k]]),...H.bag.map((g,i)=>['bag'+i,g])].filter(x=>x[1]&&!x[1].starter);
+    const items=[['weapon',H.weapon],['shield',H.shield],...EQSLOTS.map(k=>['eq_'+k,H.eq[k]]),...H.bag.map((g,i)=>['bag'+i,g])].filter(x=>x[1]&&!x[1].starter&&!x[1].lname);
     if(!items.length)h+='<p class="dim">No gear to enchant. Starter gear cannot be enchanted.</p>';
     for(const [slot,g] of items){const ti=Math.max(0,TIERS.findIndex(x=>x.t===g.t));let act,cost,need;
       if(!g.rar){act='IMBUE';cost=dc(2+ti);need=5}else if(g.rar===1){act='RARE';cost=dc(6+ti*2);need=30}else{act='REROLL';cost=dc(3+ti);need=15}
@@ -2240,6 +2278,13 @@ document.addEventListener('click',e=>{
   if(c==='introgo'){introDone(false);return}
   if(c==='introskiptut'){introDone(true);return}
   if(c==='ct'){ctCmd(b.dataset.o,b.dataset.m);return}
+  if(c==='thot'){tTap(b.dataset.h);return}
+  if(c==='tgo'){tScene(b.dataset.s);return}
+  if(c==='ttopic'){tTalk(H.town.talk,b.dataset.t);return}
+  if(c==='tbye'){const P=TW.people[H.town.talk];H.town.talk=null;tSay(P?P.n:'',P?'You take your leave.':'');tRender();return}
+  if(c==='titem'){tItem(b.dataset.i);return}
+  if(c==='tjournal'){tJournal();return}
+  if(c==='thint'){tHint();return}
   if(c==='del'){const i=+b.dataset.s;if(delArm.s===i&&performance.now()-delArm.t<4000){try{localStorage.removeItem(slotKey(i))}catch(err){}delArm={s:-1,t:0}}else delArm={s:i,t:performance.now()};renderSlots();return}
   if(c==='title'){save();G=null;H=null;showTitle();return}
   if(c==='go'){hideAll();startRun(campFloor);return}
@@ -2455,22 +2500,203 @@ function openTrunelro(){const st=ctOn()?(H.story.ct||0):-1;let h=`<h2>TRUNELRO</
   else if(st===4)h+=say('Visitors find their way to camp after every floor you clear: merchants, and stranger folk. Only one of them stays each time, so choose well. Here, take this gold, and buy yourself a piece of equipment.')
     +`<button class="wide gold" data-cmd="ct" data-o="gold">TAKE THE GOLD<span class="coin"> +${ctGold()}G</span></button>`;
   else if(st===6)h+=say('That is camp. Hald trains you, for gold. Oswin sells potions and buys your spare loot. The chest keeps gear safe even if you fall. And the gate leads down, to any floor whose guardian you have slain.')
-    +say('One thing more. I have heard whispers of a town above that needs a delver. When I have found it, I will open a way for you, right here by the fire.')
-    +`<button class="wide gold" data-cmd="ct" data-o="done">FAREWELL, TRUNELRO</button>`;
+    +say('One thing more. I have found a town that needs you: Millbrook, a mill village in the hills. Its well has turned black, and its children are falling sick. I will open a way, right here by the fire. Step through when you are ready, but know this: once you are there, you cannot come back until Millbrook\'s trouble is mended. There are no monsters in Millbrook, only people, and a puzzle. Bring your eyes and your wits.')
+    +`<button class="wide gold" data-cmd="ct" data-o="done">OPEN THE PORTAL</button>`;
   else if(st>=0)h+=say(CTS[st].t());
   else h+=say('The Labyrinth waits, delver. I am never far.');
   panel(h,openTrunelro)}
 function ctCmd(o,m){const st=H.story.ct||0,close=()=>$('npcov').classList.remove('show');
   if(o==='next'&&st===0){H.story.ct=1}
-  else if(o==='skip'){H.story.camp=1;close();ctLeave();save();return}
+  else if(o==='skip'){H.story.camp=1;H.story.town='open';close();ctLeave();save();return}
   else if(o==='mat'&&st===2&&CT_ST[m]){const k=matKey(CT_ST[m][0],1);H.mats=H.mats||{};H.mats[k]=(H.mats[k]||0)+10;H.story.ctSt=m;stTier[m]=1;H.story.ct=3;log(`Trunelro gives you 10 ${matLabel(k)}.`,'gold')}
   else if(o==='gold'&&st===4){const g=ctGold();H.bank+=g;H.story.ct=5;SFX.coin();log(`Trunelro gives you ${g} gold.`,'gold')}
-  else if(o==='done'&&st===6){H.story.camp=1;close();save();hud();ctLeave();return}
+  else if(o==='done'&&st===6){H.story.camp=1;H.story.town='open';close();save();hud();ctLeave();return}
   else return;
   SFX.pick();save();hud();close();CTS_SAID=''}
 function ctLeave(){tutHide();if(!G||!G.npcs)return;const n=G.npcs.find(n=>n.k==='trunelro');if(!n)return;
   FX.deaths.push({x:n.x,y:n.y,tex:npcTex(n),sz:.95,t:performance.now(),float:true,dur:900,poof:1});G.npcs=G.npcs.filter(x=>x!==n);
-  log('Trunelro raises his staff and is gone in a swirl of blue light.','info')}
+  log('Trunelro raises his staff and is gone in a swirl of blue light.','info');
+  if(H.story.town==='open'){G.npcs.push({x:n.x,y:n.y,k:'portal'});tutSay('The portal will wait for you by the fire. Step through it when you are ready.',9000)}}
+
+// ================= TOWNS =================
+// Trunelro's towns (v0.48). Garrett's design principle: town quests are point-and-click mysteries with clues and dialogue
+// (Gabriel Knight, Myst), never combat. A town is a set of painted 160x100 scenes (TOWNS[id].scenes: draw, hotspots hs,
+// exits ex) and people who talk through topics. Tap a hotspot to look, talk or take; tap a carried item, then a hotspot,
+// to use it there. H.town holds the visit (scene, items, clues, flags f). You cannot leave until the mystery is solved:
+// the town window ignores taps outside, Escape and B, and loading a save returns you to it (enterCamp). Check: node test/town.js
+const TI={
+ key:{n:'Brass Key',d:"Tobin the miller's spare key, heavy and warm from Bram's pocket.",rows:["..kkk.....",".kyyyk....",".ky.yk....",".kyyyk....","..kyk.....","..kyk.....","..kyykk...","..kyk.....","..kyykk...","...kk....."],pal:{y:'#e8c040'}},
+ lantern:{n:'Lantern',d:'A tin lantern with a fat candle. Bram wants it back.',rows:["...kkkk...","..k....k..","..kkkkkk..",".kmyyyymk.",".kmywwymk.",".kmywwymk.",".kmyyyymk.","..kkkkkk..","...kmmk...",".........."],pal:{m:'#8a8a96',y:'#ffc838',w:'#fff4c0'}},
+ vial:{n:'Holy Water',d:'A stoppered vial from the chapel font. It glows faintly when you shake it.',rows:["....kk....","....kk....","...kbbk...","...k..k...","..kbbbbk..",".kbwbbbbk.",".kbbbbbbk.",".kbbbbwbk.","..kbbbbk..","...kkkk..."],pal:{b:'#6ab0ff',w:'#e8f4ff'}}};
+for(const k in TI){const t=makeTex(TI[k].rows,TI[k].pal);TI[k].tex=t;TI[k].u=texURL(t)}
+let TW=null,TRAF=0,TTOAST=0;
+const TF=()=>H.town.f,tHas=it=>H.town.items.includes(it),tClued=id=>H.town.clues.some(c=>c.id===id);
+function tSay(who,t,html){$('townwho').textContent=who||'';const s=$('townsay');if(html)s.innerHTML=t;else s.textContent=t;$('towntxt').scrollTop=0}
+function tToast(t){const el=$('towntoast');el.textContent=t;el.classList.add('on');clearTimeout(TTOAST);TTOAST=setTimeout(()=>el.classList.remove('on'),2200)}
+function tClue(id,t){if(tClued(id))return;H.town.clues.push({id,t});tToast('New clue in your journal');SFX.pick()}
+function tGive(it){if(tHas(it))return;H.town.items.push(it);tToast(`${TI[it].n}: you carry it now`);SFX.coin()}
+function tDrop(it){H.town.items=H.town.items.filter(x=>x!==it)}
+function openTown(id){TW=TOWNS[id];if(!H.town||H.town.id!==id)H.town={id,scene:TW.start,items:[],clues:[],f:{}};H.town.talk=null;H.town.sel=null;
+  tutHide();hideAll();show('townov');tScene(H.town.scene);cancelAnimationFrame(TRAF);TRAF=requestAnimationFrame(townDraw);save()}
+function tScene(id){const T=H.town,S=TW.scenes[id];T.scene=id;T.talk=null;T.sel=null;
+  if(!T.f['seen_'+id]){T.f['seen_'+id]=1;tSay(S.n,S.first())}else tSay(S.n,S.back?S.back():S.first());tRender();save()}
+const tval=v=>typeof v==='function'?v():v;
+function tTap(hid){const T=H.town,S=TW.scenes[T.scene],h=S.hs.find(x=>x.id===hid);if(!h||(h.show&&!h.show()))return;const sel=T.sel;T.talk=null;T.sel=null;
+  if(sel){const fn=h.use&&h.use[sel];if(fn){const r=fn();if(r)tSay(h.n,r)}else tSay(h.n,`The ${TI[sel].n.toLowerCase()} is no use there.`);return tAfter()}
+  if(h.talk)return tTalk(h.talk);
+  const r=tval(h.look);if(r)tSay(h.n,r);
+  if(h.take&&!TF()['took_'+h.take]){TF()['took_'+h.take]=1;tGive(h.take)}
+  tAfter()}
+function tTalk(pid,tid){const P=TW.people[pid],T=H.town;T.talk=pid;T.sel=null;
+  if(tid){const tp=P.topics.find(x=>x.id===tid);TF()['asked_'+pid+'_'+tid]=1;tSay(P.n,tval(tp.a));if(tp.then)tp.then()}
+  else tSay(P.n,tval(P.hi));
+  tAfter()}
+function tAfter(){if(H.town){save();tRender()}}
+function tItem(it){const T=H.town;T.talk=null;if(T.sel===it){T.sel=null;tSay(TI[it].n,TI[it].d)}else{T.sel=it;tSay(TI[it].n,`Tap where to use the ${TI[it].n.toLowerCase()}. Tap it again to look at it.`)}tRender()}
+function tJournal(){const T=H.town;T.talk=null;T.sel=null;
+  tSay('JOURNAL',`<b class="tgoal">${TW.goal()}</b>`+(T.clues.length?'<ul>'+T.clues.map(c=>`<li>${c.t}</li>`).join('')+'</ul>':'<p>No clues yet. Look around, and talk to people.</p>'),true);tRender()}
+function tHint(){H.town.talk=null;H.town.sel=null;tSay('TRUNELRO',`(His voice drifts through the portal.) "${TW.hint()}"`);tRender()}
+const TEXL={l:'‹ ',r:'',u:'▲ ',d:'▼ '},TEXR={l:'',r:' ›',u:'',d:''};
+function tRender(){const T=H.town,S=TW.scenes[T.scene];
+  $('townhs').innerHTML=S.hs.filter(h=>!h.show||h.show()).map(h=>{const [x,y,w,hh]=tval(h.r);return`<button class="ths${h.talk?' tlk':''}${T.sel?' tgt':''}" data-cmd="thot" data-h="${h.id}" aria-label="${h.n}" style="left:${x/1.6}%;top:${y}%;width:${w/1.6}%;height:${hh}%"></button>`}).join('')
+   +(S.ex||[]).filter(e=>!e.show||e.show()).map(e=>`<button class="tex tex${e.p}" data-cmd="tgo" data-s="${e.to}">${TEXL[e.p]}${e.lab}${TEXR[e.p]}</button>`).join('');
+  let o='';if(T.talk){const P=TW.people[T.talk];for(const tp of P.topics)if(!tp.show||tp.show())o+=`<button class="${TF()['asked_'+T.talk+'_'+tp.id]?'asked':''}" data-cmd="ttopic" data-t="${tp.id}">${tp.q}</button>`;o+=`<button class="bye" data-cmd="tbye">GOODBYE</button>`}
+  $('townopts').innerHTML=o;
+  $('townitems').innerHTML=T.items.map(it=>`<button class="titm${T.sel===it?' sel':''}" data-cmd="titem" data-i="${it}" aria-label="${TI[it].n}"><img src="${TI[it].u}"></button>`).join('')||'<span class="dim">Nothing carried</span>'}
+function townDraw(now){if(!$('townov').classList.contains('show')||!H||!H.town)return;TRAF=requestAnimationFrame(townDraw);
+  const c=$('towncv'),g=c.getContext('2d');g.imageSmoothingEnabled=false;TW.scenes[H.town.scene].draw(g,now/1000,now,TF())}
+function leaveTown(){const T=H.town;if(!T||!T.f.rewarded)return;H.story.town=1;H.town=null;cancelAnimationFrame(TRAF);SFX.stairs();save();hideAll();
+  enterCamp('You step out of the portal beside the campfire. Behind you it folds away to nothing. Millbrook is safe.',false)}
+// a legendary item: the hero's own weapon type, a little above their depth, three strong bonuses and a name of its own
+function makeLegendary(lname){const W=H.weapon||{},o={kind:'w',wt:W.wt||'sword',rar:3};if(W.var)o.var=W.var;
+  const g=rollGear(Math.max(1,H.waypoint)+2,0,o),pre=AFFIX.pre.filter(a=>a.on.includes('w')),suf=AFFIX.suf.filter(a=>a.on.includes('w')),lv=g.t+3,
+    mk=a=>({k:a.k,v:Math.max(2,Math.round(a.v(lv)*1.25))}),s1=pick(suf),s2=pick(suf.filter(a=>a!==s1));
+  g.aff=[mk(pick(pre)),mk(s1),mk(s2)];g.plus=(g.plus||0)+1;if(g.d)g.d=[g.d[0]+1,g.d[1]+1];g.lname=lname;nameGear(g);return g}
+// --- tiny painting helpers for the scenes
+const tR=(g,x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+function tSky(g,a,b,h){const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,a);gr.addColorStop(1,b);g.fillStyle=gr;g.fillRect(0,0,160,h)}
+function tStars(g,t,n,hmax){for(let k=0;k<n;k++){const x=(k*53+7)%160,y=(k*29+3)%hmax;g.fillStyle=Math.sin(t*2+k)>.6?'#fff4c0':'#8a7aa8';g.fillRect(x,y,1,1)}}
+function tHouse(g,x,base,w,h,wall,roof,t,lit){tR(g,x,base-h,w,h,wall);const rh=Math.ceil(w/2)+1;for(let i=0;i<rh;i++)tR(g,x-1+i,base-h-1-i,w+2-2*i,1,roof);
+  for(let k=0;k<lit;k++){const wx=x+4+k*9;if(wx+4>x+w-2)break;tR(g,wx,base-h+5,4,5,Math.sin(t*3+x+k)>.85?'#ffe080':'#ffc838');tR(g,wx+1,base-h+5,1,5,'#c89020')}}
+function tCobbles(g,y0,a,b){tR(g,0,y0,160,100-y0,a);for(let y=y0;y<100;y+=3)for(let x=(y*5)%6;x<160;x+=6)tR(g,x,y,3,1,b)}
+function tPerson(g,kind,x,y,s,now){drawTexAt(g,npcFrames(kind)[((Math.floor(now/600)+x)&1)?'_i':''],x,y,s||1.5)}
+function tPortal(g,x,y,w,h,t,dim){for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){const dx=(xx-w/2+.5)/(w/2),dy=(yy-h/2+.5)/(h/2),r=Math.hypot(dx,dy);if(r>1)continue;
+  const a=Math.atan2(dy,dx),s=Math.sin(a*3+r*9-t*4);g.fillStyle=r>.86?'#1e2a78':s>.3?(dim?'#7a8ad0':'#a8d0ff'):s>-.2?'#4a6ad8':'#1e3290';g.fillRect(x+xx,y+yy,1,1)}}
+function tWater(g,x,y,w,h,t,bad){for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){const p=Math.sin(xx*.6+yy*1.3-t*3);g.fillStyle=bad?(p>.7?'#a04ab8':p>.1?'#3a1a4a':'#24102e'):(p>.7?'#c8e8ff':p>.1?'#3a6ab0':'#2a4a88');g.fillRect(x+xx,y+yy,1,1)}}
+function tKnot(g,cx,cy,t){const p=.5+.5*Math.sin(t*3);for(let k=0;k<7;k++){const a=k*.9+.3;for(let r=6;r<30;r++){const x=Math.round(cx+Math.cos(a)*r*1.6),y=Math.round(cy+Math.sin(a)*r*.35+Math.sin(r*.7+k)*1.5);tR(g,x,y,1,1,((r-t*12)%9+9)%9<2?'#ff4a6a':'#5a1a3a')}}
+  for(let r=7;r>=0;r--){g.fillStyle=r>5?`rgba(208,112,255,${.25+.25*p})`:r>2?'#d070ff':'#ff4a6a';g.beginPath();g.arc(cx,cy,r*(1+.15*p),0,7);g.fill()}tR(g,cx-1,cy-1,2,2,'#fff4f8')}
+// --- Millbrook: the first town and Trunelro's town tutorial
+const TOWNS={millbrook:{n:'Millbrook',start:'square',
+ goal:()=>{const F=TF();return F.rewarded?'Millbrook is safe. Step through the portal to return to camp.':F.knot?'Tell Elder Maren the well will run clean.':F.maren?'Find out what fouled the well.':'Speak with the townsfolk.'},
+ hint:()=>{const F=TF();
+  if(F.rewarded)return'Well done. Step through the portal by the well whenever you are ready.';
+  if(F.knot)return'The knot is undone. Go and tell the elder: she will want to hear it from you.';
+  if(!F.maren)return'Start with the elder by the well. Tap someone to talk with them; tap a thing to look at it.';
+  if(!tClued('well'))return'Look closely at the well itself.';
+  if(!F.seen_mill)return'Bad water comes from somewhere. Follow it upstream: the road north leads to the mill.';
+  if(!tHas('key')&&!F.door)return'The miller is missing and his door is locked. Folk talk at the inn, east of the square. Ask the innkeeper about the miller.';
+  if(!F.door)return'You have the miller\'s key. Tap it at the bottom of the screen, then tap the mill door.';
+  if(!tHas('vial')&&!F.knot)return'Whatever waits below the mill is soured Mana. Sister Alda at the chapel, west of the square, knows how to fight such things.';
+  if(!F.lit)return tHas('lantern')?'You cannot see below. Tap the lantern you carry, then tap the darkness.':'You will need light down there. Bram keeps a lantern on the table at the inn: tap it to take it.';
+  return'That knot is the source of it all. Tap the holy water, then tap the knot.'},
+ people:{
+  maren:{n:'ELDER MAREN',hi:()=>{const F=TF();return F.rewarded?'"Go well, delver. Millbrook will remember you."':F.knot?'"You have a look about you, delver. Good news, I hope?"':F.maren?'"Have you learned anything?"':'"A stranger, stepping out of the light? Then Trunelro heard us. Bless him, and bless you."'},
+   topics:[{id:'well',q:'What happened here?',show:()=>!TF().knot,a:'"Three nights ago the well turned black. It stinks of rot, and of something sweeter. The children who drank from it took ill; Sister Alda nurses them at the chapel. Will you find out what fouled it?"',
+      then:()=>{TF().maren=1;tClue('maren',"Three nights ago Millbrook's well turned black. The children who drank from it are sick; Sister Alda nurses them at the chapel.")}},
+    {id:'src',q:'Where does the well water come from?',show:()=>TF().maren&&!TF().knot,a:'"From the millrace, seeping down through the rock. The stream turns Tobin\'s wheel, north of the square, and runs on down to us."',then:()=>tClue('src','The well is fed by the millrace, the stream that turns Tobin\'s mill wheel north of the square.')},
+    {id:'tobin',q:'Who is Tobin?',show:()=>TF().maren&&!TF().knot,a:'"Our miller. Gruff as a goat, but he would give you his last loaf. Now you ask, I haven\'t seen him at market this week. Bram at the inn would know: Tobin never misses his evening ale."'},
+    {id:'done',q:'The well will run clean again.',show:()=>TF().knot&&!TF().rewarded,a:()=>townReward(),then:()=>{}},
+    {id:'bye2',q:'Will Millbrook be all right?',show:()=>TF().rewarded,a:'"The children\'s fevers broke within the hour. We will be fine now, thanks to you."'}]},
+  bram:{n:'BRAM THE INNKEEPER',hi:'"Welcome to the Tipsy Goose! No ale for strangers tonight, I\'m afraid. The well water\'s spoilt and the barrels are near dry."',
+   topics:[{id:'well',q:'Ask about the well',a:'"Bad business. It went black the very night Tobin\'s mill wheel stopped turning. I heard it go quiet myself, walking home. Strange, that."',then:()=>tClue('wheel','The well went bad the same night Tobin\'s mill wheel stopped turning.')},
+    {id:'tobin',q:'Ask about Tobin the miller',show:()=>TF().maren||TF().asked_bram_well,a:()=>TF().key?'"Find him, would you? And mind my lantern."':'"Tobin? Three days since he came in, and he never misses his ale. Here: he leaves his spare key with me, for the nights he locks himself out after a few. Go and look in on him, would you?"',
+     then:()=>{if(!TF().key){TF().key=1;tGive('key')}}},
+    {id:'lamp',q:'Ask about the lantern',show:()=>!TF().took_lantern,a:'"That old thing? Take it if you need it. Just bring it back."'}]},
+  alda:{n:'SISTER ALDA',hi:'"Hush, please. The children are sleeping, the ones who can."',
+   topics:[{id:'sick',q:'Ask about the sick children',a:'"They burn with fever, and their lips have gone the color of a bruise. It is no sickness I know. The Mana is in it somehow: I can feel it, sour, like milk left in the sun."',then:()=>tClue('mana','The children\'s sickness feels like soured Mana, Sister Alda says. Their lips are bruise-colored.')},
+    {id:'help',q:'How do I fight soured Mana?',show:()=>TF().asked_alda_sick,a:()=>TF().vial?'"Pour it on the heart of the thing. A river cannot be blessed, but a knot can."':'"Where the Mana knots, a blessing loosens it. Take this: holy water from our font. Pour it on the heart of the thing, not into the stream. A river cannot be blessed, but a knot can."',
+     then:()=>{if(!TF().vial){TF().vial=1;tGive('vial')}}}]},
+  tobin:{n:'TOBIN THE MILLER',hi:()=>TF().knot?'"Where... my own cellar? The last thing I remember is a song, coming up through the floor."':'Tobin kneels by the crack, staring, and does not look up. "Shh. Can you hear it singing? So warm. Don\'t you take it away from me."',
+   topics:[{id:'wake',q:'Tobin! Wake up!',show:()=>!TF().knot,a:'He does not blink. The light from the crack pulses across his face, and his lips are the color of a bruise.',then:()=>tClue('tobin','Tobin is entranced by a pulsing knot of soured Mana in his cellar floor. Its roots run out into the millrace.')},
+    {id:'ok',q:'Are you all right?',show:()=>TF().knot,a:'"Hungry as a bear and cold as a fish, but alive. Go and tell Maren, would you? Tell her the wheel turns again tomorrow, my word on it."'}]},
+  trunelro:{n:'TRUNELRO',hi:'"Well done, delver. Well done indeed."',
+   topics:[{id:'next',q:'What happens now?',a:'"Word travels. Your Renown grows with every town you mend, and a little with every knot you cut deeper in the Labyrinth. The better they know your name, the more often a town will call for you, and I will open a way to it from the Labyrinth itself. Watch for my portals below."'},
+    {id:'home',q:'Take me home.',a:'"Step through the portal whenever you are ready. Camp is on the other side."'}]}},
+ scenes:{
+  square:{n:'MILLBROOK SQUARE',
+   first:()=>'Trunelro\'s portal sets you down in a village square at dusk. A stone well stands in the middle, and the air smells of rot. An old woman watches you from beside it.\n\nTap people to talk, and things to look at them. The arrows lead elsewhere. What you carry sits at the bottom: tap it, then tap where to use it. Stuck? Ask Trunelro.',
+   back:()=>'The village square. The well, the elder, and Trunelro\'s portal humming behind you.',
+   draw:(g,t,now,F)=>{tSky(g,'#1e1430','#c0623a',58);tStars(g,t,24,30);
+    tR(g,0,42,160,16,'#2a2034');tR(g,74,30,10,12,'#1a1420');for(let i=0;i<6;i++)tR(g,73+i,29-i,12-2*i,1,'#1a1420');
+    {const a=F.knot?t*.8:0;for(let k=0;k<4;k++){const an=a+k*Math.PI/4;tR(g,Math.round(86+Math.cos(an)*5),Math.round(36+Math.sin(an)*5),1,1,'#3a3040')}}
+    tHouse(g,0,62,28,24,'#5a4232','#3a2a30',t,2);tHouse(g,28,60,24,17,'#6a5040','#4a3038',t,2);tHouse(g,108,60,24,18,'#6a5040','#4a3038',t,2);tHouse(g,132,62,28,25,'#5a4232','#3a2a30',t,2);
+    tCobbles(g,58,'#4a4038','#3e352e');
+    tR(g,67,44,3,24,'#4a3020');tR(g,90,44,3,24,'#4a3020');for(let i=0;i<8;i++)tR(g,64+i,43-i,32-2*i,1,'#5a3a2a');tR(g,70,52,20,1,'#6a6a70');tR(g,79,52,1,8,'#9a9aa0');
+    tR(g,64,66,32,14,'#7a7480');for(let y=66;y<80;y+=4)for(let x=64+((y/4)&1)*4;x<96;x+=8)tR(g,x,y,7,1,'#5a5460');tWater(g,67,64,26,4,t,!F.knot);
+    tR(g,102,52,16,12,'#8a6038');tR(g,104,54,5,4,'#e8dcc0');tR(g,111,55,5,5,'#e8dcc0');tR(g,104,64,2,10,'#4a3020');tR(g,114,64,2,10,'#4a3020');
+    tPortal(g,130,40,24,44,t,!F.rewarded);
+    tPerson(g,'maren',18,44,1.5,now);if(F.rewarded)tPerson(g,'trunelro',100,44,1.5,now)},
+   hs:[{id:'maren',n:'ELDER MAREN',r:[22,46,26,34],talk:'maren'},
+    {id:'well',n:'THE WELL',r:[62,42,36,40],look:()=>{if(TF().knot)return'The water is clearing already, from black to brown to something like clean.';tClue('well','The well water is black, with a purple shimmer, and smells sweet and rotten: soured Mana. Something upstream is fouling it.');return'Black water, with a purple sheen that moves when nothing touches it. It smells of rot, and of something sweet underneath. You know that sweetness from the Labyrinth: soured Mana. It is not coming from the well. Something upstream is fouling it.'}},
+    {id:'board',n:'NOTICE BOARD',r:[100,50,20,22],show:()=>!TF().rewarded,look:'Notices: "Lost: one goat, answers to Biscuit." "Choir practice cancelled until the well is mended." And, in a child\'s hand: "Pleese help us Trunelro."'},
+    {id:'trunelro',n:'TRUNELRO',r:[102,46,24,34],show:()=>TF().rewarded,talk:'trunelro'},
+    {id:'portal',n:"TRUNELRO'S PORTAL",r:[128,40,28,44],look:()=>{if(TF().rewarded){leaveTown();return null}return'The portal hums behind you. Trunelro\'s voice drifts through: "Not yet, delver. Millbrook needs you first."'}}],
+   ex:[{to:'chapel',lab:'CHAPEL',p:'l'},{to:'inn',lab:'INN',p:'r'},{to:'mill',lab:'MILL',p:'u'}]},
+  inn:{n:'THE TIPSY GOOSE',first:()=>'A low, warm inn. A fire crackles in the hearth, but the tables are empty. A broad man in an apron polishes a cup that is already clean.',
+   draw:(g,t,now,F)=>{tR(g,0,0,160,76,'#5a3a22');for(let x=0;x<160;x+=8)tR(g,x,0,1,76,'#4a2e1a');tR(g,0,20,160,2,'#3a2414');tCobbles(g,76,'#3a2616','#30200f');
+    tR(g,4,38,34,38,'#6a6470');tR(g,10,50,22,26,'#1a1210');drawTexAt(g,FIRE[(Math.floor(now/180))&1],12,56,1.1);
+    tR(g,78,26,74,2,'#3a2414');tR(g,78,40,74,2,'#3a2414');for(let k=0;k<9;k++){tR(g,82+k*8,30-(k%3),3,10,['#3a8a4a','#8a3a2a','#c8a040'][k%3]);tR(g,82+k*8,44-(k%2)*2,4,8,['#6a4a2a','#3a6a8a'][k%2])}
+    tPerson(g,'bram',100,30,1.5,now);tR(g,76,58,82,18,'#7a4a26');tR(g,76,58,82,3,'#9a6236');
+    tR(g,40,70,28,3,'#7a4a26');tR(g,42,73,2,8,'#4a2e1a');tR(g,64,73,2,8,'#4a2e1a');if(!F.took_lantern)drawTexAt(g,TI.lantern.tex,48,58,1.2)},
+   hs:[{id:'bram',n:'BRAM',r:[100,28,34,30],talk:'bram'},
+    {id:'lantern',n:'LANTERN',r:[40,52,28,22],show:()=>!TF().took_lantern,look:'A tin lantern on the table. Bram waves at it: "Take it if you need it. Just bring it back."',take:'lantern'},
+    {id:'fire',n:'HEARTH',r:[4,40,34,34],look:'A good fire. It is the only cheerful thing in Millbrook tonight.'}],
+   ex:[{to:'square',lab:'SQUARE',p:'d'}]},
+  chapel:{n:'THE CHAPEL',first:()=>'A small stone chapel, lit by candles. Cots line the far wall, and a nun in blue moves quietly between them.',
+   draw:(g,t,now,F)=>{tR(g,0,0,160,78,'#5a5a66');for(let y=0;y<78;y+=6)for(let x=((y/6)&1)*6;x<160;x+=12)tR(g,x,y,11,1,'#4a4a56');tCobbles(g,78,'#3e3e48','#34343c');
+    tR(g,64,8,32,44,'#2a2a34');for(let i=0;i<8;i++)tR(g,64+i,8-i+8,32-2*i,1,'#2a2a34');const pc=['#c83a3a','#3a6ac8','#e8c040','#3aa860'];for(let y=10;y<50;y+=6)for(let x=66;x<94;x+=7)tR(g,x,y,6,5,pc[(x+y)%4]);
+    tR(g,66,58,28,16,'#e8e0d0');tR(g,66,58,28,2,'#c8a040');for(const cx of[70,88]){tR(g,cx,52,2,6,'#f0ead8');tR(g,cx,50-(Math.sin(t*9+cx)>0?1:0),2,2,'#ffc838')}
+    tR(g,12,62,18,4,'#8a8a96');tR(g,17,66,8,10,'#7a7a86');tWater(g,13,61,16,1,t,false);
+    tR(g,108,70,46,6,'#8a6a4a');tR(g,108,66,46,4,'#d8d0c0');tR(g,112,62,8,6,'#d8b090');tR(g,114,64,1,1,'#1a1410');tR(g,117,64,1,1,'#1a1410');tR(g,115,66,3,1,'#8a4ab8');
+    tPerson(g,'alda',34,40,1.5,now)},
+   hs:[{id:'alda',n:'SISTER ALDA',r:[36,42,28,36],talk:'alda'},
+    {id:'child',n:'A SICK CHILD',r:[106,58,50,20],look:()=>{tClue('child','A sick child in the chapel: fever, and lips stained purple-blue.');return'A little girl, flushed with fever, sleeping badly. Her lips are stained a bruised purple.'}},
+    {id:'window',n:'STAINED GLASS',r:[64,8,32,44],look:'The glass shows a robed figure holding back a dark tide with an open hand. Below it, letters: MAY THE MANA RUN TRUE.'},
+    {id:'font',n:'THE FONT',r:[8,56,26,22],look:()=>TF().vial?'The font, a little lower now.':'A stone basin of water that glows very faintly blue. Only Sister Alda draws from it.'}],
+   ex:[{to:'square',lab:'SQUARE',p:'d'}]},
+  mill:{n:"TOBIN'S MILL",first:()=>'The road ends at a stone mill beside a fast stream. Its great wheel stands still, though the water rushes past it.',
+   back:()=>F_DOOR()?'The mill. Its door stands open on the dark steps down.':"Tobin's mill, silent beside the stream.",
+   draw:(g,t,now,F)=>{tSky(g,'#1e1430','#a0563a',60);tStars(g,t,18,26);tR(g,0,62,160,38,'#3a4a34');for(let x=0;x<160;x+=5)tR(g,x,62+(x%3),2,1,'#4a5a40');
+    tWater(g,96,80,64,20,t,!F.knot);
+    tR(g,34,48,66,36,'#6a6470');for(let y=50;y<84;y+=5)for(let x=34+((y/5)&1)*5;x<100;x+=10)tR(g,x,y,9,1,'#5a5460');tR(g,38,26,58,22,'#7a5232');for(let x=40;x<96;x+=6)tR(g,x,26,1,22,'#5a3a22');
+    for(let i=0;i<14;i++)tR(g,34+i*2,25-i,66-i*4,1,'#4a3038');tR(g,80,32,10,9,'#1a1420');
+    if(F.door){tR(g,60,64,14,20,'#0a0806');tR(g,60,64,2,20,'#5a3a22')}else{tR(g,60,64,14,20,'#6a4020');tR(g,60,64,14,1,'#3a2010');tR(g,71,74,2,2,'#e8c040')}
+    const cx=120,cy=60,a=F.knot?t*1.2:0;for(let r=17;r<20;r++)for(let k=0;k<60;k++){const an=k/60*Math.PI*2;tR(g,Math.round(cx+Math.cos(an)*r),Math.round(cy+Math.sin(an)*r),1,1,'#5a3a22')}
+    for(let k=0;k<8;k++){const an=a+k*Math.PI/4;for(let r=2;r<18;r++)tR(g,Math.round(cx+Math.cos(an)*r),Math.round(cy+Math.sin(an)*r),1,1,'#7a5232')}tR(g,cx-2,cy-2,4,4,'#3a2414');
+    if(!F.knot)for(let k=0;k<5;k++)for(let r=0;r<22;r++){const x=Math.round(cx-18+k*8+Math.sin(r*.5+k+t)*2),y=cy+r;tR(g,x,y,1,1,((r-t*8)%7+7)%7<1?'#ff4a6a':'#5a1a3a')}},
+   hs:[{id:'door',n:'MILL DOOR',r:[56,60,22,26],look:()=>{if(TF().door){tScene('cellar');return null}TF().locked=1;return'Locked tight. Through the keyhole: darkness, and a faint sweet smell.'},use:{key:()=>{TF().door=1;SFX.bump();return'The key turns stiffly. The door creaks open onto stone steps, going down into darkness. Tap the door to go in.'}}},
+    {id:'wheel',n:'THE MILL WHEEL',r:[98,38,42,42],look:()=>{if(TF().knot)return'The wheel is turning again, slow and steady.';tClue('roots','The mill wheel is jammed with dark, pulsing roots that grow up out of the stream.');return'The wheel is jammed. Dark roots, slick and faintly pulsing, have grown up out of the water and wound through the paddles. They seem to come from under the mill.'}},
+    {id:'stream',n:'THE MILLRACE',r:[100,82,60,18],look:()=>TF().knot?'The stream runs clear and cold.':'The stream has a purple sheen, like the well. It runs from under the mill, down toward the village.'},
+    {id:'window',n:'WINDOW',r:[78,30,14,13],look:'Dark inside. No candle, no fire. Nobody has been home for days, or nobody is answering.'}],
+   ex:[{to:'square',lab:'SQUARE',p:'d'}]},
+  cellar:{n:'THE MILL CELLAR',first:()=>TF().lit?'The cellar.':'Stone steps lead down into a darkness so thick you cannot see your own hands. Somewhere below, something hums.',
+   back:()=>TF().lit?'The cellar under the mill.':'The black cellar. Something hums down there.',
+   draw:(g,t,now,F)=>{if(!F.lit){tR(g,0,0,160,100,'#050407');for(let k=0;k<5;k++)tR(g,6+k*6,6+k*6,14,2,`rgba(120,110,100,${.5-k*.09})`);const p=.5+.5*Math.sin(t*3);g.fillStyle=`rgba(160,60,140,${.06+.05*p})`;g.fillRect(70,70,30,14);return}
+    tR(g,0,0,160,80,'#3a3028');for(let y=0;y<80;y+=6)for(let x=((y/6)&1)*7;x<160;x+=14)tR(g,x,y,13,1,'#2e261f');tCobbles(g,80,'#2a2420','#221c18');
+    for(let k=0;k<5;k++)tR(g,6+k*6,6+k*6,14,2,'#5a5048');
+    tPerson(g,'tobin',28,42,1.5,now);tR(g,74,82,32,2,'#120e0c');
+    if(!F.knot)tKnot(g,90,80,t);else{tR(g,86,80,8,3,'#1a1410')}
+    const gl=g.createRadialGradient(40,60,4,40,60,90);gl.addColorStop(0,'rgba(255,200,120,.18)');gl.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=gl;g.fillRect(0,0,160,100)},
+   hs:[{id:'dark',n:'DARKNESS',r:[24,24,112,66],show:()=>!TF().lit,look:()=>tHas('lantern')?'Too dark to see a thing. You do carry a lantern...':'Too dark to see a thing. You would need a light.',
+     use:{lantern:()=>{TF().lit=1;SFX.pick();return'You light the lantern. Its glow spills down the steps, across a stone cellar. A man kneels by a crack in the floor, where something pulses red and purple, and dark roots spread from it like veins.'}}},
+    {id:'tobin',n:'TOBIN',r:[30,44,30,36],show:()=>TF().lit,talk:'tobin'},
+    {id:'knot',n:'THE KNOT',r:[68,62,46,30],show:()=>TF().lit,look:()=>TF().knot?'Only a dull crack in the floor now.':'A knot of soured Mana, no bigger than a fist, beating like a heart. Its roots spread across the floor and out through the wall, toward the stream. This is what fouled the well.',
+     use:{vial:()=>{if(TF().knot)return'There is nothing left to bless.';TF().knot=1;tDrop('vial');SFX.cast();tClue('knot','You poured holy water on the knot and it came undone. The stream and the well will run clean.');
+      return'You unstopper the vial and pour. The holy water hisses on the knot; white light flares, and the thing unravels like rotten thread. The roots wither back into the stone. Behind you, Tobin gasps and blinks.'}}}],
+   ex:[{to:'mill',lab:'UP',p:'u'}]}}}};
+const F_DOOR=()=>TF().door;
+function townReward(){const F=TF();if(F.rewarded)return'"Thank you."';F.rewarded=1;const g=makeLegendary("Wellwarden's");stash(g);H.renown=(H.renown||0)+10;SFX.level();save();
+  return`"Then Millbrook owes you more than we can ever pay. Take this: it hung over my husband's hearth for forty years, and he always said it was meant for a hero."\n\nYou receive the ${g.n}, a legendary weapon. It is in your pack.\nRenown +10.\n\nBehind you, the portal brightens, and a familiar figure in blue steps out of it.`}
 
 // ================= INPUT =================
 const overlayOpen=()=>document.querySelector('.ov.show');
@@ -2704,7 +2930,7 @@ function lookTarget(){const P=G.P,um=useMode();if(um[2]==='wait')return null;
   if(um[2]==='npc'){const n=npcAt(fx,fy);if(n){const st=STATIONS[n.k];
     if(st){name=st.n;sub=st.sk?`${SKILLS[st.sk]||''} ${sk(st.sk)}`.trim():''}
     else{name=npcTitle(n);if(n.k==='visitor'){const v=H.camp.vis[n.vi];sub=v.kind==='merchant'?MERCH[v.type].d:(EVENTS[v.type].d||'')}
-      else sub={trainer:'Training and conditioning',trunelro:'Talk to him',quartermaster:'Potions; buys your spare gear',stash:'Safe storage, even if you die',fire:'Warm your hands'}[n.k]||''}}}
+      else sub={trainer:'Training and conditioning',trunelro:'Talk to him',portal:'To Millbrook',quartermaster:'Potions; buys your spare gear',stash:'Safe storage, even if you die',fire:'Warm your hands'}[n.k]||''}}}
   else if(um[2]==='gate'){name='The Dungeon Gate';sub=`Descend to floor ${campFloor}`}
   else if(um[2]==='open'){name='Wooden Door'}
   else if(um[2]==='close'){name='Open Door'}
@@ -2912,7 +3138,7 @@ const PAD_ACT={0:'atk',1:'use',2:'cast',3:'bag',4:'sl',5:'sr',6:'sneak',7:'pot',
 const PAD_DIR={12:'fwd',13:'back',14:'tl',15:'tr'};
 const PAD_REP={4:'sl',5:'sr',12:'fwd',13:'back',14:'tl',15:'tr'};
 let padPrev={},padNext={},padFocus=null,padKey='',padLoopOn=false;
-const OV_ORDER=['introov','menuov','charov','castov','mapov','logov','bagov','npcov','stairov','campov','deadov','titleov'];
+const OV_ORDER=['introov','menuov','charov','castov','mapov','logov','bagov','npcov','stairov','campov','townov','deadov','titleov'];
 function topOverlay(){for(const id of OV_ORDER)if($(id).classList.contains('show'))return $(id);return null}
 function startPad(){if(!padLoopOn){padLoopOn=true;requestAnimationFrame(padLoop)}}
 window.addEventListener('gamepadconnected',e=>{startPad();if(G)log(`Controller connected. Start opens the menu.`,'gold')});
@@ -2937,7 +3163,7 @@ function padPress(i,rep){
     if((i===4||i===5)&&!rep&&flipPage(i===5?1:-1))return;
     if(rep&&!PAD_DIR[i])return;
     if(i===8&&ov.id==='mapov'){ov.classList.remove('show');return}
-    if(i===1){if(ov.id==='menuov')document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));else if(ov.id!=='titleov'&&ov.id!=='deadov')ov.classList.remove('show');return}
+    if(i===1){if(ov.id==='menuov')document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));else if(ov.id!=='titleov'&&ov.id!=='deadov'&&ov.id!=='townov')ov.classList.remove('show');return}
     if(PAD_DIR[i]){padNav(ov,PAD_DIR[i]);return}
     if(i===0){const el=padCur(ov);if(el){if(el.tagName==='BUTTON')el.click();else el.focus()}}
     return}

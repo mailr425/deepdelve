@@ -17,6 +17,20 @@ code is the first commit (`c54559b`). From v0.17 on, every build is a commit, so
 
 ## Builds in the repo
 
+### v0.48: Millbrook, the first town mystery (Dec 19)
+- **Trunelro's portal.** When the camp tutorial ends, Trunelro leaves a shimmering portal by the fire. Old heroes find it waiting too. USE it (the prompt reads ENTER) to step through to Millbrook.
+- **Towns are point-and-click mysteries, not fights.** A town is a set of painted pixel scenes that fill the screen.
+  - Tap a spot to look at it, talk to someone or take something. Arrows at the edges lead to other scenes.
+  - Talk happens in Trunelro-style windows, with topics that open as you learn things.
+  - Items you carry sit in the bar below. Tap one, then tap where to use it.
+  - The JOURNAL keeps every clue and the current goal. TRUNELRO gives a hint when you're stuck.
+- **The first mystery: the village well has gone foul.** It plays out across the square, the Tipsy Goose inn, the chapel, the mill and the mill's cellar.
+  - You learn to look, talk, use an item and keep the journal.
+  - The clues lead to a soured Mana knot under the mill.
+- **You can't leave a town until the mystery is solved.** Tapping outside, B on a controller and the portal don't close it. The Escape menu still works, and saving and loading puts you back in the town.
+- **Renown and the first legendary item.** Solving Millbrook gives a legendary weapon of your own weapon type, with three strong affixes and an orange "Legendary" rarity, plus 10 Renown. Clearing a new deepest floor gives 1 Renown. Renown shows on the Hero page.
+- *Why:* the user wanted towns to play like Gabriel Knight, Phantasmagoria and Myst: clues and dialogue, not combat. Millbrook teaches the controls. Random town portals in the Labyrinth come next, and they get likelier as Renown grows.
+
 ### v0.47: Trunelro's camp tutorial (Dec 14)
 - **Trunelro meets new heroes at camp.** The first time a new hero reaches camp (after clearing floor 1, or after falling there), Trunelro waits by the fire. His card leads the way and his talks fill in the rest:
   - **The pack:** open it and swipe to the HERO page, where skills and perks live.
@@ -269,6 +283,7 @@ code is the first commit (`c54559b`). From v0.17 on, every build is a commit, so
 ## Lessons learned
 
 ### Process
+- **Check landscape too when a screen splits into panels.** Millbrook's text window looked fine in portrait. In landscape, its topic buttons squeezed the text to three lines until the sizes were tightened for landscape.
 - **Tests that skip steps can make errors the game never would.** The tutorial test sent a hero to the title screen without leaving camp, so camp kept drawing visitors for a hero who had none. Copy the game's own path (Quit clears the floor first), and guard cheap lookups anyway.
 - **A test that counts how far something moved in wall-clock time is flaky in headless Chrome.** "Turning costs no time" asked for a 0.2 rad turn in half a second and sometimes got 0.1 when the machine was busy. Check the rule (no world time passed), with a loose threshold on the amount.
 - **Names clash in a single file.** The intro's state was first called `IN`, which is already the input object: the whole script failed to load. Search for a short name before adding it.

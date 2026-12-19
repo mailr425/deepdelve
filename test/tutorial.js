@@ -62,9 +62,9 @@ await pg.evaluate(`openVisitor(${vi})`);await pg.waitForTimeout(450);await pg.ta
 await pg.evaluate("$('npcov').classList.remove('show')");await pg.waitForTimeout(200);
 ok(await ct()===6&&await pg.evaluate('H.story.bought===1'),'buying a piece of gear finishes the merchant step');
 await talk();await pg.tap('[data-cmd=ct][data-o=done]');await pg.waitForTimeout(300);
-ok(await pg.evaluate("H.story.camp===1&&!G.npcs.some(n=>n.k==='trunelro')&&!$('tut').classList.contains('on')"),'FAREWELL ends the camp tutorial and Trunelro leaves');
+ok(await pg.evaluate("H.story.camp===1&&H.story.town==='open'&&!G.npcs.some(n=>n.k==='trunelro')&&G.npcs.some(n=>n.k==='portal')"),'OPEN THE PORTAL ends the camp tutorial: Trunelro leaves a portal by the fire');
 await pg.evaluate("enterCamp('',true)");await pg.waitForTimeout(200);
-ok(await pg.evaluate("!G.npcs.some(n=>n.k==='trunelro')"),'he does not come back on later visits');
+ok(await pg.evaluate("!G.npcs.some(n=>n.k==='trunelro')&&G.npcs.some(n=>n.k==='portal')"),'he does not come back on later visits, but the portal waits');
 // old saves skip all of it; skipping the tutorial goes straight to floor 1
 ok(await pg.evaluate("(()=>{const h=ensureSkills({lvl:3,runs:4});return h.story.intro&&h.story.tut})()"),'old heroes are marked as having seen the intro');
 await pg.evaluate("save();G=null;showTitle()");await pg.waitForTimeout(300);

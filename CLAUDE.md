@@ -58,6 +58,7 @@ The script is split by `// ===== SECTION =====` headers. Search for the header t
 | CAMP | `CAMP_MAP`, `enterCamp`, NPC visitors (`MERCH`, `EVENTS`), trainer, stash |
 | MATERIALS & CRAFTING | `MATCAT`, `STATIONS`, `ELIXIRS`, `craftGear`, salvage, enchant, spellcraft |
 | STORY | New-hero path: `INTRO` cards (`openIntro`, `introDraw` procedural scenes, `introDone`), the Threshold tutorial floor (`THRESH` map, `TUTS` steps, `startTutorial`, `tutTick`, `tutSay` = Trunelro's card `#tut`, `finishTutorial`). Then the camp tutorial (`ctOn`, `CTS` steps saved in `H.story.ct`, Trunelro's talks `openTrunelro`/`ctCmd`, `CT_ST` material choices, `ctGold`; a weaponsmith and an armorer always visit while it runs). `H.story` flags (`intro`, `tut`, `camp`, `ct`, `ctSt`, `crafted`, `bought`); old saves count as done. Check: `node test/tutorial.js` |
+| TOWNS | Point-and-click town mysteries (v0.48): `TOWNS` (each a `goal()`, `hint()`, `people`, `scenes` with hotspots `hs` and exits), story items `TI`, `openTown`, `tScene`, `tTap`, `tTalk`, `tItem`, `tJournal`, `tHint`, `townDraw` (painted scenes on `#towncv`, helpers `tSky`/`tHouse`/`tPerson`/...), `leaveTown`, `makeLegendary` (rarity 3). State in `H.town` (saved; `enterCamp` reopens it, so you're locked in until solved). `H.renown` (+1 per new deepest floor, +10 per town). The camp portal shows when `H.story.town==='open'`. `#townov` ignores tap-outside and pad B. Check: `node test/town.js` |
 | INPUT | Buttons, stick, view drag, keys; menu pages (`PAGES`, `goPage`); the `ovT` guard that stops taps falling through overlays |
 | REAL-TIME MOVEMENT | `RT` (tick, speed, turn rate, collision radius), `rtUpdate` (free movement, collision, world clock), `rtAttack` (weapon cooldowns, auto-aim at adjacent foes), `drawWeapon` (weapon in view) |
 | SETTINGS | `SET` (saved as `deepdelve_settings`): resolution preset, auto resolution (`SET.dyn`, `DYN.k` scales RW/RH from the frame time; the screen canvas is capped at 2× DPR in `resize`), brightness, UI scale, layout, flashes, volumes; `applyVideo`, `applyAudio`, audio buses `BUS.mus` / `BUS.sfx` |
@@ -153,7 +154,7 @@ It needs `pip install playwright` and then `playwright install chromium`.
 
 - Phase 4, a richer labyrinth: multi-floor quests (retrieve, rescue, slay), set-piece floors,
   environment variety by depth (caves, crypts, forges, the void), props and decals.
-- Phase 5, Trunelro's towns: a surface hub with shops, guilds and quests; Renown; portals.
+- Phase 5, Trunelro's towns: Millbrook (v0.48) is the first; next, random town portals in the Labyrinth (at most 1 per floor, 1% at base Renown up to 30%, return to the same floor, quests scale to level), more mysteries, then a surface hub with shops and guilds.
 - Anytime: better art, player weapon animations, and
   `test/camp.py` from the old test set needs rewriting for the current camp layout.
 - `godot/` holds a paused Godot 4 port (stage 1 of 11). Ignore it unless asked.
